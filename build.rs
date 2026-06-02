@@ -23,6 +23,34 @@ use std::path::Path;
 const MODELS_DIR: &str = "api_spec/types/src/models";
 const GENERATED_DIR: &str = "src/generated";
 
+// Filename prefixes stripped when deriving module names from OpenAPI model files
+const FILENAME_PREFIXES: &[&str] = &[
+    "coinbase_period_custody_period_api_period_",
+    "coinbase_period_public_rest_api_period_",
+    "coinbase_brokerage_proxy_events_materialized_api_",
+    "coinbase_public_rest_api_",
+    "coinbase_custody_api_",
+    "prime_restapi_",
+    "public_rest_api_",
+    "prime_beta_",
+    "beta_prime_",
+    "beta_",
+];
+
+// Type-name prefixes stripped when simplifying generated struct/enum names
+const TYPE_PREFIXES: &[&str] = &[
+    "CoinbasePeriodCustodyPeriodApiPeriod",
+    "CoinbasePeriodPublicRestApiPeriod",
+    "CoinbaseBrokerageProxyEventsMaterializedApi",
+    "CoinbasePublicRestApi",
+    "CoinbaseCustodyApi",
+    "PrimeRestapi",
+    "PublicRestApi",
+    "PrimeBeta",
+    "BetaPrime",
+    "Beta",
+];
+
 // Type overrides for simplifying complex type names
 const TYPE_OVERRIDES: &[(&str, &str)] = &[
     (
@@ -33,27 +61,68 @@ const TYPE_OVERRIDES: &[(&str, &str)] = &[
         "CoinbasePeriodPublicRestApiPeriodActivityType",
         "PrimeActivityType",
     ),
+    ("CoinbaseCustodyApiActivityType", "CustodyActivityType"),
+    ("CoinbasePublicRestApiActivityType", "PrimeActivityType"),
     ("ActivityType", "PrimeActivityType"),
 ];
 
 fn main() {
     println!("cargo:rerun-if-changed=api_spec/prime-public-api-spec.json");
     println!("cargo:rerun-if-changed=api_spec/types/src/models");
+    println!("cargo:rerun-if-changed={GENERATED_DIR}");
+    println!("cargo:rerun-if-changed=src/generated_types.rs");
 
-    if !Path::new(MODELS_DIR).exists() {
-        eprintln!(
-            "Warning: OpenAPI Generator CLI output not found at {}",
-            MODELS_DIR
-        );
-        eprintln!("Please run 'make generate-types' or 'make all' first");
-        generate_fallback_types();
+    if Path::new(MODELS_DIR).exists() {
+        if let Err(e) = process_generated_types() {
+            panic!(
+                "Error processing generated types: {e}. Run 'make generate-types' to refresh OpenAPI output."
+            );
+        }
         return;
     }
 
-    if let Err(e) = process_generated_types() {
-        eprintln!("Error processing generated types: {}", e);
-        generate_fallback_types();
+    if has_committed_generated_types() {
+        println!(
+            "cargo:warning=Using committed types in {GENERATED_DIR} (run 'make generate-types' to regenerate from OpenAPI)"
+        );
+        return;
     }
+
+    panic!(
+        "OpenAPI model output not found at {MODELS_DIR} and no committed types in {GENERATED_DIR}. \
+         Run 'make generate-types' before building."
+    );
+}
+
+/// True when src/generated/mod.rs lists a full module tree (e.g. crates.io publish without api_spec/types).
+fn has_committed_generated_types() -> bool {
+    let mod_rs_path = Path::new(GENERATED_DIR).join("mod.rs");
+    let generated_types_path = Path::new("src/generated_types.rs");
+
+    if !mod_rs_path.exists() || !generated_types_path.exists() {
+        return false;
+    }
+
+    let Ok(mod_rs) = fs::read_to_string(&mod_rs_path) else {
+        return false;
+    };
+    let Ok(generated_types) = fs::read_to_string(&generated_types_path) else {
+        return false;
+    };
+
+    if mod_rs.contains("Fallback generated module") {
+        return false;
+    }
+
+    let module_count = mod_rs
+        .lines()
+        .filter(|line| {
+            let trimmed = line.trim();
+            trimmed.starts_with("pub mod ") && trimmed.ends_with(';')
+        })
+        .count();
+
+    module_count > 10 && generated_types.contains("pub mod generated")
 }
 
 fn process_generated_types() -> Result<(), Box<dyn std::error::Error>> {
@@ -88,6 +157,10 @@ fn build_type_overrides() -> HashMap<&'static str, &'static str> {
     TYPE_OVERRIDES.iter().cloned().collect()
 }
 
+fn should_skip_model(filename: &str) -> bool {
+    filename == "google_protobuf_any" || filename == "google_rpc_status"
+}
+
 fn build_type_mapping(
     type_overrides: &HashMap<&str, &str>,
 ) -> Result<HashMap<String, String>, Box<dyn std::error::Error>> {
@@ -97,16 +170,12 @@ fn build_type_mapping(
     for entry in fs::read_dir(models_dir)? {
         let entry = entry?;
         if let Some(extension) = entry.path().extension() {
-            if extension == "rs"
-                && !entry
-                    .path()
-                    .file_stem()
-                    .unwrap()
-                    .to_str()
-                    .unwrap()
-                    .starts_with("google_")
-            {
-                process_type_mapping_file(&entry.path(), type_overrides, &mut type_to_module)?;
+            if extension == "rs" {
+                let path = entry.path();
+                let filename = path.file_stem().unwrap().to_str().unwrap();
+                if !should_skip_model(filename) {
+                    process_type_mapping_file(&path, type_overrides, &mut type_to_module)?;
+                }
             }
         }
     }
@@ -144,22 +213,48 @@ fn process_type_mapping_file(
 }
 
 fn simplify_filename(filename: &str) -> String {
-    filename
-        .replace("coinbase_period_custody_period_api_period_", "")
-        .replace("coinbase_period_public_rest_api_period_", "")
-        .replace("prime_restapi_", "")
+    let mut simplified = filename.to_string();
+    for prefix in FILENAME_PREFIXES {
+        simplified = simplified.replace(prefix, "");
+    }
+    simplified
+}
+
+fn strip_type_prefixes(type_name: &str) -> String {
+    let mut simplified = type_name.to_string();
+    loop {
+        let matching_prefix = TYPE_PREFIXES
+            .iter()
+            .filter(|prefix| simplified.starts_with(**prefix) && simplified.len() > prefix.len())
+            .max_by_key(|prefix| prefix.len());
+
+        match matching_prefix {
+            Some(prefix) => simplified = simplified[prefix.len()..].to_string(),
+            None => break,
+        }
+    }
+    simplified
+}
+
+fn strip_type_prefixes_from_identifiers(content: &str) -> String {
+    let identifier_re = Regex::new(r"\b([A-Z][A-Za-z0-9_]*)\b").unwrap();
+    identifier_re
+        .replace_all(content, |caps: &regex::Captures| {
+            let stripped = strip_type_prefixes(&caps[1]);
+            if stripped.is_empty() {
+                caps[1].to_string()
+            } else {
+                stripped
+            }
+        })
+        .into_owned()
 }
 
 fn apply_type_override(type_name: &str, type_overrides: &HashMap<&str, &str>) -> String {
     type_overrides
         .get(type_name)
         .map(|s| s.to_string())
-        .unwrap_or_else(|| {
-            type_name
-                .replace("CoinbasePeriodCustodyPeriodApiPeriod", "")
-                .replace("CoinbasePeriodPublicRestApiPeriod", "")
-                .replace("PrimeRestapi", "")
-        })
+        .unwrap_or_else(|| strip_type_prefixes(type_name))
 }
 
 fn create_mod_rs_header() -> String {
@@ -200,22 +295,18 @@ fn process_model_files(
     for entry in fs::read_dir(models_dir)? {
         let entry = entry?;
         if let Some(extension) = entry.path().extension() {
-            if extension == "rs"
-                && !entry
-                    .path()
-                    .file_stem()
-                    .unwrap()
-                    .to_str()
-                    .unwrap()
-                    .starts_with("google_")
-            {
-                process_single_model_file(
-                    &entry.path(),
-                    type_overrides,
-                    type_to_module,
-                    written_modules,
-                    mod_rs_content,
-                )?;
+            if extension == "rs" {
+                let path = entry.path();
+                let filename = path.file_stem().unwrap().to_str().unwrap();
+                if !should_skip_model(filename) {
+                    process_single_model_file(
+                        &path,
+                        type_overrides,
+                        type_to_module,
+                        written_modules,
+                        mod_rs_content,
+                    )?;
+                }
             }
         }
     }
@@ -316,8 +407,9 @@ fn process_file_content(
         }
     }
 
-    // Special case: if this is the custody activity type file, replace PrimeActivityType with CustodyActivityType
-    if filename == "coinbase_period_custody_period_api_period_activity_type"
+    // Special case: custody activity type uses CustodyActivityType instead of PrimeActivityType
+    if (filename == "coinbase_period_custody_period_api_period_activity_type"
+        || filename == "coinbase_custody_api_activity_type")
         && processed_content.contains("pub enum PrimeActivityType")
     {
         processed_content =
@@ -334,7 +426,7 @@ fn process_file_content(
             processed_content.replace("-> PrimeActivityType", "-> CustodyActivityType");
     }
     // For all custody files, replace references to PrimeActivityType with CustodyActivityType
-    if filename.starts_with("coinbase_period_custody_period_api_period_") {
+    if is_custody_model(filename) {
         processed_content = processed_content.replace("PrimeActivityType", "CustodyActivityType");
     }
 
@@ -350,10 +442,13 @@ fn should_skip_line(line: &str) -> bool {
 }
 
 fn apply_line_transformations(line: &str) -> String {
-    line.replace("models::", "crate::types::generated::generated::")
-        .replace("CoinbasePeriodCustodyPeriodApiPeriod", "")
-        .replace("CoinbasePeriodPublicRestApiPeriod", "")
-        .replace("PrimeRestapi", "")
+    let transformed = line.replace("models::", "crate::types::generated::generated::");
+    strip_type_prefixes_from_identifiers(&transformed)
+}
+
+fn is_custody_model(filename: &str) -> bool {
+    filename.starts_with("coinbase_period_custody_period_api_period_")
+        || filename.starts_with("coinbase_custody_api_")
 }
 
 fn apply_type_overrides_to_line(line: &str, type_overrides: &HashMap<&str, &str>) -> String {
@@ -816,38 +911,6 @@ fn write_output_files(mod_rs_content: &str) -> Result<(), Box<dyn std::error::Er
     fs::write(&generated_types_file, generated_types_content)?;
 
     Ok(())
-}
-
-fn generate_fallback_types() {
-    let generated_dir = Path::new(GENERATED_DIR);
-    if !generated_dir.exists() {
-        fs::create_dir_all(generated_dir).expect("Failed to create generated directory");
-    }
-
-    let fallback_content = "/* Fallback types - OpenAPI Generator CLI output not found\n\
-                           * Please run 'make generate-types' to generate proper types\n\
-                           */\n\
-                           use serde::{Deserialize, Serialize};\n\n\
-                           #[derive(Debug, Clone, Serialize, Deserialize)]\n\
-                           pub struct ActivityMetadataOrders {\n\
-                               // Empty struct for now - no properties defined in the API spec\n\
-                           }\n";
-
-    let fallback_file = generated_dir.join("fallback.rs");
-    fs::write(&fallback_file, fallback_content).expect("Failed to write fallback types");
-
-    let mod_rs_content = "/* Fallback generated module */\n\
-                         pub mod fallback;\n";
-
-    let mod_rs_file = generated_dir.join("mod.rs");
-    fs::write(&mod_rs_file, mod_rs_content).expect("Failed to write mod.rs");
-
-    let generated_types_content = "/* Fallback types - OpenAPI Generator CLI output not found */\n\
-                                  pub mod generated;\n";
-
-    let generated_types_file = Path::new("src").join("generated_types.rs");
-    fs::write(&generated_types_file, generated_types_content)
-        .expect("Failed to write generated_types.rs");
 }
 
 fn fix_custody_activity_type_references() -> Result<(), Box<dyn std::error::Error>> {
