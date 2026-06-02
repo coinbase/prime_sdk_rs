@@ -2,6 +2,8 @@
 
 A Rust SDK for interacting with the Coinbase Prime REST APIs, built on top of the `core_rs` library.
 
+The canonical source repository is **[coinbase/prime_sdk_rs](https://github.com/coinbase/prime_sdk_rs)**. The former [coinbase-samples/prime_sdk_rs](https://github.com/coinbase-samples/prime_sdk_rs) repository is deprecated.
+
 ## Overview
 
 The `prime_sdk_rs` crate provides a high-level, type-safe, and async interface for Coinbase Prime APIs. It includes generated types and services for all major API endpoints, as well as example programs to help you get started.
@@ -13,12 +15,27 @@ The `prime_sdk_rs` crate provides a high-level, type-safe, and async interface f
 - Credential and authentication management
 - Example programs for common API operations
 
+## Installation
+
+Add the library from [crates.io](https://crates.io/crates/prime_sdk_rs):
+
+```sh
+cargo add prime_sdk_rs
+```
+
+Or add it manually to your `Cargo.toml`:
+
+```toml
+[dependencies]
+prime_sdk_rs = "0.3"
+```
+
 ## Setup
 
 ### 1. Clone the Repository
 
 ```sh
-git clone git@github.com:coinbase-samples/prime_sdk_rs.git
+git clone git@github.com:coinbase/prime_sdk_rs.git
 cd prime_sdk_rs
 ```
 
@@ -58,4 +75,4 @@ For example, to run the portfolio listing example:
 
 ## License
 
-This project is licensed under the [Apache-2.0 license](LICENSE). 
+This project is licensed under the [Apache-2.0 license](LICENSE).

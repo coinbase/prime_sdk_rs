@@ -137,4 +137,62 @@ impl FuturesService {
         let response: GeneratedCancelFuturesSweepResponse = resp.json().await?;
         Ok(response.into())
     }
+
+    pub async fn get_fcm_equity(
+        &self,
+        request: GetFcmEquityRequest,
+    ) -> HttpResult<GetFcmEquityResponse> {
+        let path = format!("entities/{}/futures/equity", request.entity_id);
+        let req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let resp = self.client.execute(req).await?;
+        Ok(resp.json().await?)
+    }
+
+    pub async fn get_fcm_margin_call_details(
+        &self,
+        request: GetFcmMarginCallDetailsRequest,
+    ) -> HttpResult<GetFcmMarginCallDetailsResponse> {
+        let path = format!("entities/{}/futures/margin_call_details", request.entity_id);
+        let req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let resp = self.client.execute(req).await?;
+        Ok(resp.json().await?)
+    }
+
+    pub async fn get_fcm_risk_limits(
+        &self,
+        request: GetFcmRiskLimitsRequest,
+    ) -> HttpResult<GetFcmRiskLimitsResponse> {
+        let path = format!("entities/{}/futures/risk_limits", request.entity_id);
+        let req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let resp = self.client.execute(req).await?;
+        Ok(resp.json().await?)
+    }
+
+    pub async fn get_fcm_settings(
+        &self,
+        request: GetFcmSettingsRequest,
+    ) -> HttpResult<GetFcmSettingsResponse> {
+        let path = format!("entities/{}/futures/settings", request.entity_id);
+        let req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let resp = self.client.execute(req).await?;
+        Ok(resp.json().await?)
+    }
+
+    pub async fn set_fcm_settings(
+        &self,
+        request: SetFcmSettingsRequest,
+    ) -> HttpResult<SetFcmSettingsResponse> {
+        let path = format!("entities/{}/futures/settings", request.entity_id);
+        let json_body = serde_json::to_value(&request.body)
+            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let req = HttpRequest::new(HttpMethod::Post, &path)
+            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .with_json_body(json_body);
+        let resp = self.client.execute(req).await?;
+        Ok(resp.json().await?)
+    }
 }

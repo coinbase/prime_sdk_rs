@@ -21,7 +21,9 @@ use crate::types::generated::generated::{
     cancel_order_response::CancelOrderResponse as GeneratedCancelOrderResponse,
     create_order_request::CreateOrderRequest as GeneratedCreateOrderRequest,
     create_order_response::CreateOrderResponse as GeneratedCreateOrderResponse,
+    edit_order_response::EditOrderResponse as GeneratedEditOrderResponse,
     get_open_orders_response::GetOpenOrdersResponse as GeneratedGetOpenOrdersResponse,
+    get_order_edit_history_response::GetOrderEditHistoryResponse as GeneratedGetOrderEditHistoryResponse,
     get_order_fills_response::GetOrderFillsResponse as GeneratedGetOrderFillsResponse,
     get_order_response::GetOrderResponse as GeneratedGetOrderResponse,
     get_orders_response::GetOrdersResponse as GeneratedGetOrdersResponse,
@@ -284,5 +286,35 @@ impl OrdersService {
         let resp = self.client.execute(req).await?;
         let response: GeneratedAcceptQuoteResponse = resp.json().await?;
         Ok(response.into())
+    }
+
+    pub async fn edit_order(&self, request: EditOrderRequest) -> HttpResult<EditOrderResponse> {
+        let path = format!(
+            "portfolios/{}/orders/{}/edit",
+            request.portfolio_id, request.order_id
+        );
+        let json_body = serde_json::to_value(&request.body)
+            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let req = HttpRequest::new(HttpMethod::Put, &path)
+            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .with_json_body(json_body);
+        let resp = self.client.execute(req).await?;
+        let response: GeneratedEditOrderResponse = resp.json().await?;
+        Ok(response)
+    }
+
+    pub async fn get_order_edit_history(
+        &self,
+        request: GetOrderEditHistoryRequest,
+    ) -> HttpResult<GetOrderEditHistoryResponse> {
+        let path = format!(
+            "portfolios/{}/orders/{}/edit_history",
+            request.portfolio_id, request.order_id
+        );
+        let req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let resp = self.client.execute(req).await?;
+        let response: GeneratedGetOrderEditHistoryResponse = resp.json().await?;
+        Ok(response)
     }
 }
