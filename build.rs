@@ -176,11 +176,31 @@ fn process_generated_types() -> Result<(), Box<dyn std::error::Error>> {
         )?;
     }
 
+    prune_stale_generated_files(generated_dir, &written_modules)?;
     write_output_files(&mod_rs_content)?;
     fix_custody_activity_type_references()?;
 
     println!("cargo:rerun-if-changed=src/generated_types.rs");
     println!("cargo:rerun-if-changed=src/generated");
+    Ok(())
+}
+
+fn prune_stale_generated_files(
+    generated_dir: &Path,
+    written_modules: &HashSet<String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    for entry in fs::read_dir(generated_dir)? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        if stem != "mod" && !written_modules.contains(stem) {
+            fs::remove_file(&path)?;
+        }
+    }
     Ok(())
 }
 
@@ -201,7 +221,12 @@ fn build_override_regexes(
 }
 
 fn should_skip_model(filename: &str) -> bool {
-    filename == "google_protobuf_any" || filename == "google_rpc_status"
+    // Error response payloads all share the same shape handled by `crate::error::ApiErrorResponse`.
+    filename == "google_protobuf_any"
+        || filename == "google_rpc_status"
+        || filename.ends_with("_error_response")
+        || filename.ends_with("_subcode")
+        || filename.ends_with("_error_code")
 }
 
 fn collect_model_paths(models_dir: &Path) -> Result<Vec<PathBuf>, Box<dyn std::error::Error>> {
