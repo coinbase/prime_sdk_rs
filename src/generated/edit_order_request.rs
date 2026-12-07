@@ -49,6 +49,12 @@ pub struct EditOrderRequest {
     /// Specifies the stop price at which the order activates. The order is activated if the last trade price on Coinbase Exchange crosses the stop price specified on the order
     #[serde(rename = "stop_price", skip_serializing_if = "Option::is_none")]
     pub stop_price: Option<String>,
+    /// New peg offset value for PEG orders. 0 means peg to BBO. Only non-negative values are allowed. The order's peg_offset_type is immutable and is reused server-side to interpret this value (PEG orders only)
+    #[serde(rename = "offset", skip_serializing_if = "Option::is_none")]
+    pub offset: Option<String>,
+    /// New WIG (Would if Good) level for PEG orders - the best price a pegged order would be placed on venues, opposite to limit_price. Cannot be added or removed post-placement (PEG orders only)
+    #[serde(rename = "wig_level", skip_serializing_if = "Option::is_none")]
+    pub wig_level: Option<String>,
 }
 impl EditOrderRequest {
     pub fn new(orig_client_order_id: String, client_order_id: String) -> EditOrderRequest {
@@ -63,6 +69,8 @@ impl EditOrderRequest {
             display_quote_size: None,
             display_base_size: None,
             stop_price: None,
+            offset: None,
+            wig_level: None,
         }
     }
 }

@@ -28,6 +28,9 @@ pub struct WalletUnstakeInputs {
     /// (Alpha) Optional validator-level allocations for ETH V2 unstaking. Allows specifying which validators to unstake from and how much. This feature is in alpha. Please reach out to your Coinbase Prime account manager for more information
     #[serde(rename = "validator_allocations", skip_serializing_if = "Option::is_none")]
     pub validator_allocations: Option<Vec<ValidatorAllocation>>,
+    /// Optional validator address to unstake from. Only supported for a subset of protocols.
+    #[serde(rename = "validator_address", skip_serializing_if = "Option::is_none")]
+    pub validator_address: Option<String>,
 }
 impl WalletUnstakeInputs {
     /// WalletUnstakeInputs contains the custom inputs for unstaking operations on a wallet. Requirements and supported fields vary by asset type.
@@ -35,6 +38,7 @@ impl WalletUnstakeInputs {
         WalletUnstakeInputs {
             amount: None,
             validator_allocations: None,
+            validator_address: None,
         }
     }
 }

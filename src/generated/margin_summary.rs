@@ -20,6 +20,11 @@ use serde::{Deserialize, Serialize};
 use crate::types::generated::generated::asset_balance::AssetBalance;
 use crate::types::generated::generated::loan_info::LoanInfo;
 use crate::types::generated::generated::margin_add_on::MarginAddOn;
+use crate::types::generated::generated::margin_call_thresholds::MarginCallThresholds;
+use crate::types::generated::generated::margin_control_status::MarginControlStatus;
+use crate::types::generated::generated::margin_entity_call_status::MarginEntityCallStatus;
+use crate::types::generated::generated::margin_health_status::MarginHealthStatus;
+use crate::types::generated::generated::margin_level::MarginLevel;
 use crate::types::generated::generated::market_rate::MarketRate;
 use crate::types::generated::generated::pm_asset_info::PmAssetInfo;
 
@@ -120,6 +125,25 @@ pub struct MarginSummary {
     /// The amount of the margin limit that is consumed by the excess deficit
     #[serde(rename = "pm_margin_consumed", skip_serializing_if = "Option::is_none")]
     pub pm_margin_consumed: Option<String>,
+    /// Signed cash adjustment associated with the short collateral balance in a historical margin summary. Negative amounts move cash into short collateral; positive amounts return cash from short collateral. Add this signed amount to the snapshot's cash balance to calculate cash after the transfer. Live margin responses return an empty string for this field.  For example, a cash balance of 60000000 and a short collateral transfer of -20000000 produce a cash balance of 40000000 after the transfer. This calculation doesn't determine the amount available to withdraw.
+    #[serde(rename = "short_collateral_transfer", skip_serializing_if = "Option::is_none")]
+    pub short_collateral_transfer: Option<String>,
+    #[serde(rename = "health_status", skip_serializing_if = "Option::is_none")]
+    pub health_status: Option<MarginHealthStatus>,
+    #[serde(rename = "margin_level", skip_serializing_if = "Option::is_none")]
+    pub margin_level: Option<MarginLevel>,
+    #[serde(rename = "margin_thresholds", skip_serializing_if = "Option::is_none")]
+    pub margin_thresholds: Option<Box<MarginCallThresholds>>,
+    #[serde(rename = "control_status", skip_serializing_if = "Option::is_none")]
+    pub control_status: Option<MarginControlStatus>,
+    /// Account equity divided by margin requirement, expressed as a decimal ratio. For example, \"1.2\" represents equity equal to 120% of the margin requirement. Returns an empty string when either input is unavailable or the margin requirement is zero.
+    #[serde(rename = "equity_ratio", skip_serializing_if = "Option::is_none")]
+    pub equity_ratio: Option<String>,
+    /// Margin deficit divided by the account's margin limit, calculated as `max(0, (margin requirement - account equity) / pm_margin_limit)`. Expressed as a decimal ratio, not a percentage. Returns an empty string when an input is unavailable or the margin limit is zero.
+    #[serde(rename = "deficit_ratio", skip_serializing_if = "Option::is_none")]
+    pub deficit_ratio: Option<String>,
+    #[serde(rename = "call_status", skip_serializing_if = "Option::is_none")]
+    pub call_status: Option<MarginEntityCallStatus>,
 }
 impl MarginSummary {
     pub fn new() -> MarginSummary {
@@ -156,6 +180,14 @@ impl MarginSummary {
             pm_credit_limit: None,
             pm_margin_limit: None,
             pm_margin_consumed: None,
+            short_collateral_transfer: None,
+            health_status: None,
+            margin_level: None,
+            margin_thresholds: None,
+            control_status: None,
+            equity_ratio: None,
+            deficit_ratio: None,
+            call_status: None,
         }
     }
 }

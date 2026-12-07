@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum FcmFuturesSweepStatus {
-    #[serde(rename = "FCM_FUTURES_SWEEP_STATUS_UNSPECIFIED")]
-    FcmFuturesSweepStatusUnspecified,
     #[serde(rename = "FCM_FUTURES_SWEEP_STATUS_PENDING")]
     FcmFuturesSweepStatusPending,
     #[serde(rename = "FCM_FUTURES_SWEEP_STATUS_CLOSED")]
@@ -33,7 +31,6 @@ pub enum FcmFuturesSweepStatus {
 impl std::fmt::Display for FcmFuturesSweepStatus {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::FcmFuturesSweepStatusUnspecified => write!(f, "FCM_FUTURES_SWEEP_STATUS_UNSPECIFIED"),
             Self::FcmFuturesSweepStatusPending => write!(f, "FCM_FUTURES_SWEEP_STATUS_PENDING"),
             Self::FcmFuturesSweepStatusClosed => write!(f, "FCM_FUTURES_SWEEP_STATUS_CLOSED"),
             Self::FcmFuturesSweepStatusCanceled => write!(f, "FCM_FUTURES_SWEEP_STATUS_CANCELED"),
@@ -43,6 +40,6 @@ impl std::fmt::Display for FcmFuturesSweepStatus {
 }
 impl Default for FcmFuturesSweepStatus {
     fn default() -> FcmFuturesSweepStatus {
-        Self::FcmFuturesSweepStatusUnspecified
+        Self::FcmFuturesSweepStatusPending
     }
 }

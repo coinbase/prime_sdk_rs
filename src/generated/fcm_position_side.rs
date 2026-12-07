@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum FcmPositionSide {
-    #[serde(rename = "FCM_POSITION_SIDE_UNSPECIFIED")]
-    FcmPositionSideUnspecified,
     #[serde(rename = "LONG")]
     Long,
     #[serde(rename = "SHORT")]
@@ -29,7 +27,6 @@ pub enum FcmPositionSide {
 impl std::fmt::Display for FcmPositionSide {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::FcmPositionSideUnspecified => write!(f, "FCM_POSITION_SIDE_UNSPECIFIED"),
             Self::Long => write!(f, "LONG"),
             Self::Short => write!(f, "SHORT"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for FcmPositionSide {
 }
 impl Default for FcmPositionSide {
     fn default() -> FcmPositionSide {
-        Self::FcmPositionSideUnspecified
+        Self::Long
     }
 }

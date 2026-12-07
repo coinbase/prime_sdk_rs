@@ -19,6 +19,7 @@
 use serde::{Deserialize, Serialize};
 use crate::types::generated::generated::wallet_claim_rewards_inputs::WalletClaimRewardsInputs;
 
+/// StakingClaimRewardsRequest : StakingClaimRewardsRequest represents a request to claim staking rewards. Intentionally omits WalletStakingMetadata; see WalletStakingMetadata for rationale.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct StakingClaimRewardsRequest {
     /// The client generated idempotency key for requested execution. Any subsequent requests with the same key will return the original response
@@ -28,6 +29,7 @@ pub struct StakingClaimRewardsRequest {
     pub inputs: Option<Box<WalletClaimRewardsInputs>>,
 }
 impl StakingClaimRewardsRequest {
+    /// StakingClaimRewardsRequest represents a request to claim staking rewards. Intentionally omits WalletStakingMetadata; see WalletStakingMetadata for rationale.
     pub fn new(idempotency_key: String) -> StakingClaimRewardsRequest {
         StakingClaimRewardsRequest {
             idempotency_key,

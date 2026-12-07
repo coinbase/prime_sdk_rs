@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum PositionReferenceType {
-    #[serde(rename = "POSITION_REFERENCE_TYPE_UNSPECIFIED")]
-    PositionReferenceTypeUnspecified,
     #[serde(rename = "ENTITY")]
     Entity,
     #[serde(rename = "PORTFOLIO")]
@@ -29,7 +27,6 @@ pub enum PositionReferenceType {
 impl std::fmt::Display for PositionReferenceType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::PositionReferenceTypeUnspecified => write!(f, "POSITION_REFERENCE_TYPE_UNSPECIFIED"),
             Self::Entity => write!(f, "ENTITY"),
             Self::Portfolio => write!(f, "PORTFOLIO"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for PositionReferenceType {
 }
 impl Default for PositionReferenceType {
     fn default() -> PositionReferenceType {
-        Self::PositionReferenceTypeUnspecified
+        Self::Entity
     }
 }

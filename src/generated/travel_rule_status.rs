@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum TravelRuleStatus {
-    #[serde(rename = "TRAVEL_RULE_STATUS_UNSPECIFIED")]
-    TravelRuleStatusUnspecified,
     #[serde(rename = "TRAVEL_RULE_STATUS_PENDING")]
     TravelRuleStatusPending,
     #[serde(rename = "TRAVEL_RULE_STATUS_SUBMITTED")]
@@ -29,7 +27,6 @@ pub enum TravelRuleStatus {
 impl std::fmt::Display for TravelRuleStatus {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::TravelRuleStatusUnspecified => write!(f, "TRAVEL_RULE_STATUS_UNSPECIFIED"),
             Self::TravelRuleStatusPending => write!(f, "TRAVEL_RULE_STATUS_PENDING"),
             Self::TravelRuleStatusSubmitted => write!(f, "TRAVEL_RULE_STATUS_SUBMITTED"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for TravelRuleStatus {
 }
 impl Default for TravelRuleStatus {
     fn default() -> TravelRuleStatus {
-        Self::TravelRuleStatusUnspecified
+        Self::TravelRuleStatusPending
     }
 }

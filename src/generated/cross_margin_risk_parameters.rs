@@ -17,48 +17,48 @@
  */
 
 use serde::{Deserialize, Serialize};
-/// CrossMarginRiskParameters : XM 2.0 risk parameters for an asset tier
+/// CrossMarginRiskParameters : XM 2.0 risk parameters for an asset tier.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CrossMarginRiskParameters {
-    /// Asset tier identifier
+    /// Asset tier identifier.
     #[serde(rename = "asset_tier", skip_serializing_if = "Option::is_none")]
     pub asset_tier: Option<String>,
-    /// Base ratio for long positions
+    /// Base ratio for long positions.
     #[serde(rename = "base_ratio_long", skip_serializing_if = "Option::is_none")]
     pub base_ratio_long: Option<String>,
-    /// Base ratio for short positions
+    /// Base ratio for short positions.
     #[serde(rename = "base_ratio_short", skip_serializing_if = "Option::is_none")]
     pub base_ratio_short: Option<String>,
-    /// Volatility rate for long positions
+    /// Volatility rate for long positions.
     #[serde(rename = "volatility_rate_long", skip_serializing_if = "Option::is_none")]
     pub volatility_rate_long: Option<String>,
-    /// Volatility rate for short positions
+    /// Volatility rate for short positions.
     #[serde(rename = "volatility_rate_short", skip_serializing_if = "Option::is_none")]
     pub volatility_rate_short: Option<String>,
-    /// Volatility low threshold
+    /// Volatility low threshold.
     #[serde(rename = "volatility_low_threshold", skip_serializing_if = "Option::is_none")]
     pub volatility_low_threshold: Option<String>,
-    /// Volatility high threshold
+    /// Volatility high threshold.
     #[serde(rename = "volatility_high_threshold", skip_serializing_if = "Option::is_none")]
     pub volatility_high_threshold: Option<String>,
-    /// Liquidity A for long positions
+    /// Liquidity A for long positions.
     #[serde(rename = "liquidity_a_long", skip_serializing_if = "Option::is_none")]
     pub liquidity_a_long: Option<String>,
-    /// Liquidity A for short positions
+    /// Liquidity A for short positions.
     #[serde(rename = "liquidity_a_short", skip_serializing_if = "Option::is_none")]
     pub liquidity_a_short: Option<String>,
-    /// Liquidity B for short positions
+    /// Liquidity B for short positions.
     #[serde(rename = "liquidity_b_short", skip_serializing_if = "Option::is_none")]
     pub liquidity_b_short: Option<String>,
-    /// Liquidity threshold
+    /// Liquidity threshold.
     #[serde(rename = "liquidity_threshold", skip_serializing_if = "Option::is_none")]
     pub liquidity_threshold: Option<String>,
-    /// Basis offset credit rate
+    /// Basis offset credit rate.
     #[serde(rename = "basis_offset_credit_rate", skip_serializing_if = "Option::is_none")]
     pub basis_offset_credit_rate: Option<String>,
 }
 impl CrossMarginRiskParameters {
-    /// XM 2.0 risk parameters for an asset tier
+    /// XM 2.0 risk parameters for an asset tier.
     pub fn new() -> CrossMarginRiskParameters {
         CrossMarginRiskParameters {
             asset_tier: None,

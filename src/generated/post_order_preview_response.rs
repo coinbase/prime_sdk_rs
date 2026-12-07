@@ -17,8 +17,10 @@
  */
 
 use serde::{Deserialize, Serialize};
+use crate::types::generated::generated::option_greeks::OptionGreeks;
 use crate::types::generated::generated::order_side::OrderSide;
 use crate::types::generated::generated::order_type::OrderType;
+use crate::types::generated::generated::spread_preview::SpreadPreview;
 use crate::types::generated::generated::time_in_force_type::TimeInForceType;
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
@@ -86,6 +88,28 @@ pub struct PostOrderPreviewResponse {
     /// The maximum order size that will show up on venue order books (in base currency).
     #[serde(rename = "display_base_size", skip_serializing_if = "Option::is_none")]
     pub display_base_size: Option<String>,
+    /// Buy Exact order flag
+    #[serde(rename = "is_buy_exact", skip_serializing_if = "Option::is_none")]
+    pub is_buy_exact: Option<bool>,
+    #[serde(rename = "option_greeks", skip_serializing_if = "Option::is_none")]
+    pub option_greeks: Option<Box<OptionGreeks>>,
+    #[serde(rename = "spread_preview", skip_serializing_if = "Option::is_none")]
+    pub spread_preview: Option<Box<SpreadPreview>>,
+    /// Futures and SPREAD orders only: amount of the portfolio's derivatives margin limit used before this order. For cross-margin portfolios, the cross-margin limit consumed.
+    #[serde(rename = "current_margin_utilization", skip_serializing_if = "Option::is_none")]
+    pub current_margin_utilization: Option<String>,
+    /// Futures and SPREAD orders only: `current_margin_utilization` as a percentage of the margin limit (0-100, e.g. \"1.2\" means 1.2%, not a 0-1 decimal)
+    #[serde(rename = "current_margin_utilization_ratio", skip_serializing_if = "Option::is_none")]
+    pub current_margin_utilization_ratio: Option<String>,
+    /// Futures and SPREAD orders only: amount of the portfolio's derivatives margin limit used if this order fills. For cross-margin portfolios, the cross-margin limit consumed.
+    #[serde(rename = "projected_margin_utilization", skip_serializing_if = "Option::is_none")]
+    pub projected_margin_utilization: Option<String>,
+    /// Futures and SPREAD orders only: `projected_margin_utilization` as a percentage of the margin limit (0-100, e.g. \"3.6\" means 3.6%, not a 0-1 decimal)
+    #[serde(rename = "projected_margin_utilization_ratio", skip_serializing_if = "Option::is_none")]
+    pub projected_margin_utilization_ratio: Option<String>,
+    /// The requested `settl_currency`, echoed
+    #[serde(rename = "settl_currency", skip_serializing_if = "Option::is_none")]
+    pub settl_currency: Option<String>,
 }
 impl PostOrderPreviewResponse {
     pub fn new() -> PostOrderPreviewResponse {
@@ -112,6 +136,14 @@ impl PostOrderPreviewResponse {
             display_size: None,
             display_quote_size: None,
             display_base_size: None,
+            is_buy_exact: None,
+            option_greeks: None,
+            spread_preview: None,
+            current_margin_utilization: None,
+            current_margin_utilization_ratio: None,
+            projected_margin_utilization: None,
+            projected_margin_utilization_ratio: None,
+            settl_currency: None,
         }
     }
 }

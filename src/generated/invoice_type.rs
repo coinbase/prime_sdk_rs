@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum InvoiceType {
-    #[serde(rename = "INVOICE_TYPE_UNSPECIFIED")]
-    InvoiceTypeUnspecified,
     #[serde(rename = "INVOICE_TYPE_AUC_FEE")]
     InvoiceTypeAucFee,
     #[serde(rename = "INVOICE_TYPE_MINIMUM_FEE")]
@@ -35,7 +33,6 @@ pub enum InvoiceType {
 impl std::fmt::Display for InvoiceType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::InvoiceTypeUnspecified => write!(f, "INVOICE_TYPE_UNSPECIFIED"),
             Self::InvoiceTypeAucFee => write!(f, "INVOICE_TYPE_AUC_FEE"),
             Self::InvoiceTypeMinimumFee => write!(f, "INVOICE_TYPE_MINIMUM_FEE"),
             Self::InvoiceTypeWithdrawalFee => write!(f, "INVOICE_TYPE_WITHDRAWAL_FEE"),
@@ -46,6 +43,6 @@ impl std::fmt::Display for InvoiceType {
 }
 impl Default for InvoiceType {
     fn default() -> InvoiceType {
-        Self::InvoiceTypeUnspecified
+        Self::InvoiceTypeAucFee
     }
 }

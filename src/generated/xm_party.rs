@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// - CBE: Coinbase Exchange, trading venue that can receive the XM loan  - FCM: Coinbase’s Futures Commission Merchant, trading venue that can receive the XM loan
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum XmParty {
-    #[serde(rename = "XM_PARTY_UNSPECIFIED")]
-    XmPartyUnspecified,
     #[serde(rename = "CBE")]
     Cbe,
     #[serde(rename = "FCM")]
@@ -31,7 +29,6 @@ pub enum XmParty {
 impl std::fmt::Display for XmParty {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::XmPartyUnspecified => write!(f, "XM_PARTY_UNSPECIFIED"),
             Self::Cbe => write!(f, "CBE"),
             Self::Fcm => write!(f, "FCM"),
         }
@@ -39,6 +36,6 @@ impl std::fmt::Display for XmParty {
 }
 impl Default for XmParty {
     fn default() -> XmParty {
-        Self::XmPartyUnspecified
+        Self::Cbe
     }
 }

@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum UnstakeType {
-    #[serde(rename = "UNSTAKE_TYPE_UNSPECIFIED")]
-    UnstakeTypeUnspecified,
     #[serde(rename = "UNSTAKE_TYPE_PARTIAL")]
     UnstakeTypePartial,
     #[serde(rename = "UNSTAKE_TYPE_FULL")]
@@ -29,7 +27,6 @@ pub enum UnstakeType {
 impl std::fmt::Display for UnstakeType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::UnstakeTypeUnspecified => write!(f, "UNSTAKE_TYPE_UNSPECIFIED"),
             Self::UnstakeTypePartial => write!(f, "UNSTAKE_TYPE_PARTIAL"),
             Self::UnstakeTypeFull => write!(f, "UNSTAKE_TYPE_FULL"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for UnstakeType {
 }
 impl Default for UnstakeType {
     fn default() -> UnstakeType {
-        Self::UnstakeTypeUnspecified
+        Self::UnstakeTypePartial
     }
 }

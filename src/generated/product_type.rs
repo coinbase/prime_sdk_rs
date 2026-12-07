@@ -17,20 +17,26 @@
  */
 
 use serde::{Deserialize, Serialize};
-/// ProductType : - UNKNOWN_PRODUCT_TYPE: Unknown product type  - SPOT: Spot product  - FUTURE: Future product
-/// - UNKNOWN_PRODUCT_TYPE: Unknown product type  - SPOT: Spot product  - FUTURE: Future product
+/// ProductType : - UNKNOWN_PRODUCT_TYPE: Unknown product type  - SPOT: Spot product  - FUTURE: Future product  - OPTION: Option product  - BASIS: Basis product: a futures contract traded against its spot underlying, or against another futures contract of the same underlying (calendar spread); the product of SPREAD orders
+/// - UNKNOWN_PRODUCT_TYPE: Unknown product type  - SPOT: Spot product  - FUTURE: Future product  - OPTION: Option product  - BASIS: Basis product: a futures contract traded against its spot underlying, or against another futures contract of the same underlying (calendar spread); the product of SPREAD orders
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum ProductType {
     #[serde(rename = "SPOT")]
     Spot,
     #[serde(rename = "FUTURE")]
     Future,
+    #[serde(rename = "OPTION")]
+    Option,
+    #[serde(rename = "BASIS")]
+    Basis,
 }
 impl std::fmt::Display for ProductType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             Self::Spot => write!(f, "SPOT"),
             Self::Future => write!(f, "FUTURE"),
+            Self::Option => write!(f, "OPTION"),
+            Self::Basis => write!(f, "BASIS"),
         }
     }
 }

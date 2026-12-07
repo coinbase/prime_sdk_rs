@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum StakeType {
-    #[serde(rename = "STAKE_TYPE_UNSPECIFIED")]
-    StakeTypeUnspecified,
     #[serde(rename = "STAKE_TYPE_INITIAL_DEPOSIT")]
     StakeTypeInitialDeposit,
     #[serde(rename = "STAKE_TYPE_TOP_UP")]
@@ -29,7 +27,6 @@ pub enum StakeType {
 impl std::fmt::Display for StakeType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::StakeTypeUnspecified => write!(f, "STAKE_TYPE_UNSPECIFIED"),
             Self::StakeTypeInitialDeposit => write!(f, "STAKE_TYPE_INITIAL_DEPOSIT"),
             Self::StakeTypeTopUp => write!(f, "STAKE_TYPE_TOP_UP"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for StakeType {
 }
 impl Default for StakeType {
     fn default() -> StakeType {
-        Self::StakeTypeUnspecified
+        Self::StakeTypeInitialDeposit
     }
 }

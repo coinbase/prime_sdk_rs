@@ -17,17 +17,20 @@
  */
 
 use serde::{Deserialize, Serialize};
+use crate::types::generated::generated::limit_price_type::LimitPriceType;
 use crate::types::generated::generated::order_side::OrderSide;
 use crate::types::generated::generated::order_type::OrderType;
 use crate::types::generated::generated::peg_offset_type::PegOffsetType;
+use crate::types::generated::generated::spread_config::SpreadConfig;
 use crate::types::generated::generated::time_in_force_type::TimeInForceType;
 
+/// CreateOrderRequest : `side` is required for every order type except SPREAD, which must leave it unset: each leg carries its own side in `spread_config`. `spread_config` is required when `type` is SPREAD and must be unset for every other order type.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateOrderRequest {
     #[serde(rename = "product_id")]
     pub product_id: String,
-    #[serde(rename = "side")]
-    pub side: OrderSide,
+    #[serde(rename = "side", skip_serializing_if = "Option::is_none")]
+    pub side: Option<OrderSide>,
     #[serde(rename = "client_order_id")]
     pub client_order_id: String,
     #[serde(rename = "type")]
@@ -66,15 +69,22 @@ pub struct CreateOrderRequest {
     pub peg_offset_type: Option<PegOffsetType>,
     #[serde(rename = "offset", skip_serializing_if = "Option::is_none")]
     pub offset: Option<String>,
-    /// next: 23
     #[serde(rename = "wig_level", skip_serializing_if = "Option::is_none")]
     pub wig_level: Option<String>,
+    /// Buy Exact order flag. When true, fees for a BUY order sized in quote_value are charged on top of the requested quote_value instead of being carved out of it. Only valid for BUY orders sized in quote_value on SPOT products.
+    #[serde(rename = "is_buy_exact", skip_serializing_if = "Option::is_none")]
+    pub is_buy_exact: Option<bool>,
+    #[serde(rename = "limit_price_type", skip_serializing_if = "Option::is_none")]
+    pub limit_price_type: Option<LimitPriceType>,
+    #[serde(rename = "spread_config", skip_serializing_if = "Option::is_none")]
+    pub spread_config: Option<Box<SpreadConfig>>,
 }
 impl CreateOrderRequest {
-    pub fn new(product_id: String, side: OrderSide, client_order_id: String, r#type: OrderType) -> CreateOrderRequest {
+    /// `side` is required for every order type except SPREAD, which must leave it unset: each leg carries its own side in `spread_config`. `spread_config` is required when `type` is SPREAD and must be unset for every other order type.
+    pub fn new(product_id: String, client_order_id: String, r#type: OrderType) -> CreateOrderRequest {
         CreateOrderRequest {
             product_id,
-            side,
+            side: None,
             client_order_id,
             r#type,
             base_quantity: None,
@@ -94,6 +104,9 @@ impl CreateOrderRequest {
             peg_offset_type: None,
             offset: None,
             wig_level: None,
+            is_buy_exact: None,
+            limit_price_type: None,
+            spread_config: None,
         }
     }
 }

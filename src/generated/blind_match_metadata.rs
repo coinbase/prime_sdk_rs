@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 pub struct BlindMatchMetadata {
     #[serde(rename = "reference_id", skip_serializing_if = "Option::is_none")]
     pub reference_id: Option<String>,
-    /// The intended time of Transfer settlement in YYYYMMDD format
+    /// The intended time of Transfer settlement in YYYYMMDD format. The Settlement Date represents the date contractually agreed upon by the transacting parties; actual settlement will occur upon completion of the transfer, which may differ from such agreed date.
     #[serde(rename = "settlement_date", skip_serializing_if = "Option::is_none")]
     pub settlement_date: Option<String>,
     /// Optional date of the original Trade in YYYYMMMDD format

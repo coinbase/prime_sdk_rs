@@ -17,6 +17,10 @@
  */
 
 use serde::{Deserialize, Serialize};
+use crate::types::generated::generated::cross_margin_position_breakdown::CrossMarginPositionBreakdown;
+use crate::types::generated::generated::cross_margin_prime_spot_margin_contribution::CrossMarginPrimeSpotMarginContribution;
+use crate::types::generated::generated::prime_xm_asset_class::PrimeXmAssetClass;
+
 /// CrossMarginPrimeXmPosition : CrossMarginPrimeXMPosition is a single per-asset XM row (proto-backed fields from XMPositionDetails).
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CrossMarginPrimeXmPosition {
@@ -65,6 +69,13 @@ pub struct CrossMarginPrimeXmPosition {
     /// Liquidity margin add-on for this asset.
     #[serde(rename = "liquidity_addon", skip_serializing_if = "Option::is_none")]
     pub liquidity_addon: Option<String>,
+    #[serde(rename = "asset_class", skip_serializing_if = "Option::is_none")]
+    pub asset_class: Option<PrimeXmAssetClass>,
+    #[serde(rename = "spot_margin_contribution", skip_serializing_if = "Option::is_none")]
+    pub spot_margin_contribution: Option<Box<CrossMarginPrimeSpotMarginContribution>>,
+    /// Spot balance of this asset by position type. Contains SPOT_TRADING and SPOT_VAULT legs, which sum to spot_balance and spot_balance_notional.
+    #[serde(rename = "spot_position_breakdown", skip_serializing_if = "Option::is_none")]
+    pub spot_position_breakdown: Option<Vec<CrossMarginPositionBreakdown>>,
 }
 impl CrossMarginPrimeXmPosition {
     /// CrossMarginPrimeXMPosition is a single per-asset XM row (proto-backed fields from XMPositionDetails).
@@ -85,6 +96,9 @@ impl CrossMarginPrimeXmPosition {
             short_amount: None,
             volatility_addon: None,
             liquidity_addon: None,
+            asset_class: None,
+            spot_margin_contribution: None,
+            spot_position_breakdown: None,
         }
     }
 }

@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum WalletVisibility {
-    #[serde(rename = "WALLET_VISIBILITY_UNSPECIFIED")]
-    WalletVisibilityUnspecified,
     #[serde(rename = "WALLET_VISIBILITY_VISIBLE")]
     WalletVisibilityVisible,
     #[serde(rename = "WALLET_VISIBILITY_HIDDEN")]
@@ -29,7 +27,6 @@ pub enum WalletVisibility {
 impl std::fmt::Display for WalletVisibility {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::WalletVisibilityUnspecified => write!(f, "WALLET_VISIBILITY_UNSPECIFIED"),
             Self::WalletVisibilityVisible => write!(f, "WALLET_VISIBILITY_VISIBLE"),
             Self::WalletVisibilityHidden => write!(f, "WALLET_VISIBILITY_HIDDEN"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for WalletVisibility {
 }
 impl Default for WalletVisibility {
     fn default() -> WalletVisibility {
-        Self::WalletVisibilityUnspecified
+        Self::WalletVisibilityVisible
     }
 }

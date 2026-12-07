@@ -17,8 +17,8 @@
  */
 
 use serde::{Deserialize, Serialize};
-/// SecondaryPermission : - SECONDARY_PERMISSION_UNKNOWN: nil value  - VIDEO_APPROVER: A video approver  - TEAM_APPROVER: A team approver  - WEB3_SIGNER: A web3 signer
-/// - SECONDARY_PERMISSION_UNKNOWN: nil value  - VIDEO_APPROVER: A video approver  - TEAM_APPROVER: A team approver  - WEB3_SIGNER: A web3 signer
+/// SecondaryPermission : - SECONDARY_PERMISSION_UNKNOWN: nil value  - VIDEO_APPROVER: A video approver  - TEAM_APPROVER: A team approver  - WEB3_SIGNER: A web3/onchain signer
+/// - SECONDARY_PERMISSION_UNKNOWN: nil value  - VIDEO_APPROVER: A video approver  - TEAM_APPROVER: A team approver  - WEB3_SIGNER: A web3/onchain signer
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum SecondaryPermission {
     #[serde(rename = "VIDEO_APPROVER")]

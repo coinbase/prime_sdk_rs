@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// - RISK_MANAGEMENT_TYPE_UNSPECIFIED: Unspecified risk management type  - RISK_MANAGEMENT_TYPE_MANAGED_BY_FCM: Risk is managed by FCM (Futures Commission Merchant)  - RISK_MANAGEMENT_TYPE_MANAGED_BY_VENUE: Risk is managed by the venue
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum RiskManagementType {
-    #[serde(rename = "RISK_MANAGEMENT_TYPE_UNSPECIFIED")]
-    RiskManagementTypeUnspecified,
     #[serde(rename = "RISK_MANAGEMENT_TYPE_MANAGED_BY_FCM")]
     RiskManagementTypeManagedByFcm,
     #[serde(rename = "RISK_MANAGEMENT_TYPE_MANAGED_BY_VENUE")]
@@ -31,7 +29,6 @@ pub enum RiskManagementType {
 impl std::fmt::Display for RiskManagementType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::RiskManagementTypeUnspecified => write!(f, "RISK_MANAGEMENT_TYPE_UNSPECIFIED"),
             Self::RiskManagementTypeManagedByFcm => write!(f, "RISK_MANAGEMENT_TYPE_MANAGED_BY_FCM"),
             Self::RiskManagementTypeManagedByVenue => write!(f, "RISK_MANAGEMENT_TYPE_MANAGED_BY_VENUE"),
         }
@@ -39,6 +36,6 @@ impl std::fmt::Display for RiskManagementType {
 }
 impl Default for RiskManagementType {
     fn default() -> RiskManagementType {
-        Self::RiskManagementTypeUnspecified
+        Self::RiskManagementTypeManagedByFcm
     }
 }

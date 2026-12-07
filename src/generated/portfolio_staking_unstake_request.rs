@@ -18,6 +18,7 @@
 
 use serde::{Deserialize, Serialize};
 use crate::types::generated::generated::portfolio_staking_metadata::PortfolioStakingMetadata;
+use crate::types::generated::generated::validator_provider::ValidatorProvider;
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PortfolioStakingUnstakeRequest {
@@ -28,18 +29,21 @@ pub struct PortfolioStakingUnstakeRequest {
     #[serde(rename = "currency_symbol")]
     pub currency_symbol: String,
     /// The quantity of the chosen currency to unstake
-    #[serde(rename = "amount")]
-    pub amount: String,
+    #[serde(rename = "amount", skip_serializing_if = "Option::is_none")]
+    pub amount: Option<String>,
     #[serde(rename = "metadata", skip_serializing_if = "Option::is_none")]
     pub metadata: Option<Box<PortfolioStakingMetadata>>,
+    #[serde(rename = "validator_provider", skip_serializing_if = "Option::is_none")]
+    pub validator_provider: Option<ValidatorProvider>,
 }
 impl PortfolioStakingUnstakeRequest {
-    pub fn new(idempotency_key: String, currency_symbol: String, amount: String) -> PortfolioStakingUnstakeRequest {
+    pub fn new(idempotency_key: String, currency_symbol: String) -> PortfolioStakingUnstakeRequest {
         PortfolioStakingUnstakeRequest {
             idempotency_key,
             currency_symbol,
-            amount,
+            amount: None,
             metadata: None,
+            validator_provider: None,
         }
     }
 }

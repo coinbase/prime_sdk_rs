@@ -28,7 +28,7 @@ pub struct CreateConversionResponse {
     /// The currency symbol to convert to
     #[serde(rename = "destination_symbol", skip_serializing_if = "Option::is_none")]
     pub destination_symbol: Option<String>,
-    /// The amount in whole units to convert
+    /// The amount in whole units to convert. For example, \"1.50\" represents 1.5 of the source symbol.  Examples:  - \"100\"  - \"1.123456\" (precision varies by asset; USDC, for example, supports up to 6 decimal places)  - \"0.50\"
     #[serde(rename = "amount", skip_serializing_if = "Option::is_none")]
     pub amount: Option<String>,
     /// The UUID of the destination wallet

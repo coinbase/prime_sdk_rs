@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 use crate::types::generated::generated::advanced_transfer_state::AdvancedTransferState;
 use crate::types::generated::generated::advanced_transfer_type::AdvancedTransferType;
 use crate::types::generated::generated::blind_match_metadata::BlindMatchMetadata;
+use crate::types::generated::generated::coinbase_fee::CoinbaseFee;
 use crate::types::generated::generated::fund_movement::FundMovement;
 
 /// AdvancedTransfer : AdvancedTransfer represents a complex transfer operation such as a blind match settlement.
@@ -35,6 +36,9 @@ pub struct AdvancedTransfer {
     pub fund_movements: Option<Vec<FundMovement>>,
     #[serde(rename = "blind_match_metadata", skip_serializing_if = "Option::is_none")]
     pub blind_match_metadata: Option<Box<BlindMatchMetadata>>,
+    /// Coinbase fees charged to this portfolio's wallets on this Advanced Transfer. Empty on create and when no fee applies.
+    #[serde(rename = "coinbase_fees", skip_serializing_if = "Option::is_none")]
+    pub coinbase_fees: Option<Vec<CoinbaseFee>>,
 }
 impl AdvancedTransfer {
     /// AdvancedTransfer represents a complex transfer operation such as a blind match settlement.
@@ -45,6 +49,7 @@ impl AdvancedTransfer {
             state: None,
             fund_movements: None,
             blind_match_metadata: None,
+            coinbase_fees: None,
         }
     }
 }

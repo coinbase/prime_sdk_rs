@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum AllocationStatus {
-    #[serde(rename = "ALLOCATION_STATUS_UNSPECIFIED")]
-    AllocationStatusUnspecified,
     #[serde(rename = "ALLOCATION_STATUS_ALLOCATION_PENDING")]
     AllocationStatusAllocationPending,
     #[serde(rename = "ALLOCATION_STATUS_ALLOCATION_ACCEPTED")]
@@ -33,7 +31,6 @@ pub enum AllocationStatus {
 impl std::fmt::Display for AllocationStatus {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::AllocationStatusUnspecified => write!(f, "ALLOCATION_STATUS_UNSPECIFIED"),
             Self::AllocationStatusAllocationPending => write!(f, "ALLOCATION_STATUS_ALLOCATION_PENDING"),
             Self::AllocationStatusAllocationAccepted => write!(f, "ALLOCATION_STATUS_ALLOCATION_ACCEPTED"),
             Self::AllocationStatusAllocationAllocated => write!(f, "ALLOCATION_STATUS_ALLOCATION_ALLOCATED"),
@@ -43,6 +40,6 @@ impl std::fmt::Display for AllocationStatus {
 }
 impl Default for AllocationStatus {
     fn default() -> AllocationStatus {
-        Self::AllocationStatusUnspecified
+        Self::AllocationStatusAllocationPending
     }
 }

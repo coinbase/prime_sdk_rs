@@ -18,6 +18,7 @@
 
 use serde::{Deserialize, Serialize};
 use crate::types::generated::generated::wallet_stake_inputs::WalletStakeInputs;
+use crate::types::generated::generated::wallet_staking_metadata::WalletStakingMetadata;
 
 /// StakingInitiateRequest : StakingInitiateRequest represents a request to initiate a staking operation.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
@@ -27,6 +28,8 @@ pub struct StakingInitiateRequest {
     pub idempotency_key: String,
     #[serde(rename = "inputs", skip_serializing_if = "Option::is_none")]
     pub inputs: Option<Box<WalletStakeInputs>>,
+    #[serde(rename = "metadata", skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<Box<WalletStakingMetadata>>,
 }
 impl StakingInitiateRequest {
     /// StakingInitiateRequest represents a request to initiate a staking operation.
@@ -34,6 +37,7 @@ impl StakingInitiateRequest {
         StakingInitiateRequest {
             idempotency_key,
             inputs: None,
+            metadata: None,
         }
     }
 }

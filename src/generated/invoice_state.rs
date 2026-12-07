@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum InvoiceState {
-    #[serde(rename = "INVOICE_STATE_UNSPECIFIED")]
-    InvoiceStateUnspecified,
     #[serde(rename = "INVOICE_STATE_IMPORTED")]
     InvoiceStateImported,
     #[serde(rename = "INVOICE_STATE_BILLED")]
@@ -33,7 +31,6 @@ pub enum InvoiceState {
 impl std::fmt::Display for InvoiceState {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::InvoiceStateUnspecified => write!(f, "INVOICE_STATE_UNSPECIFIED"),
             Self::InvoiceStateImported => write!(f, "INVOICE_STATE_IMPORTED"),
             Self::InvoiceStateBilled => write!(f, "INVOICE_STATE_BILLED"),
             Self::InvoiceStatePartiallyPaid => write!(f, "INVOICE_STATE_PARTIALLY_PAID"),
@@ -43,6 +40,6 @@ impl std::fmt::Display for InvoiceState {
 }
 impl Default for InvoiceState {
     fn default() -> InvoiceState {
-        Self::InvoiceStateUnspecified
+        Self::InvoiceStateImported
     }
 }

@@ -19,6 +19,7 @@
 use serde::{Deserialize, Serialize};
 use crate::types::generated::generated::fcm_trading_session_details::FcmTradingSessionDetails;
 use crate::types::generated::generated::future_product_details::FutureProductDetails;
+use crate::types::generated::generated::option_product_details::OptionProductDetails;
 use crate::types::generated::generated::product_permissions::ProductPermissions;
 use crate::types::generated::generated::product_type::ProductType;
 use crate::types::generated::generated::rfq_product_details::RfqProductDetails;
@@ -60,6 +61,8 @@ pub struct Product {
     pub fcm_trading_session_details: Option<Box<FcmTradingSessionDetails>>,
     #[serde(rename = "future_product_details", skip_serializing_if = "Option::is_none")]
     pub future_product_details: Option<Box<FutureProductDetails>>,
+    #[serde(rename = "option_product_details", skip_serializing_if = "Option::is_none")]
+    pub option_product_details: Option<Box<OptionProductDetails>>,
 }
 impl Product {
     pub fn new() -> Product {
@@ -77,6 +80,7 @@ impl Product {
             product_type: None,
             fcm_trading_session_details: None,
             future_product_details: None,
+            option_product_details: None,
         }
     }
 }

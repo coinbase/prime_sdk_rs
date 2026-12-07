@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum HierarchyType {
-    #[serde(rename = "HIERARCHY_TYPE_UNSPECIFIED")]
-    HierarchyTypeUnspecified,
     #[serde(rename = "HIERARCHY_TYPE_PORTFOLIO")]
     HierarchyTypePortfolio,
     #[serde(rename = "HIERARCHY_TYPE_ENTITY")]
@@ -29,7 +27,6 @@ pub enum HierarchyType {
 impl std::fmt::Display for HierarchyType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::HierarchyTypeUnspecified => write!(f, "HIERARCHY_TYPE_UNSPECIFIED"),
             Self::HierarchyTypePortfolio => write!(f, "HIERARCHY_TYPE_PORTFOLIO"),
             Self::HierarchyTypeEntity => write!(f, "HIERARCHY_TYPE_ENTITY"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for HierarchyType {
 }
 impl Default for HierarchyType {
     fn default() -> HierarchyType {
-        Self::HierarchyTypeUnspecified
+        Self::HierarchyTypePortfolio
     }
 }

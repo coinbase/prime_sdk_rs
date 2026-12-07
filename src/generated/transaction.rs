@@ -18,6 +18,7 @@
 
 use serde::{Deserialize, Serialize};
 use crate::types::generated::generated::asset_change::AssetChange;
+use crate::types::generated::generated::coinbase_fee::CoinbaseFee;
 use crate::types::generated::generated::estimated_network_fees::EstimatedNetworkFees;
 use crate::types::generated::generated::network::Network;
 use crate::types::generated::generated::onchain_transaction_details::OnchainTransactionDetails;
@@ -51,20 +52,20 @@ pub struct Transaction {
     /// The transaction completion time (as a UTC timestamp)
     #[serde(rename = "completed_at", skip_serializing_if = "Option::is_none")]
     pub completed_at: Option<chrono::DateTime<chrono::FixedOffset>>,
-    /// The transaction amount in whole units
+    /// The transaction amount (in whole units). For example, \"1.50\" represents 1.5 of the associated symbol.  Examples:  - \"100\"  - \"1.123456\" (precision varies by asset; USDC, for example, supports up to 6 decimal places)  - \"0.50\"
     #[serde(rename = "amount", skip_serializing_if = "Option::is_none")]
     pub amount: Option<String>,
     #[serde(rename = "transfer_from", skip_serializing_if = "Option::is_none")]
     pub transfer_from: Option<Box<TransferLocation>>,
     #[serde(rename = "transfer_to", skip_serializing_if = "Option::is_none")]
     pub transfer_to: Option<Box<TransferLocation>>,
-    /// The blockchain network fees (in whole units) required in order to broadcast the transaction
+    /// The blockchain network fees (in whole units) required in order to broadcast the transaction. Does not carry the Advanced Transfer Coinbase fee.
     #[serde(rename = "network_fees", skip_serializing_if = "Option::is_none")]
     pub network_fees: Option<String>,
-    /// The fees that the customer paid for the transaction (in whole units)
+    /// The charged fee (in whole units). On the transfer, coinbase_fees is set and fees is 0. On the send, the same charge is on fees and fee_symbol, and coinbase_fees is omitted. Crypto and fiat sends that belong to the transfer use those transfer and send fields. A bank withdrawal that is not part of the transfer is unchanged.
     #[serde(rename = "fees", skip_serializing_if = "Option::is_none")]
     pub fees: Option<String>,
-    /// The asset in which fees will be paid
+    /// The asset in which fees is denominated. On the send, the same charge is on fees and fee_symbol, and coinbase_fees is omitted. On the transfer, fee_symbol is empty.
     #[serde(rename = "fee_symbol", skip_serializing_if = "Option::is_none")]
     pub fee_symbol: Option<String>,
     /// The cryptocurrency network transaction hashes/IDs generated upon broadcast
@@ -81,7 +82,7 @@ pub struct Transaction {
     /// The network name specific to web3/onchain wallet transactions
     #[serde(rename = "network", skip_serializing_if = "Option::is_none")]
     pub network: Option<String>,
-    /// The estimated asset changes (web3)
+    /// The estimated asset changes (web3/onchain)
     #[serde(rename = "estimated_asset_changes", skip_serializing_if = "Option::is_none")]
     pub estimated_asset_changes: Option<Vec<AssetChange>>,
     #[serde(rename = "metadata", skip_serializing_if = "Option::is_none")]
@@ -95,6 +96,9 @@ pub struct Transaction {
     pub network_info: Option<Box<Network>>,
     #[serde(rename = "process_requirements", skip_serializing_if = "Option::is_none")]
     pub process_requirements: Option<Box<ProcessRequirements>>,
+    /// Coinbase fees on the transfer (amount, symbol, wallet_id), where fees is 0. On the send, the same charge is on fees and fee_symbol, and coinbase_fees is omitted. When you total fees, do not add coinbase_fees from the transfer to the send's fees, or you will count the charge twice. A wallet transaction list includes the fees paid by that wallet. Get Transaction and the portfolio transaction list include every fee paid in the requesting portfolio. Fees paid in the counterparty's portfolio are omitted.
+    #[serde(rename = "coinbase_fees", skip_serializing_if = "Option::is_none")]
+    pub coinbase_fees: Option<Vec<CoinbaseFee>>,
 }
 impl Transaction {
     pub fn new() -> Transaction {
@@ -124,6 +128,7 @@ impl Transaction {
             onchain_details: None,
             network_info: None,
             process_requirements: None,
+            coinbase_fees: None,
         }
     }
 }

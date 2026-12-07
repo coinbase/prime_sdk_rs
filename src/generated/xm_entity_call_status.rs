@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// XMEntityCallStatus summarizes the state of open margin calls or debit calls. When multiple calls exist, the status reflects the highest priority call type. Priority order (highest to lowest): aged > urgent > standard > debit.   - ENTITY_NO_CALL: There are no margin calls or debit calls.  - ENTITY_OPEN_STANDARD_CALL: There is a standard margin call. There may also be debit calls, but there are no urgent margin calls or expired calls..  - ENTITY_OPEN_URGENT_CALL: There is an urgent margin call. There may also be standard margin calls or debit calls, but there are no expired calls.  - ENTITY_AGED_CALL: At least one open margin call (standard or urgent) or debit call is aged. This will trigger the SESSION_LOCKED control status.  - ENTITY_OPEN_DEBIT_CALL: There is a debit call. There are no standard margin calls, urgent margin calls, or expired calls.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum XmEntityCallStatus {
-    #[serde(rename = "XM_ENTITY_CALL_STATUS_UNSPECIFIED")]
-    XmEntityCallStatusUnspecified,
     #[serde(rename = "ENTITY_NO_CALL")]
     EntityNoCall,
     #[serde(rename = "ENTITY_OPEN_STANDARD_CALL")]
@@ -37,7 +35,6 @@ pub enum XmEntityCallStatus {
 impl std::fmt::Display for XmEntityCallStatus {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::XmEntityCallStatusUnspecified => write!(f, "XM_ENTITY_CALL_STATUS_UNSPECIFIED"),
             Self::EntityNoCall => write!(f, "ENTITY_NO_CALL"),
             Self::EntityOpenStandardCall => write!(f, "ENTITY_OPEN_STANDARD_CALL"),
             Self::EntityOpenUrgentCall => write!(f, "ENTITY_OPEN_URGENT_CALL"),
@@ -48,6 +45,6 @@ impl std::fmt::Display for XmEntityCallStatus {
 }
 impl Default for XmEntityCallStatus {
     fn default() -> XmEntityCallStatus {
-        Self::XmEntityCallStatusUnspecified
+        Self::EntityNoCall
     }
 }

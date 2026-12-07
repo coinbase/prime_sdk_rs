@@ -31,6 +31,8 @@ pub enum WalletType {
     Qc,
     #[serde(rename = "ONCHAIN")]
     Onchain,
+    #[serde(rename = "INTERNATIONAL_DERIVATIVES")]
+    InternationalDerivatives,
 }
 impl std::fmt::Display for WalletType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -40,6 +42,7 @@ impl std::fmt::Display for WalletType {
             Self::WalletTypeOther => write!(f, "WALLET_TYPE_OTHER"),
             Self::Qc => write!(f, "QC"),
             Self::Onchain => write!(f, "ONCHAIN"),
+            Self::InternationalDerivatives => write!(f, "INTERNATIONAL_DERIVATIVES"),
         }
     }
 }
