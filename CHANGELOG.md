@@ -2,10 +2,22 @@
 
 ## [0.4.0] - 2026-12-07
 
+### Added
+
+- Full Coinbase Prime REST API endpoint coverage (**124/124** endpoints):
+  - **`WebhooksService`** *(new service)*: 13 endpoints for webhook subscriptions (`create`, `list`, `get`, `update` via `PATCH`, `delete`), HMAC secret rotation, simulation delivery, delivery logs & attempts, event replay, owner/subscription stats, and event types.
+  - **`ApiKeysService`** *(new service)*: `rotate_api_key()` (`POST /v1/api-keys/rotate`).
+  - **`FinancingService`**: `get_conversion_fees()`, `get_xm_liquidation()`, `list_xm_liquidations()`, `get_entity_rewards_rate()`, and `get_portfolio_rewards_rate()`.
+  - **`FuturesService`**: `get_derivatives_currency_summary()` and `get_derivative_positions()`.
+- Wired newly generated order request fields (`is_buy_exact`, `limit_price_type`, `spread_config`, `post_only`, `peg_offset_type`, `offset`, `wig_level`, `quote_duration_ms`, and `new_spread` constructors) into `OrdersService` request structs.
+- Added missing OpenAPI query parameters across `ActivitiesService`, `AddressBookService`, `BalancesService`, `FinancingService::get_market_data`, `InvoiceService`, `ProductsService`, `TransactionsService`, and `WalletsService`.
+- Added 21 new example programs covering all newly added endpoints under `examples/webhooks/`, `examples/api_keys/`, `examples/financing/`, and `examples/futures/`.
+
 ### Changed
 
 - Upgraded the crate to Rust **2024 edition** with MSRV **1.85** (`rust-version = "1.85"`).
-- Switched `PrimeClient` and all 21 service structs from `Box<dyn HttpClient>` to `Arc<dyn HttpClient>` with `Clone` support so a single client can be cheaply shared across multiple services. Removed `PrimeClient::http_client_mut` and `DerefMut`.
+- Switched `PrimeClient` and all service structs from `Box<dyn HttpClient>` to `Arc<dyn HttpClient>` with `Clone` support so a single client can be cheaply shared across multiple services. Removed `PrimeClient::http_client_mut` and `DerefMut`.
+- Renamed `SetFundingSettingsRequest` / `SetFundingSettingsResponse` and `FinancingService::set_funding_settings()` to `UpdateFundingSettingsRequest` / `UpdateFundingSettingsResponse` and `FinancingService::update_funding_settings()` (keeping deprecated aliases for backwards compatibility).
 - Introduced a structured `thiserror`-based `PrimeError` type for `PrimeClient` and `AuthInterceptor` constructors (replacing `Box<dyn std::error::Error>`).
 - Replaced unmaintained `dotenv` with `dotenvy`.
 - Updated direct dependencies (`hmac` 0.13, `sha2` 0.11, `base64` 0.23, `thiserror` 2, `serde_with` 3, `convert_case` 0.12) and moved `env_logger` to `[dev-dependencies]`.
@@ -16,7 +28,8 @@
 ### Fixed
 
 - Removed panicking `.unwrap()` calls in `AuthInterceptor` timestamp generation and `GetPortfolioCommissionResponse` conversion.
-- Added unit tests for HMAC signature generation, `PrimeClient` cloning, pagination helpers, and commission response conversion.
+- Fixed non-spec query parameter names in `ActivitiesService` (`start_time`/`end_time`) and `InvoiceService` (`states`/`billing_year`).
+- Added unit tests for HMAC signature generation, `PrimeClient` cloning, pagination helpers, commission conversion, order request conversions, financing builders, and webhook builders.
 
 ## [0.3.0] - 2026-06-02
 

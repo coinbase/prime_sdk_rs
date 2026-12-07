@@ -13,16 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// #docs operationId: PrimeBeta_SetFundingSettings
-// #docs operationName: Update Funding Settings (Beta)
-use prime_sdk_rs::services::financing::{FinancingService, SetFundingSettingsRequest};
-use prime_sdk_rs::types::generated::generated::update_funding_settings_request::UpdateFundingSettingsRequest as SetFundingSettingsBody;
+// #docs operationId: PrimeRESTAPI_UpdateFundingSettings
+// #docs operationName: Update Funding Settings
 use prime_sdk_rs::PrimeClient;
+use prime_sdk_rs::services::financing::{FinancingService, UpdateFundingSettingsRequest};
+use prime_sdk_rs::types::generated::generated::update_funding_settings_request::UpdateFundingSettingsRequest as UpdateFundingSettingsBody;
 use std::env;
 
 /**
  * Usage:
- * ./run_example.sh financing/set_funding_settings
+ * ./run_example.sh examples/financing/set_funding_settings.rs
  *
  * Requires ENTITY_ID and PORTFOLIO_ID in .env (portfolio used as derivatives funding portfolio).
  */
@@ -39,18 +39,18 @@ async fn main() -> Result<(), anyhow::Error> {
     let entity_id = env::var("ENTITY_ID").expect("ENTITY_ID env var required");
     let portfolio_id = env::var("PORTFOLIO_ID").expect("PORTFOLIO_ID env var required");
 
-    let body = SetFundingSettingsBody::new(
+    let body = UpdateFundingSettingsBody::new(
         portfolio_id,
         true, // automatic_conversion_enabled
         true, // automatic_excess_return_enabled
         "1000.00".to_string(),
     );
 
-    let request = SetFundingSettingsRequest::new(&entity_id, body);
-    println!("📋 Submitting set_funding_settings request: {:#?}", request);
-    match service.set_funding_settings(request).await {
+    let request = UpdateFundingSettingsRequest::new(&entity_id, body);
+    println!("📋 Submitting update_funding_settings request: {:#?}", request);
+    match service.update_funding_settings(request).await {
         Ok(response) => println!("✅ Funding settings updated: {:#?}", response),
-        Err(e) => eprintln!("❌ Failed to set funding settings: {}", e),
+        Err(e) => eprintln!("❌ Failed to update funding settings: {}", e),
     }
 
     Ok(())

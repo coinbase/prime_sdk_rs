@@ -1,0 +1,52 @@
+/*
+ * Copyright 2026-present Coinbase Global, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+// #docs operationId: PrimeBeta_CreateWebhookSubscription
+// #docs operationName: Create Webhook Subscription
+use prime_sdk_rs::PrimeClient;
+use prime_sdk_rs::services::webhooks::{CreateWebhookSubscriptionRequest, WebhooksService};
+use prime_sdk_rs::types::generated::generated::create_webhook_subscription_request::CreateWebhookSubscriptionRequest as CreateWebhookSubscriptionBody;
+use std::env;
+
+/**
+ * Usage:
+ * ./run_example.sh examples/webhooks/create_webhook_subscription.rs -- <target_url>
+ */
+#[tokio::main]
+async fn main() -> Result<(), anyhow::Error> {
+    env_logger::init();
+    dotenvy::dotenv().ok();
+
+    let prime_client = PrimeClient::new()?;
+    let service = WebhooksService::new(prime_client);
+    let portfolio_id =
+        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID env var required"))?;
+    let target_url = env::args()
+        .nth(1)
+        .unwrap_or_else(|| "https://example.com/webhooks/prime".to_string());
+
+    let mut body = CreateWebhookSubscriptionBody::new();
+    body.target_url = Some(target_url);
+    body.event_types = Some(vec!["order.filled".to_string()]);
+    body.description = Some("Example webhook subscription".to_string());
+
+    let request = CreateWebhookSubscriptionRequest::new(&portfolio_id, body);
+    match service.create_webhook_subscription(request).await {
+        Ok(response) => println!("Created webhook subscription: {response:#?}"),
+        Err(e) => eprintln!("Failed to create webhook subscription: {e}"),
+    }
+
+    Ok(())
+}
