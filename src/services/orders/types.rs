@@ -24,12 +24,14 @@ use crate::types::generated::generated::{
     get_order_response::GetOrderResponse as GeneratedGetOrderResponse,
     get_orders_response::GetOrdersResponse as GeneratedGetOrdersResponse,
     get_portfolio_fills_response::GetPortfolioFillsResponse as GeneratedGetPortfolioFillsResponse,
-    order::Order, order_preview_request::OrderPreviewRequest as GeneratedOrderPreviewRequest,
+    limit_price_type::LimitPriceType, order::Order,
+    order_preview_request::OrderPreviewRequest as GeneratedOrderPreviewRequest,
     order_side::OrderSide, order_status::OrderStatus, order_type::OrderType,
-    paginated_response::PaginatedResponse,
+    paginated_response::PaginatedResponse, peg_offset_type::PegOffsetType,
     post_order_preview_response::PostOrderPreviewResponse as GeneratedPostOrderPreviewResponse,
     quote_response::QuoteResponse as GeneratedQuoteResponse, rfq::Rfq as GeneratedRfq,
-    sort_direction::SortDirection, time_in_force_type::TimeInForceType,
+    sort_direction::SortDirection, spread_config::SpreadConfig,
+    time_in_force_type::TimeInForceType,
 };
 use crate::utils::paginated_list::PaginatedList;
 
@@ -269,6 +271,13 @@ pub struct CreateOrderRequest {
     pub historical_pov: Option<String>,
     pub stop_price: Option<String>,
     pub settl_currency: Option<String>,
+    pub post_only: Option<bool>,
+    pub peg_offset_type: Option<PegOffsetType>,
+    pub offset: Option<String>,
+    pub wig_level: Option<String>,
+    pub is_buy_exact: Option<bool>,
+    pub limit_price_type: Option<LimitPriceType>,
+    pub spread_config: Option<Box<SpreadConfig>>,
 }
 
 impl CreateOrderRequest {
@@ -285,6 +294,22 @@ impl CreateOrderRequest {
             side,
             client_order_id: client_order_id.into(),
             order_type,
+            ..Default::default()
+        }
+    }
+
+    pub fn new_spread(
+        portfolio_id: impl Into<String>,
+        product_id: impl Into<String>,
+        client_order_id: impl Into<String>,
+        spread_config: SpreadConfig,
+    ) -> Self {
+        Self {
+            portfolio_id: portfolio_id.into(),
+            product_id: product_id.into(),
+            client_order_id: client_order_id.into(),
+            order_type: OrderType::Spread,
+            spread_config: Some(Box::new(spread_config)),
             ..Default::default()
         }
     }
@@ -340,13 +365,46 @@ impl CreateOrderRequest {
         self.settl_currency = Some(settl_currency.into());
         self
     }
+    pub fn with_post_only(mut self, post_only: bool) -> Self {
+        self.post_only = Some(post_only);
+        self
+    }
+    pub fn with_peg_offset_type(mut self, peg_offset_type: PegOffsetType) -> Self {
+        self.peg_offset_type = Some(peg_offset_type);
+        self
+    }
+    pub fn with_offset(mut self, offset: impl Into<String>) -> Self {
+        self.offset = Some(offset.into());
+        self
+    }
+    pub fn with_wig_level(mut self, wig_level: impl Into<String>) -> Self {
+        self.wig_level = Some(wig_level.into());
+        self
+    }
+    pub fn with_is_buy_exact(mut self, is_buy_exact: bool) -> Self {
+        self.is_buy_exact = Some(is_buy_exact);
+        self
+    }
+    pub fn with_limit_price_type(mut self, limit_price_type: LimitPriceType) -> Self {
+        self.limit_price_type = Some(limit_price_type);
+        self
+    }
+    pub fn with_spread_config(mut self, spread_config: SpreadConfig) -> Self {
+        self.spread_config = Some(Box::new(spread_config));
+        self
+    }
 }
 
 impl From<&CreateOrderRequest> for GeneratedCreateOrderRequest {
     fn from(req: &CreateOrderRequest) -> Self {
+        let side = if req.order_type == OrderType::Spread {
+            None
+        } else {
+            Some(req.side)
+        };
         GeneratedCreateOrderRequest {
             product_id: req.product_id.clone(),
-            side: Some(req.side),
+            side,
             client_order_id: req.client_order_id.clone(),
             r#type: req.order_type,
             base_quantity: req.base_quantity.clone(),
@@ -362,13 +420,13 @@ impl From<&CreateOrderRequest> for GeneratedCreateOrderRequest {
             historical_pov: req.historical_pov.clone(),
             stop_price: req.stop_price.clone(),
             settl_currency: req.settl_currency.clone(),
-            post_only: None,
-            peg_offset_type: None,
-            offset: None,
-            wig_level: None,
-            is_buy_exact: None,
-            limit_price_type: None,
-            spread_config: None,
+            post_only: req.post_only,
+            peg_offset_type: req.peg_offset_type,
+            offset: req.offset.clone(),
+            wig_level: req.wig_level.clone(),
+            is_buy_exact: req.is_buy_exact,
+            limit_price_type: req.limit_price_type,
+            spread_config: req.spread_config.clone(),
         }
     }
 }
@@ -389,6 +447,15 @@ pub struct OrderPreviewRequest {
     pub historical_pov: Option<String>,
     pub stop_price: Option<String>,
     pub settl_currency: Option<String>,
+    pub post_only: Option<bool>,
+    pub display_quote_size: Option<String>,
+    pub display_base_size: Option<String>,
+    pub peg_offset_type: Option<PegOffsetType>,
+    pub offset: Option<String>,
+    pub wig_level: Option<String>,
+    pub is_buy_exact: Option<bool>,
+    pub limit_price_type: Option<LimitPriceType>,
+    pub spread_config: Option<Box<SpreadConfig>>,
 }
 impl OrderPreviewRequest {
     pub fn new(
@@ -402,6 +469,19 @@ impl OrderPreviewRequest {
             product_id: product_id.into(),
             side,
             order_type,
+            ..Default::default()
+        }
+    }
+    pub fn new_spread(
+        portfolio_id: impl Into<String>,
+        product_id: impl Into<String>,
+        spread_config: SpreadConfig,
+    ) -> Self {
+        Self {
+            portfolio_id: portfolio_id.into(),
+            product_id: product_id.into(),
+            order_type: OrderType::Spread,
+            spread_config: Some(Box::new(spread_config)),
             ..Default::default()
         }
     }
@@ -445,12 +525,53 @@ impl OrderPreviewRequest {
         self.settl_currency = Some(settl_currency.into());
         self
     }
+    pub fn with_post_only(mut self, post_only: bool) -> Self {
+        self.post_only = Some(post_only);
+        self
+    }
+    pub fn with_display_quote_size(mut self, display_quote_size: impl Into<String>) -> Self {
+        self.display_quote_size = Some(display_quote_size.into());
+        self
+    }
+    pub fn with_display_base_size(mut self, display_base_size: impl Into<String>) -> Self {
+        self.display_base_size = Some(display_base_size.into());
+        self
+    }
+    pub fn with_peg_offset_type(mut self, peg_offset_type: PegOffsetType) -> Self {
+        self.peg_offset_type = Some(peg_offset_type);
+        self
+    }
+    pub fn with_offset(mut self, offset: impl Into<String>) -> Self {
+        self.offset = Some(offset.into());
+        self
+    }
+    pub fn with_wig_level(mut self, wig_level: impl Into<String>) -> Self {
+        self.wig_level = Some(wig_level.into());
+        self
+    }
+    pub fn with_is_buy_exact(mut self, is_buy_exact: bool) -> Self {
+        self.is_buy_exact = Some(is_buy_exact);
+        self
+    }
+    pub fn with_limit_price_type(mut self, limit_price_type: LimitPriceType) -> Self {
+        self.limit_price_type = Some(limit_price_type);
+        self
+    }
+    pub fn with_spread_config(mut self, spread_config: SpreadConfig) -> Self {
+        self.spread_config = Some(Box::new(spread_config));
+        self
+    }
 }
 impl From<&OrderPreviewRequest> for GeneratedOrderPreviewRequest {
     fn from(req: &OrderPreviewRequest) -> Self {
+        let side = if req.order_type == OrderType::Spread {
+            None
+        } else {
+            Some(req.side)
+        };
         GeneratedOrderPreviewRequest {
             product_id: req.product_id.clone(),
-            side: Some(req.side),
+            side,
             r#type: req.order_type,
             base_quantity: req.base_quantity.clone(),
             quote_value: req.quote_value.clone(),
@@ -462,15 +583,15 @@ impl From<&OrderPreviewRequest> for GeneratedOrderPreviewRequest {
             historical_pov: req.historical_pov.clone(),
             stop_price: req.stop_price.clone(),
             settl_currency: req.settl_currency.clone(),
-            post_only: None,
-            display_quote_size: None,
-            display_base_size: None,
-            peg_offset_type: None,
-            offset: None,
-            wig_level: None,
-            is_buy_exact: None,
-            limit_price_type: None,
-            spread_config: None,
+            post_only: req.post_only,
+            display_quote_size: req.display_quote_size.clone(),
+            display_base_size: req.display_base_size.clone(),
+            peg_offset_type: req.peg_offset_type,
+            offset: req.offset.clone(),
+            wig_level: req.wig_level.clone(),
+            is_buy_exact: req.is_buy_exact,
+            limit_price_type: req.limit_price_type,
+            spread_config: req.spread_config.clone(),
         }
     }
 }
@@ -485,6 +606,8 @@ pub struct RfqRequest {
     pub quote_value: Option<String>,
     pub limit_price: String,
     pub settl_currency: Option<String>,
+    pub quote_duration_ms: Option<String>,
+    pub is_buy_exact: Option<bool>,
 }
 impl RfqRequest {
     pub fn new(
@@ -515,6 +638,14 @@ impl RfqRequest {
         self.settl_currency = Some(settl_currency.into());
         self
     }
+    pub fn with_quote_duration_ms(mut self, quote_duration_ms: impl Into<String>) -> Self {
+        self.quote_duration_ms = Some(quote_duration_ms.into());
+        self
+    }
+    pub fn with_is_buy_exact(mut self, is_buy_exact: bool) -> Self {
+        self.is_buy_exact = Some(is_buy_exact);
+        self
+    }
 }
 impl From<&RfqRequest> for GeneratedRfq {
     fn from(req: &RfqRequest) -> Self {
@@ -526,8 +657,8 @@ impl From<&RfqRequest> for GeneratedRfq {
             quote_value: req.quote_value.clone(),
             limit_price: req.limit_price.clone(),
             settl_currency: req.settl_currency.clone(),
-            quote_duration_ms: None,
-            is_buy_exact: None,
+            quote_duration_ms: req.quote_duration_ms.clone(),
+            is_buy_exact: req.is_buy_exact,
         }
     }
 }
@@ -788,3 +919,84 @@ impl GetOrderEditHistoryRequest {
 }
 
 pub type GetOrderEditHistoryResponse = GeneratedGetOrderEditHistoryResponse;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn create_order_request_forwards_new_optional_fields() {
+        let req = CreateOrderRequest::new(
+            "portfolio-1",
+            "BTC-USD",
+            OrderSide::Buy,
+            "client-1",
+            OrderType::Limit,
+        )
+        .with_post_only(true)
+        .with_is_buy_exact(true)
+        .with_limit_price_type(LimitPriceType::LimitPriceTypeQuoteAsset)
+        .with_offset("0.5")
+        .with_wig_level("1");
+
+        let generated = GeneratedCreateOrderRequest::from(&req);
+        assert_eq!(generated.side, Some(OrderSide::Buy));
+        assert_eq!(generated.post_only, Some(true));
+        assert_eq!(generated.is_buy_exact, Some(true));
+        assert_eq!(
+            generated.limit_price_type,
+            Some(LimitPriceType::LimitPriceTypeQuoteAsset)
+        );
+        assert_eq!(generated.offset.as_deref(), Some("0.5"));
+        assert_eq!(generated.wig_level.as_deref(), Some("1"));
+    }
+
+    #[test]
+    fn create_order_spread_omits_top_level_side_and_sets_spread_config() {
+        let spread = SpreadConfig::default();
+        let req = CreateOrderRequest::new_spread(
+            "portfolio-1",
+            "BTC-USD",
+            "client-spread-1",
+            spread.clone(),
+        );
+
+        let generated = GeneratedCreateOrderRequest::from(&req);
+        assert_eq!(generated.r#type, OrderType::Spread);
+        assert_eq!(generated.side, None);
+        assert_eq!(generated.spread_config, Some(Box::new(spread)));
+    }
+
+    #[test]
+    fn order_preview_request_forwards_spread_and_optional_fields() {
+        let spread = SpreadConfig::default();
+        let req = OrderPreviewRequest::new_spread("portfolio-1", "BTC-USD", spread.clone())
+            .with_is_buy_exact(true)
+            .with_limit_price_type(LimitPriceType::LimitPriceTypeBaseAsset)
+            .with_display_base_size("1.0")
+            .with_display_quote_size("50000");
+
+        let generated = GeneratedOrderPreviewRequest::from(&req);
+        assert_eq!(generated.r#type, OrderType::Spread);
+        assert_eq!(generated.side, None);
+        assert_eq!(generated.spread_config, Some(Box::new(spread)));
+        assert_eq!(generated.is_buy_exact, Some(true));
+        assert_eq!(
+            generated.limit_price_type,
+            Some(LimitPriceType::LimitPriceTypeBaseAsset)
+        );
+        assert_eq!(generated.display_base_size.as_deref(), Some("1.0"));
+        assert_eq!(generated.display_quote_size.as_deref(), Some("50000"));
+    }
+
+    #[test]
+    fn rfq_request_forwards_is_buy_exact_and_quote_duration_ms() {
+        let req = RfqRequest::new("portfolio-1", "BTC-USD", OrderSide::Buy, "quote-1", "95000")
+            .with_quote_duration_ms("5000")
+            .with_is_buy_exact(true);
+
+        let generated = GeneratedRfq::from(&req);
+        assert_eq!(generated.quote_duration_ms.as_deref(), Some("5000"));
+        assert_eq!(generated.is_buy_exact, Some(true));
+    }
+}

@@ -20,5 +20,7 @@ pub use service::OrdersService;
 pub use types::*;
 
 pub use crate::types::generated::generated::{
-    order_side::OrderSide, order_type::OrderType, time_in_force_type::TimeInForceType,
+    limit_price_type::LimitPriceType, order_side::OrderSide, order_type::OrderType,
+    peg_offset_type::PegOffsetType, spread_config::SpreadConfig,
+    time_in_force_type::TimeInForceType,
 };

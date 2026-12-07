@@ -55,24 +55,24 @@ impl PaginatedList<Activity> for ActivitiesListResponse {
 }
 
 /// Base struct for activities list requests with common pagination fields
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct ActivitiesListRequest {
     pub cursor: Option<String>,
     pub limit: Option<u32>,
     pub sort_direction: Option<SortDirection>,
     pub start_date: Option<String>,
     pub end_date: Option<String>,
+    pub start_time: Option<String>,
+    pub end_time: Option<String>,
+    pub symbols: Option<Vec<String>>,
+    pub categories: Option<Vec<ActivityCategory>>,
+    pub statuses: Option<Vec<ActivityStatus>>,
+    pub get_network_unified_activities: Option<bool>,
 }
 
 impl ActivitiesListRequest {
     pub fn new() -> Self {
-        Self {
-            cursor: None,
-            limit: None,
-            sort_direction: None,
-            start_date: None,
-            end_date: None,
-        }
+        Self::default()
     }
 
     pub fn with_cursor(mut self, cursor: impl Into<String>) -> Self {
@@ -100,6 +100,36 @@ impl ActivitiesListRequest {
 
     pub fn with_end_date(mut self, end_date: impl Into<String>) -> Self {
         self.end_date = Some(end_date.into());
+        self
+    }
+
+    pub fn with_start_time(mut self, start_time: impl Into<String>) -> Self {
+        self.start_time = Some(start_time.into());
+        self
+    }
+
+    pub fn with_end_time(mut self, end_time: impl Into<String>) -> Self {
+        self.end_time = Some(end_time.into());
+        self
+    }
+
+    pub fn with_symbols(mut self, symbols: Vec<String>) -> Self {
+        self.symbols = Some(symbols);
+        self
+    }
+
+    pub fn with_categories(mut self, categories: Vec<ActivityCategory>) -> Self {
+        self.categories = Some(categories);
+        self
+    }
+
+    pub fn with_statuses(mut self, statuses: Vec<ActivityStatus>) -> Self {
+        self.statuses = Some(statuses);
+        self
+    }
+
+    pub fn with_get_network_unified_activities(mut self, enabled: bool) -> Self {
+        self.get_network_unified_activities = Some(enabled);
         self
     }
 }
@@ -188,6 +218,36 @@ impl ListEntityActivitiesRequest {
         self.pagination = self.pagination.with_end_date(end_date);
         self
     }
+
+    pub fn with_start_time(mut self, start_time: impl Into<String>) -> Self {
+        self.pagination = self.pagination.with_start_time(start_time);
+        self
+    }
+
+    pub fn with_end_time(mut self, end_time: impl Into<String>) -> Self {
+        self.pagination = self.pagination.with_end_time(end_time);
+        self
+    }
+
+    pub fn with_symbols(mut self, symbols: Vec<String>) -> Self {
+        self.pagination = self.pagination.with_symbols(symbols);
+        self
+    }
+
+    pub fn with_categories(mut self, categories: Vec<ActivityCategory>) -> Self {
+        self.pagination = self.pagination.with_categories(categories);
+        self
+    }
+
+    pub fn with_statuses(mut self, statuses: Vec<ActivityStatus>) -> Self {
+        self.pagination = self.pagination.with_statuses(statuses);
+        self
+    }
+
+    pub fn with_get_network_unified_activities(mut self, enabled: bool) -> Self {
+        self.pagination = self.pagination.with_get_network_unified_activities(enabled);
+        self
+    }
 }
 
 /// Request parameters for getting portfolio activities
@@ -231,6 +291,36 @@ impl ListPortfolioActivitiesRequest {
 
     pub fn with_end_date(mut self, end_date: impl Into<String>) -> Self {
         self.pagination = self.pagination.with_end_date(end_date);
+        self
+    }
+
+    pub fn with_start_time(mut self, start_time: impl Into<String>) -> Self {
+        self.pagination = self.pagination.with_start_time(start_time);
+        self
+    }
+
+    pub fn with_end_time(mut self, end_time: impl Into<String>) -> Self {
+        self.pagination = self.pagination.with_end_time(end_time);
+        self
+    }
+
+    pub fn with_symbols(mut self, symbols: Vec<String>) -> Self {
+        self.pagination = self.pagination.with_symbols(symbols);
+        self
+    }
+
+    pub fn with_categories(mut self, categories: Vec<ActivityCategory>) -> Self {
+        self.pagination = self.pagination.with_categories(categories);
+        self
+    }
+
+    pub fn with_statuses(mut self, statuses: Vec<ActivityStatus>) -> Self {
+        self.pagination = self.pagination.with_statuses(statuses);
+        self
+    }
+
+    pub fn with_get_network_unified_activities(mut self, enabled: bool) -> Self {
+        self.pagination = self.pagination.with_get_network_unified_activities(enabled);
         self
     }
 }

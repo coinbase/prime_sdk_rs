@@ -113,11 +113,38 @@ impl ActivitiesService {
         if let Some(level) = request.activity_level {
             query_params.insert("activity_level".to_string(), level.to_string());
         }
-        if let Some(start) = request.pagination.start_date {
-            query_params.insert("start_date".to_string(), start);
+        if let Some(symbols) = request.pagination.symbols
+            && !symbols.is_empty()
+        {
+            query_params.insert("symbols".to_string(), symbols.join(","));
         }
-        if let Some(end) = request.pagination.end_date {
-            query_params.insert("end_date".to_string(), end);
+        if let Some(categories) = request.pagination.categories
+            && !categories.is_empty()
+        {
+            let vals: Vec<_> = categories.iter().map(ToString::to_string).collect();
+            query_params.insert("categories".to_string(), vals.join(","));
+        }
+        if let Some(statuses) = request.pagination.statuses
+            && !statuses.is_empty()
+        {
+            let vals: Vec<_> = statuses.iter().map(ToString::to_string).collect();
+            query_params.insert("statuses".to_string(), vals.join(","));
+        }
+        if let Some(start) = request
+            .pagination
+            .start_time
+            .or(request.pagination.start_date)
+        {
+            query_params.insert("start_time".to_string(), start);
+        }
+        if let Some(end) = request.pagination.end_time.or(request.pagination.end_date) {
+            query_params.insert("end_time".to_string(), end);
+        }
+        if let Some(unified) = request.pagination.get_network_unified_activities {
+            query_params.insert(
+                "get_network_unified_activities".to_string(),
+                unified.to_string(),
+            );
         }
 
         if !query_params.is_empty() {
@@ -158,11 +185,38 @@ impl ActivitiesService {
 
         pagination.add_to_query_params(&mut query_params);
 
-        if let Some(start) = request.pagination.start_date {
-            query_params.insert("start_date".to_string(), start);
+        if let Some(symbols) = request.pagination.symbols
+            && !symbols.is_empty()
+        {
+            query_params.insert("symbols".to_string(), symbols.join(","));
         }
-        if let Some(end) = request.pagination.end_date {
-            query_params.insert("end_date".to_string(), end);
+        if let Some(categories) = request.pagination.categories
+            && !categories.is_empty()
+        {
+            let vals: Vec<_> = categories.iter().map(ToString::to_string).collect();
+            query_params.insert("categories".to_string(), vals.join(","));
+        }
+        if let Some(statuses) = request.pagination.statuses
+            && !statuses.is_empty()
+        {
+            let vals: Vec<_> = statuses.iter().map(ToString::to_string).collect();
+            query_params.insert("statuses".to_string(), vals.join(","));
+        }
+        if let Some(start) = request
+            .pagination
+            .start_time
+            .or(request.pagination.start_date)
+        {
+            query_params.insert("start_time".to_string(), start);
+        }
+        if let Some(end) = request.pagination.end_time.or(request.pagination.end_date) {
+            query_params.insert("end_time".to_string(), end);
+        }
+        if let Some(unified) = request.pagination.get_network_unified_activities {
+            query_params.insert(
+                "get_network_unified_activities".to_string(),
+                unified.to_string(),
+            );
         }
 
         if !query_params.is_empty() {

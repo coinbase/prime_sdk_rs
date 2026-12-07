@@ -69,6 +69,22 @@ impl ProductsService {
             );
         pagination.add_to_query_params(&mut query_params);
 
+        if let Some(product_type) = request.product_type {
+            query_params.insert("product_type".to_string(), product_type.to_string());
+        }
+        if let Some(contract_expiry_type) = request.contract_expiry_type {
+            query_params.insert(
+                "contract_expiry_type".to_string(),
+                contract_expiry_type.to_string(),
+            );
+        }
+        if let Some(expiring_contract_status) = request.expiring_contract_status {
+            query_params.insert(
+                "expiring_contract_status".to_string(),
+                expiring_contract_status.to_string(),
+            );
+        }
+
         if !query_params.is_empty() {
             req = req.with_query_params(query_params);
         }

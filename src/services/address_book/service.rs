@@ -77,6 +77,13 @@ impl AddressBookService {
 
         pagination.add_to_query_params(&mut query_params);
 
+        if let Some(currency_symbol) = request.currency_symbol {
+            query_params.insert("currency_symbol".to_string(), currency_symbol);
+        }
+        if let Some(search) = request.search {
+            query_params.insert("search".to_string(), search);
+        }
+
         if !query_params.is_empty() {
             req = req.with_query_params(query_params);
         }

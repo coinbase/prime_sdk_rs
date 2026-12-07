@@ -49,11 +49,19 @@ impl InvoiceService {
             .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let mut query_params = HashMap::new();
-        if let Some(state) = request.state {
-            query_params.insert("state".to_string(), state.to_string());
+        if let Some(states) = request.states
+            && !states.is_empty()
+        {
+            let vals: Vec<_> = states.iter().map(ToString::to_string).collect();
+            query_params.insert("states".to_string(), vals.join(","));
+        } else if let Some(state) = request.state {
+            query_params.insert("states".to_string(), state.to_string());
         }
-        if let Some(year) = request.year {
-            query_params.insert("year".to_string(), year.to_string());
+        if let Some(year) = request.billing_year.or(request.year) {
+            query_params.insert("billing_year".to_string(), year.to_string());
+        }
+        if let Some(billing_month) = request.billing_month {
+            query_params.insert("billing_month".to_string(), billing_month.to_string());
         }
         if let Some(limit) = request.limit {
             query_params.insert("limit".to_string(), limit.to_string());

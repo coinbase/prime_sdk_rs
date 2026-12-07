@@ -102,6 +102,8 @@ impl AddressBookListRequest {
 #[derive(Debug, Clone)]
 pub struct ListAddressBookRequest {
     pub portfolio_id: String,
+    pub currency_symbol: Option<String>,
+    pub search: Option<String>,
     pub pagination: AddressBookListRequest,
 }
 
@@ -109,8 +111,20 @@ impl ListAddressBookRequest {
     pub fn new(portfolio_id: impl Into<String>) -> Self {
         Self {
             portfolio_id: portfolio_id.into(),
+            currency_symbol: None,
+            search: None,
             pagination: AddressBookListRequest::new(),
         }
+    }
+
+    pub fn with_currency_symbol(mut self, currency_symbol: impl Into<String>) -> Self {
+        self.currency_symbol = Some(currency_symbol.into());
+        self
+    }
+
+    pub fn with_search(mut self, search: impl Into<String>) -> Self {
+        self.search = Some(search.into());
+        self
     }
 
     // Delegate pagination methods to the inner struct

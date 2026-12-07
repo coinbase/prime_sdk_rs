@@ -18,7 +18,8 @@ use crate::types::generated::generated::{
     create_wallet_response::CreateWalletResponse as GeneratedCreateWalletResponse,
     get_wallet_deposit_instructions_response::GetWalletDepositInstructionsResponse as GeneratedGetWalletDepositInstructionsResponse,
     get_wallet_response::GetWalletResponse as GeneratedGetWalletResponse,
-    get_wallets_response::GetWalletsResponse as GeneratedGetWalletsResponse, wallet::Wallet,
+    get_wallets_response::GetWalletsResponse as GeneratedGetWalletsResponse,
+    sort_direction::SortDirection, wallet::Wallet, wallet_type::WalletType,
 };
 use uuid::Uuid;
 
@@ -30,17 +31,29 @@ use uuid::Uuid;
 #[derive(Debug, Clone)]
 pub struct ListWalletsRequest {
     pub portfolio_id: String,
+    pub wallet_type: Option<WalletType>,
     pub cursor: Option<String>,
     pub limit: Option<u32>,
+    pub sort_direction: Option<SortDirection>,
+    pub symbols: Option<Vec<String>>,
+    pub get_network_unified_wallets: Option<bool>,
 }
 
 impl ListWalletsRequest {
     pub fn new(portfolio_id: impl Into<String>) -> Self {
         Self {
             portfolio_id: portfolio_id.into(),
+            wallet_type: None,
             cursor: None,
             limit: None,
+            sort_direction: None,
+            symbols: None,
+            get_network_unified_wallets: None,
         }
+    }
+    pub fn with_wallet_type(mut self, wallet_type: WalletType) -> Self {
+        self.wallet_type = Some(wallet_type);
+        self
     }
     pub fn with_cursor(mut self, cursor: impl Into<String>) -> Self {
         let cursor_str = cursor.into();
@@ -51,6 +64,18 @@ impl ListWalletsRequest {
     }
     pub fn with_limit(mut self, limit: u32) -> Self {
         self.limit = Some(limit);
+        self
+    }
+    pub fn with_sort_direction(mut self, sort_direction: SortDirection) -> Self {
+        self.sort_direction = Some(sort_direction);
+        self
+    }
+    pub fn with_symbols(mut self, symbols: Vec<String>) -> Self {
+        self.symbols = Some(symbols);
+        self
+    }
+    pub fn with_get_network_unified_wallets(mut self, enabled: bool) -> Self {
+        self.get_network_unified_wallets = Some(enabled);
         self
     }
 }

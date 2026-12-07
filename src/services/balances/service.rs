@@ -79,6 +79,15 @@ impl BalancesService {
 
         pagination.add_to_query_params(&mut query_params);
 
+        if let Some(symbols) = request.symbols
+            && !symbols.is_empty()
+        {
+            query_params.insert("symbols".to_string(), symbols.join(","));
+        }
+        if let Some(balance_type) = request.balance_type {
+            query_params.insert("balance_type".to_string(), balance_type.to_string());
+        }
+
         if !query_params.is_empty() {
             req = req.with_query_params(query_params);
         }
@@ -116,6 +125,15 @@ impl BalancesService {
         }
 
         pagination.add_to_query_params(&mut query_params);
+
+        if let Some(symbols) = request.symbols
+            && !symbols.is_empty()
+        {
+            query_params.insert("symbols".to_string(), symbols.join(","));
+        }
+        if let Some(aggregation_type) = request.aggregation_type {
+            query_params.insert("aggregation_type".to_string(), aggregation_type.to_string());
+        }
 
         if !query_params.is_empty() {
             req = req.with_query_params(query_params);

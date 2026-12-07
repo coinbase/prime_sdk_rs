@@ -64,6 +64,9 @@ impl WalletsService {
             .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let mut query_params = HashMap::new();
+        if let Some(wallet_type) = request.wallet_type {
+            query_params.insert("type".to_string(), wallet_type.to_string());
+        }
         if let Some(cursor) = request.cursor
             && !cursor.is_empty()
         {
@@ -71,6 +74,20 @@ impl WalletsService {
         }
         if let Some(limit) = request.limit {
             query_params.insert("limit".to_string(), limit.to_string());
+        }
+        if let Some(sort_direction) = request.sort_direction {
+            query_params.insert("sort_direction".to_string(), sort_direction.to_string());
+        }
+        if let Some(symbols) = request.symbols
+            && !symbols.is_empty()
+        {
+            query_params.insert("symbols".to_string(), symbols.join(","));
+        }
+        if let Some(unified) = request.get_network_unified_wallets {
+            query_params.insert(
+                "get_network_unified_wallets".to_string(),
+                unified.to_string(),
+            );
         }
         if !query_params.is_empty() {
             req = req.with_query_params(query_params);

@@ -90,6 +90,18 @@ impl TransactionsService {
         if let Some(sort_direction) = request.sort_direction {
             query_params.insert("sort_direction".to_string(), sort_direction.to_string());
         }
+        if let Some(unified) = request.get_network_unified_transactions {
+            query_params.insert(
+                "get_network_unified_transactions".to_string(),
+                unified.to_string(),
+            );
+        }
+        if let Some(travel_rule_status) = request.travel_rule_status
+            && !travel_rule_status.is_empty()
+        {
+            let vals: Vec<_> = travel_rule_status.iter().map(ToString::to_string).collect();
+            query_params.insert("travel_rule_status".to_string(), vals.join(","));
+        }
         if !query_params.is_empty() {
             req = req.with_query_params(query_params);
         }
