@@ -203,4 +203,38 @@ impl FuturesService {
         let resp = self.client.execute(req).await?;
         resp.json().await
     }
+
+    /// Retrieves the derivatives currency summary for a portfolio.
+    pub async fn get_derivatives_currency_summary(
+        &self,
+        request: GetDerivativesCurrencySummaryRequest,
+    ) -> HttpResult<GetDerivativesCurrencySummaryResponse> {
+        let path = format!(
+            "portfolios/{}/derivatives/currency_summary",
+            request.portfolio_id
+        );
+        let req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
+        let resp = self.client.execute(req).await?;
+        resp.json().await
+    }
+
+    /// Retrieves derivative positions for a portfolio, optionally filtered by `product_id`.
+    pub async fn get_derivative_positions(
+        &self,
+        request: GetDerivativePositionsRequest,
+    ) -> HttpResult<GetDerivativePositionsResponse> {
+        let path = format!("portfolios/{}/derivatives/positions", request.portfolio_id);
+        let mut req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
+
+        if let Some(product_id) = request.product_id {
+            let mut query_params = HashMap::new();
+            query_params.insert("product_id".to_string(), product_id);
+            req = req.with_query_params(query_params);
+        }
+
+        let resp = self.client.execute(req).await?;
+        resp.json().await
+    }
 }

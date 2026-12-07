@@ -359,23 +359,138 @@ impl FinancingService {
         request: GetMarketDataRequest,
     ) -> HttpResult<GetMarketDataResponse> {
         let path = format!("entities/{}/market_data", request.entity_id);
-        let req = HttpRequest::new(HttpMethod::Get, &path)
+        let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
+
+        let mut query_params = HashMap::new();
+        if let Some(cursor) = request.cursor {
+            query_params.insert("cursor".to_string(), cursor);
+        }
+        if let Some(limit) = request.limit {
+            query_params.insert("limit".to_string(), limit.to_string());
+        }
+        if let Some(sort_direction) = request.sort_direction {
+            query_params.insert("sort_direction".to_string(), sort_direction.to_string());
+        }
+        if !query_params.is_empty() {
+            req = req.with_query_params(query_params);
+        }
+
         let resp = self.client.execute(req).await?;
         resp.json().await
     }
 
     /// Updates funding settings for an entity.
-    pub async fn set_funding_settings(
+    pub async fn update_funding_settings(
         &self,
-        request: SetFundingSettingsRequest,
-    ) -> HttpResult<SetFundingSettingsResponse> {
+        request: UpdateFundingSettingsRequest,
+    ) -> HttpResult<UpdateFundingSettingsResponse> {
         let path = format!("entities/{}/funding_settings", request.entity_id);
         let json_body =
             serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
+        let resp = self.client.execute(req).await?;
+        resp.json().await
+    }
+
+    /// Updates funding settings for an entity.
+    #[deprecated(since = "0.4.0", note = "use `update_funding_settings` instead")]
+    #[allow(deprecated)]
+    pub async fn set_funding_settings(
+        &self,
+        request: SetFundingSettingsRequest,
+    ) -> HttpResult<SetFundingSettingsResponse> {
+        self.update_funding_settings(request).await
+    }
+
+    /// Retrieves conversion fee tiers.
+    pub async fn get_conversion_fees(
+        &self,
+        _request: GetConversionFeesRequest,
+    ) -> HttpResult<GetConversionFeesResponse> {
+        let req = HttpRequest::new(HttpMethod::Get, "conversion/fees")
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
+        let resp = self.client.execute(req).await?;
+        resp.json().await
+    }
+
+    /// Retrieves details for a cross-margin liquidation event for an entity.
+    pub async fn get_xm_liquidation(
+        &self,
+        request: GetXmLiquidationRequest,
+    ) -> HttpResult<GetXmLiquidationResponse> {
+        let path = format!("entities/{}/cross_margin/liquidation", request.entity_id);
+        let mut req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
+
+        if let Some(liquidation_id) = request.liquidation_id {
+            let mut query_params = HashMap::new();
+            query_params.insert("liquidation_id".to_string(), liquidation_id);
+            req = req.with_query_params(query_params);
+        }
+
+        let resp = self.client.execute(req).await?;
+        resp.json().await
+    }
+
+    /// Lists cross-margin liquidation events for an entity.
+    pub async fn list_xm_liquidations(
+        &self,
+        request: ListXmLiquidationsRequest,
+    ) -> HttpResult<ListXmLiquidationsResponse> {
+        let path = format!("entities/{}/cross_margin/liquidations", request.entity_id);
+        let mut req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
+
+        let mut query_params = HashMap::new();
+        if let Some(cursor) = request.cursor {
+            query_params.insert("cursor".to_string(), cursor);
+        }
+        if let Some(limit) = request.limit {
+            query_params.insert("limit".to_string(), limit.to_string());
+        }
+        if let Some(sort_direction) = request.sort_direction {
+            query_params.insert("sort_direction".to_string(), sort_direction.to_string());
+        }
+        if let Some(status) = request.status {
+            query_params.insert("status".to_string(), status.to_string());
+        }
+        if let Some(start_time) = request.start_time {
+            query_params.insert("start_time".to_string(), start_time);
+        }
+        if let Some(end_time) = request.end_time {
+            query_params.insert("end_time".to_string(), end_time);
+        }
+        if !query_params.is_empty() {
+            req = req.with_query_params(query_params);
+        }
+
+        let resp = self.client.execute(req).await?;
+        resp.json().await
+    }
+
+    /// Retrieves rewards rate tiers for an entity.
+    pub async fn get_entity_rewards_rate(
+        &self,
+        request: GetEntityRewardsRateRequest,
+    ) -> HttpResult<GetEntityRewardsRateResponse> {
+        let path = format!("entities/{}/rewards/rate", request.entity_id);
+        let req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
+        let resp = self.client.execute(req).await?;
+        resp.json().await
+    }
+
+    /// Retrieves rewards rate tiers for a portfolio.
+    pub async fn get_portfolio_rewards_rate(
+        &self,
+        request: GetPortfolioRewardsRateRequest,
+    ) -> HttpResult<GetPortfolioRewardsRateResponse> {
+        let path = format!("portfolios/{}/rewards/rate", request.portfolio_id);
+        let req = HttpRequest::new(HttpMethod::Get, &path)
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
         resp.json().await
     }

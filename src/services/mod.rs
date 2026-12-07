@@ -17,6 +17,7 @@ pub mod activities;
 pub mod address_book;
 pub mod advanced_transfers;
 pub mod allocations;
+pub mod api_keys;
 pub mod assets;
 pub mod balances;
 pub mod commission;
@@ -34,6 +35,7 @@ pub mod transactions;
 pub mod travel_rule;
 pub mod users;
 pub mod wallets;
+pub mod webhooks;
 
 pub use activities::{
     ActivitiesService, ListEntityActivitiesRequest, ListEntityActivitiesResponse,
@@ -55,6 +57,8 @@ pub use allocations::{
     ListPortfolioAllocationsResponse,
 };
 
+pub use api_keys::{ApiKeysService, RotateApiKeyRequest, RotateApiKeyResponse};
+
 pub use assets::{AssetsService, ListEntityAssetsRequest, ListEntityAssetsResponse};
 
 pub use balances::{
@@ -69,12 +73,15 @@ pub use commission::{
 
 pub use financing::{
     CreateNewLocatesRequest, CreateNewLocatesResponse, FinancingService, GetBuyingPowerRequest,
-    GetBuyingPowerResponse, GetCrossMarginOverviewRequest, GetCrossMarginOverviewResponse,
+    GetBuyingPowerResponse, GetConversionFeesRequest, GetConversionFeesResponse,
+    GetCrossMarginOverviewRequest, GetCrossMarginOverviewResponse,
     GetCrossMarginPrimeOverviewRequest, GetCrossMarginPrimeOverviewResponse,
     GetCrossMarginRiskParametersRequest, GetCrossMarginRiskParametersResponse,
-    GetMarginInformationRequest, GetMarginInformationResponse, GetMarketDataRequest,
-    GetMarketDataResponse, GetPostTradeCreditRequest, GetPostTradeCreditResponse,
-    GetWithdrawalPowerRequest, GetWithdrawalPowerResponse, ListExistingLocatesRequest,
+    GetEntityRewardsRateRequest, GetEntityRewardsRateResponse, GetMarginInformationRequest,
+    GetMarginInformationResponse, GetMarketDataRequest, GetMarketDataResponse,
+    GetPortfolioRewardsRateRequest, GetPortfolioRewardsRateResponse, GetPostTradeCreditRequest,
+    GetPostTradeCreditResponse, GetWithdrawalPowerRequest, GetWithdrawalPowerResponse,
+    GetXmLiquidationRequest, GetXmLiquidationResponse, ListExistingLocatesRequest,
     ListExistingLocatesResponse, ListFinancingEligibleAssetsRequest,
     ListFinancingEligibleAssetsResponse, ListInterestAccrualsRequest, ListInterestAccrualsResponse,
     ListLocateAvailabilitiesRequest, ListLocateAvailabilitiesResponse,
@@ -82,15 +89,21 @@ pub use financing::{
     ListMarginSummariesResponse, ListPortfolioInterestAccrualsRequest,
     ListPortfolioInterestAccrualsResponse, ListTFTieredPricingFeesRequest,
     ListTFTieredPricingFeesResponse, ListTfObligationsRequest, ListTfObligationsResponse,
-    SetFundingSettingsRequest, SetFundingSettingsResponse,
+    ListXmLiquidationsRequest, ListXmLiquidationsResponse, UpdateFundingSettingsRequest,
+    UpdateFundingSettingsResponse,
 };
 
+#[allow(deprecated)]
+pub use financing::{SetFundingSettingsRequest, SetFundingSettingsResponse};
+
 pub use futures::{
-    FuturesService, GetFcmBalanceRequest, GetFcmBalanceResponse, GetFcmEquityRequest,
-    GetFcmEquityResponse, GetFcmMarginCallDetailsRequest, GetFcmMarginCallDetailsResponse,
-    GetFcmRiskLimitsRequest, GetFcmRiskLimitsResponse, GetFcmSettingsRequest,
-    GetFcmSettingsResponse, GetFuturesSweepsRequest, GetFuturesSweepsResponse, GetPositionsRequest,
-    GetPositionsResponse, SetFcmSettingsRequest, SetFcmSettingsResponse,
+    FuturesService, GetDerivativePositionsRequest, GetDerivativePositionsResponse,
+    GetDerivativesCurrencySummaryRequest, GetDerivativesCurrencySummaryResponse,
+    GetFcmBalanceRequest, GetFcmBalanceResponse, GetFcmEquityRequest, GetFcmEquityResponse,
+    GetFcmMarginCallDetailsRequest, GetFcmMarginCallDetailsResponse, GetFcmRiskLimitsRequest,
+    GetFcmRiskLimitsResponse, GetFcmSettingsRequest, GetFcmSettingsResponse,
+    GetFuturesSweepsRequest, GetFuturesSweepsResponse, GetPositionsRequest, GetPositionsResponse,
+    SetFcmSettingsRequest, SetFcmSettingsResponse,
 };
 
 pub use invoices::{InvoiceService, ListInvoicesRequest, ListInvoicesResponse};
@@ -99,7 +112,8 @@ pub use onchain_address_groups::*;
 
 pub use orders::{
     CreateOrderRequest, EditOrderRequest, EditOrderResponse, GetOrderEditHistoryRequest,
-    GetOrderEditHistoryResponse, OrderSide, OrderType, OrdersService, TimeInForceType,
+    GetOrderEditHistoryResponse, LimitPriceType, OrderSide, OrderType, OrdersService,
+    PegOffsetType, SpreadConfig, TimeInForceType,
 };
 
 pub use payment_methods::{
@@ -142,6 +156,20 @@ pub use wallets::{
     CreateWalletRequest, CreateWalletResponse, GetWalletDepositInstructionsRequest,
     GetWalletDepositInstructionsResponse, GetWalletRequest, GetWalletResponse, ListWalletsRequest,
     ListWalletsResponse, WalletsService,
+};
+
+pub use webhooks::{
+    CreateWebhookSubscriptionRequest, CreateWebhookSubscriptionResponse,
+    DeleteWebhookSubscriptionRequest, DeleteWebhookSubscriptionResponse,
+    GetWebhookDeliveryAttemptsRequest, GetWebhookDeliveryAttemptsResponse,
+    GetWebhookDeliveryLogsRequest, GetWebhookDeliveryLogsResponse, GetWebhookEventTypesRequest,
+    GetWebhookEventTypesResponse, GetWebhookOwnerStatsRequest, GetWebhookOwnerStatsResponse,
+    GetWebhookSubscriptionRequest, GetWebhookSubscriptionResponse,
+    GetWebhookSubscriptionStatsRequest, GetWebhookSubscriptionStatsResponse,
+    ListWebhookSubscriptionsRequest, ListWebhookSubscriptionsResponse, ReplayWebhookEventRequest,
+    ReplayWebhookEventResponse, RotateWebhookHmacSecretRequest, RotateWebhookHmacSecretResponse,
+    SendWebhookSimulationRequest, SendWebhookSimulationResponse, UpdateWebhookSubscriptionRequest,
+    UpdateWebhookSubscriptionResponse, WebhooksService,
 };
 
 // Re-export SortDirection from generated types for convenience

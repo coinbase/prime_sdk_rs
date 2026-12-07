@@ -15,6 +15,8 @@
  */
 use crate::types::generated::generated::{
     fcm_futures_sweep::FcmFuturesSweep, fcm_position::FcmPosition,
+    get_derivative_positions_response::GetDerivativePositionsResponse as GeneratedGetDerivativePositionsResponse,
+    get_derivatives_currency_summary_response::GetDerivativesCurrencySummaryResponse as GeneratedGetDerivativesCurrencySummaryResponse,
     get_fcm_balance_response::GetFcmBalanceResponse as GeneratedGetFcmBalanceResponse,
     get_fcm_equity_response::GetFcmEquityResponse as GeneratedGetFcmEquityResponse,
     get_fcm_margin_call_details_response::GetFcmMarginCallDetailsResponse as GeneratedGetFcmMarginCallDetailsResponse,
@@ -301,3 +303,36 @@ impl SetFcmSettingsRequest {
     }
 }
 pub type SetFcmSettingsResponse = GeneratedSetFcmSettingsResponse;
+
+#[derive(Debug, Clone)]
+pub struct GetDerivativesCurrencySummaryRequest {
+    pub portfolio_id: String,
+}
+impl GetDerivativesCurrencySummaryRequest {
+    pub fn new(portfolio_id: impl Into<String>) -> Self {
+        Self {
+            portfolio_id: portfolio_id.into(),
+        }
+    }
+}
+pub type GetDerivativesCurrencySummaryResponse = GeneratedGetDerivativesCurrencySummaryResponse;
+
+#[derive(Debug, Clone)]
+pub struct GetDerivativePositionsRequest {
+    pub portfolio_id: String,
+    pub product_id: Option<String>,
+}
+impl GetDerivativePositionsRequest {
+    pub fn new(portfolio_id: impl Into<String>) -> Self {
+        Self {
+            portfolio_id: portfolio_id.into(),
+            product_id: None,
+        }
+    }
+
+    pub fn with_product_id(mut self, product_id: impl Into<String>) -> Self {
+        self.product_id = Some(product_id.into());
+        self
+    }
+}
+pub type GetDerivativePositionsResponse = GeneratedGetDerivativePositionsResponse;
