@@ -81,7 +81,7 @@ impl PaginatedList<EntityBalance> for EntityBalanceListResponse {
 }
 
 /// Base struct for balance list requests with common pagination fields
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct BalanceListRequest {
     pub cursor: Option<String>,
     pub limit: Option<u32>,

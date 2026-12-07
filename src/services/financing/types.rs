@@ -27,9 +27,10 @@ use crate::types::generated::generated::{
     locate::Locate, margin_information::MarginInformation,
     margin_summary_historical::MarginSummaryHistorical,
     post_trade_credit_information::PostTradeCreditInformation,
-    set_funding_settings_request::SetFundingSettingsRequest as GeneratedSetFundingSettingsRequest,
-    set_funding_settings_response::SetFundingSettingsResponse as GeneratedSetFundingSettingsResponse,
-    tiered_pricing_fee::TieredPricingFee, withdrawal_power::WithdrawalPower,
+    tiered_pricing_fee::TieredPricingFee,
+    update_funding_settings_request::UpdateFundingSettingsRequest as GeneratedSetFundingSettingsRequest,
+    update_funding_settings_response::UpdateFundingSettingsResponse as GeneratedSetFundingSettingsResponse,
+    withdrawal_power::WithdrawalPower,
 };
 
 // ============================================================================
@@ -499,7 +500,7 @@ impl GetCrossMarginPrimeOverviewRequest {
 }
 pub type GetCrossMarginPrimeOverviewResponse = GeneratedGetCrossMarginPrimeOverviewResponse;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct ListFinancingEligibleAssetsRequest;
 impl ListFinancingEligibleAssetsRequest {
     pub fn new() -> Self {

@@ -13,46 +13,50 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-use crate::client::PrimeClient;
-use crate::types::generated::generated::get_portfolios_response::GetPortfoliosResponse;
+use std::sync::Arc;
+
 use core_rs::http_client::HttpClient;
 use core_rs::http_method::HttpMethod;
 use core_rs::http_request::HttpRequest;
 
 use super::types::{GetPortfolioRequest, GetPortfolioResponse, ListPortfoliosResponse};
+use crate::client::PrimeClient;
+use crate::error::{HttpError, HttpResult};
+use crate::types::generated::generated::get_portfolios_response::GetPortfoliosResponse;
 
-/// Service for interacting with portfolio-related endpoints
+/// Service for interacting with portfolio-related endpoints.
+#[derive(Clone)]
 pub struct PortfoliosService {
-    client: Box<dyn HttpClient>,
+    client: Arc<dyn HttpClient>,
 }
 
 impl PortfoliosService {
-    /// Create a new PortfoliosService with the given PrimeClient
+    /// Creates a new [`PortfoliosService`] with the given [`PrimeClient`].
     pub fn new(prime_client: PrimeClient) -> Self {
         Self {
             client: prime_client.into_http_client(),
         }
     }
 
-    /// List all portfolios for which the current API key has read access
-    pub async fn list_portfolios(&self) -> crate::error::HttpResult<ListPortfoliosResponse> {
+    /// Lists all portfolios for which the current API key has read access.
+    pub async fn list_portfolios(&self) -> HttpResult<ListPortfoliosResponse> {
         let path = "portfolios";
         let req = HttpRequest::new(HttpMethod::Get, path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let resp = self.client.execute(req).await?;
         let response: GetPortfoliosResponse = resp.json().await?;
         Ok(response)
     }
 
-    /// Get a specific portfolio by its ID
+    /// Gets a specific portfolio by its ID.
     pub async fn get_portfolio(
         &self,
         request: GetPortfolioRequest,
-    ) -> crate::error::HttpResult<GetPortfolioResponse> {
+    ) -> HttpResult<GetPortfolioResponse> {
         let path = format!("portfolios/{}", request.portfolio_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let resp = self.client.execute(req).await?;
         let response: GetPortfolioResponse = resp.json().await?;

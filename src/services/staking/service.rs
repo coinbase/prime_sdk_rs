@@ -13,8 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+use std::sync::Arc;
+
+use core_rs::http_client::HttpClient;
+use core_rs::http_method::HttpMethod;
+use core_rs::http_request::HttpRequest;
+
+use super::types::*;
 use crate::client::PrimeClient;
-use crate::error::HttpResult;
+use crate::error::{HttpError, HttpResult};
 use crate::types::generated::generated::{
     get_staking_status_response::GetStakingStatusResponse as GeneratedGetStakingStatusResponse,
     get_unstaking_status_response::GetUnstakingStatusResponse as GeneratedGetUnstakingStatusResponse,
@@ -23,51 +30,52 @@ use crate::types::generated::generated::{
     staking_initiate_response::StakingInitiateResponse as GeneratedStakingInitiateResponse,
     staking_unstake_response::StakingUnstakeResponse as GeneratedStakingUnstakeResponse,
 };
-use core_rs::http_client::HttpClient;
-use core_rs::http_method::HttpMethod;
-use core_rs::http_request::HttpRequest;
 
-use super::types::*;
-
+/// Service for interacting with staking endpoints.
+#[derive(Clone)]
 pub struct StakingService {
-    client: Box<dyn HttpClient>,
+    client: Arc<dyn HttpClient>,
 }
 
 impl StakingService {
+    /// Creates a new [`StakingService`] with the given [`PrimeClient`].
     pub fn new(prime_client: PrimeClient) -> Self {
         Self {
             client: prime_client.into_http_client(),
         }
     }
 
+    /// Initiates portfolio-level staking.
     pub async fn portfolio_staking_initiate(
         &self,
         request: PortfolioStakingInitiateRequest,
     ) -> HttpResult<PortfolioStakingInitiateResponse> {
         let path = format!("portfolios/{}/staking/initiate", request.portfolio_id);
-        let json_body = serde_json::to_value(&request.body)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let json_body =
+            serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        Ok(resp.json().await?)
+        resp.json().await
     }
 
+    /// Initiates portfolio-level unstaking.
     pub async fn portfolio_staking_unstake(
         &self,
         request: PortfolioStakingUnstakeRequest,
     ) -> HttpResult<PortfolioStakingUnstakeResponse> {
         let path = format!("portfolios/{}/staking/unstake", request.portfolio_id);
-        let json_body = serde_json::to_value(&request.body)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let json_body =
+            serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        Ok(resp.json().await?)
+        resp.json().await
     }
 
+    /// Queries validators associated with wallet-level stake transactions.
     pub async fn list_transaction_validators(
         &self,
         request: ListTransactionValidatorsRequest,
@@ -76,15 +84,16 @@ impl StakingService {
             "portfolios/{}/staking/transaction-validators/query",
             request.portfolio_id
         );
-        let json_body = serde_json::to_value(&request.body)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let json_body =
+            serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        Ok(resp.json().await?)
+        resp.json().await
     }
 
+    /// Initiates wallet-level staking.
     pub async fn wallet_staking_initiate(
         &self,
         request: WalletStakingInitiateRequest,
@@ -93,16 +102,17 @@ impl StakingService {
             "portfolios/{}/wallets/{}/staking/initiate",
             request.portfolio_id, request.wallet_id
         );
-        let json_body = serde_json::to_value(&request.body)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let json_body =
+            serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
         let response: GeneratedStakingInitiateResponse = resp.json().await?;
         Ok(response)
     }
 
+    /// Claims staking rewards for a wallet.
     pub async fn staking_claim_rewards(
         &self,
         request: StakingClaimRewardsRequest,
@@ -111,16 +121,17 @@ impl StakingService {
             "portfolios/{}/wallets/{}/staking/claim_rewards",
             request.portfolio_id, request.wallet_id
         );
-        let json_body = serde_json::to_value(&request.body)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let json_body =
+            serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
         let response: GeneratedStakingClaimRewardsResponse = resp.json().await?;
         Ok(response)
     }
 
+    /// Gets staking status for a wallet.
     pub async fn get_staking_status(
         &self,
         request: GetStakingStatusRequest,
@@ -130,12 +141,13 @@ impl StakingService {
             request.portfolio_id, request.wallet_id
         );
         let req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
         let response: GeneratedGetStakingStatusResponse = resp.json().await?;
         Ok(response)
     }
 
+    /// Initiates wallet-level unstaking.
     pub async fn wallet_staking_unstake(
         &self,
         request: WalletStakingUnstakeRequest,
@@ -144,16 +156,17 @@ impl StakingService {
             "portfolios/{}/wallets/{}/staking/unstake",
             request.portfolio_id, request.wallet_id
         );
-        let json_body = serde_json::to_value(&request.body)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let json_body =
+            serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
         let response: GeneratedStakingUnstakeResponse = resp.json().await?;
         Ok(response)
     }
 
+    /// Previews an unstaking operation for a wallet.
     pub async fn preview_unstake(
         &self,
         request: PreviewUnstakeRequest,
@@ -162,16 +175,17 @@ impl StakingService {
             "portfolios/{}/wallets/{}/staking/unstake/preview",
             request.portfolio_id, request.wallet_id
         );
-        let json_body = serde_json::to_value(&request.body)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let json_body =
+            serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
         let response: GeneratedPreviewUnstakeResponse = resp.json().await?;
         Ok(response)
     }
 
+    /// Gets unstaking status for a wallet.
     pub async fn get_unstaking_status(
         &self,
         request: GetUnstakingStatusRequest,
@@ -181,7 +195,7 @@ impl StakingService {
             request.portfolio_id, request.wallet_id
         );
         let req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
         let response: GeneratedGetUnstakingStatusResponse = resp.json().await?;
         Ok(response)

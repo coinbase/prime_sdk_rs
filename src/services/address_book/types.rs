@@ -60,6 +60,12 @@ pub struct AddressBookListRequest {
     pub sort_direction: Option<SortDirection>,
 }
 
+impl Default for AddressBookListRequest {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl AddressBookListRequest {
     pub fn new() -> Self {
         Self {
@@ -229,7 +235,7 @@ impl CreateAddressBookEntryResponse {
         self.num_approvals_remaining
     }
 
-    pub fn activity_id(&self) -> &String {
+    pub fn activity_id(&self) -> &str {
         &self.activity_id
     }
 }

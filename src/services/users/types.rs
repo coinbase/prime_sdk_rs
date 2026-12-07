@@ -50,7 +50,7 @@ impl<T> PaginatedList<T> for UsersListResponse<T> {
 }
 
 /// Base struct for users list requests with common pagination fields
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct UsersListRequest {
     pub cursor: Option<String>,
     pub limit: Option<u32>,

@@ -13,12 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-use crate::client::PrimeClient;
+use std::collections::HashMap;
+use std::sync::Arc;
+
 use core_rs::http_client::HttpClient;
 use core_rs::http_method::HttpMethod;
 use core_rs::http_request::HttpRequest;
-use serde_json;
-use std::collections::HashMap;
 
 use super::types::{
     CreateWalletDepositAddressRequest, CreateWalletDepositAddressResponse, CreateWalletRequest,
@@ -27,7 +27,8 @@ use super::types::{
     ListWalletAddressesRequest, ListWalletAddressesResponse, ListWalletsRequest,
     ListWalletsResponse,
 };
-
+use crate::client::PrimeClient;
+use crate::error::{HttpError, HttpResult};
 use crate::types::generated::generated::{
     blockchain_address::BlockchainAddress as GeneratedBlockchainAddress,
     create_wallet_deposit_address_request::CreateWalletDepositAddressRequest as GeneratedCreateWalletDepositAddressRequest,
@@ -39,33 +40,34 @@ use crate::types::generated::generated::{
     list_wallet_addresses_response::ListWalletAddressesResponse as GeneratedListWalletAddressesResponse,
 };
 
-/// Service for managing wallets
+/// Service for managing wallets.
+#[derive(Clone)]
 pub struct WalletsService {
-    client: Box<dyn HttpClient>,
+    client: Arc<dyn HttpClient>,
 }
 
 impl WalletsService {
-    /// Create a new wallets service
+    /// Creates a new [`WalletsService`] with the given [`PrimeClient`].
     pub fn new(prime_client: PrimeClient) -> Self {
         Self {
             client: prime_client.into_http_client(),
         }
     }
 
-    /// List all wallets for a given portfolio
+    /// Lists all wallets for a given portfolio.
     pub async fn list_wallets(
         &self,
         request: ListWalletsRequest,
-    ) -> crate::error::HttpResult<ListWalletsResponse> {
+    ) -> HttpResult<ListWalletsResponse> {
         let path = format!("portfolios/{}/wallets", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let mut query_params = HashMap::new();
-        if let Some(cursor) = &request.cursor {
-            if !cursor.is_empty() {
-                query_params.insert("cursor".to_string(), cursor.clone());
-            }
+        if let Some(cursor) = request.cursor
+            && !cursor.is_empty()
+        {
+            query_params.insert("cursor".to_string(), cursor);
         }
         if let Some(limit) = request.limit {
             query_params.insert("limit".to_string(), limit.to_string());
@@ -79,66 +81,62 @@ impl WalletsService {
         Ok(response.into())
     }
 
-    /// Get a wallet by ID
-    pub async fn get_wallet(
-        &self,
-        request: GetWalletRequest,
-    ) -> crate::error::HttpResult<GetWalletResponse> {
+    /// Gets a wallet by ID.
+    pub async fn get_wallet(&self, request: GetWalletRequest) -> HttpResult<GetWalletResponse> {
         let path = format!(
             "portfolios/{}/wallets/{}",
             request.portfolio_id, request.wallet_id
         );
         let req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
         let response: GeneratedGetWalletResponse = resp.json().await?;
         Ok(response)
     }
 
-    /// Create a new wallet
+    /// Creates a new wallet for a portfolio.
     pub async fn create_wallet(
         &self,
         portfolio_id: String,
         request: CreateWalletRequest,
-    ) -> crate::error::HttpResult<CreateWalletResponse> {
-        let path = format!("portfolios/{}/wallets", portfolio_id);
+    ) -> HttpResult<CreateWalletResponse> {
+        let path = format!("portfolios/{portfolio_id}/wallets");
         let gen_req: GeneratedCreateWalletRequest = request.into();
         let req = HttpRequest::new(HttpMethod::Post, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(
-                serde_json::to_value(gen_req)
-                    .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?,
+                serde_json::to_value(gen_req).map_err(|e| HttpError::Custom(e.to_string()))?,
             );
         let resp = self.client.execute(req).await?;
         let response: GeneratedCreateWalletResponse = resp.json().await?;
         Ok(response.into())
     }
 
-    /// Get deposit instructions for a wallet
+    /// Gets deposit instructions for a wallet.
     pub async fn get_wallet_deposit_instructions(
         &self,
         request: GetWalletDepositInstructionsRequest,
-    ) -> crate::error::HttpResult<GetWalletDepositInstructionsResponse> {
+    ) -> HttpResult<GetWalletDepositInstructionsResponse> {
         let path = format!(
             "portfolios/{}/wallets/{}/deposit_instructions",
             request.portfolio_id, request.wallet_id
         );
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let mut query_params = HashMap::new();
-        if let Some(deposit_type) = &request.deposit_type {
+        if let Some(deposit_type) = request.deposit_type {
             query_params.insert("deposit_type".to_string(), deposit_type.to_string());
         }
-        if let Some(network_id) = &request.network_id {
-            if !network_id.is_empty() {
-                query_params.insert("network.id".to_string(), network_id.clone());
-            }
+        if let Some(network_id) = request.network_id
+            && !network_id.is_empty()
+        {
+            query_params.insert("network.id".to_string(), network_id);
         }
-        if let Some(network_type) = &request.network_type {
-            if !network_type.is_empty() {
-                query_params.insert("network.type".to_string(), network_type.clone());
-            }
+        if let Some(network_type) = request.network_type
+            && !network_type.is_empty()
+        {
+            query_params.insert("network.type".to_string(), network_type);
         }
         if !query_params.is_empty() {
             req = req.with_query_params(query_params);
@@ -149,23 +147,23 @@ impl WalletsService {
         Ok(response)
     }
 
-    /// List all deposit addresses for a given wallet
+    /// Lists all deposit addresses for a given wallet.
     pub async fn list_wallet_addresses(
         &self,
         request: ListWalletAddressesRequest,
-    ) -> crate::error::HttpResult<ListWalletAddressesResponse> {
+    ) -> HttpResult<ListWalletAddressesResponse> {
         let path = format!(
             "portfolios/{}/wallets/{}/addresses",
             request.portfolio_id, request.wallet_id
         );
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
-        let mut query_params = std::collections::HashMap::new();
-        query_params.insert("network_id".to_string(), request.network_id.clone());
-        if let Some(cursor) = &request.cursor {
-            if !cursor.is_empty() {
-                query_params.insert("cursor".to_string(), cursor.clone());
-            }
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
+        let mut query_params = HashMap::new();
+        query_params.insert("network_id".to_string(), request.network_id);
+        if let Some(cursor) = request.cursor
+            && !cursor.is_empty()
+        {
+            query_params.insert("cursor".to_string(), cursor);
         }
         if let Some(limit) = request.limit {
             query_params.insert("limit".to_string(), limit.to_string());
@@ -176,23 +174,22 @@ impl WalletsService {
         Ok(response.into())
     }
 
-    /// Create a new deposit address for a wallet
+    /// Creates a new deposit address for a wallet.
     pub async fn create_wallet_deposit_address(
         &self,
         request: CreateWalletDepositAddressRequest,
-    ) -> crate::error::HttpResult<CreateWalletDepositAddressResponse> {
+    ) -> HttpResult<CreateWalletDepositAddressResponse> {
         let path = format!(
             "portfolios/{}/wallets/{}/addresses",
             request.portfolio_id, request.wallet_id
         );
         let gen_req = GeneratedCreateWalletDepositAddressRequest {
-            network_id: request.network_id.clone(),
+            network_id: request.network_id,
         };
         let req = HttpRequest::new(HttpMethod::Post, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(
-                serde_json::to_value(gen_req)
-                    .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?,
+                serde_json::to_value(gen_req).map_err(|e| HttpError::Custom(e.to_string()))?,
             );
         let resp = self.client.execute(req).await?;
         let response: GeneratedBlockchainAddress = resp.json().await?;

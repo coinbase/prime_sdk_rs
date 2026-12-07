@@ -1,7 +1,8 @@
 [package]
 name = "prime_sdk_rs"
-version = "0.3.0"
-edition = "2021"
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.85"
 license = "Apache-2.0"
 build = "build.rs"
 description = "A library to help call Coinbase Prime Api"
@@ -10,21 +11,35 @@ repository = "https://github.com/coinbase/prime_sdk_rs"
 exclude = ["examples/"]
 
 [dependencies]
-core_rs = "0.2.0"
+core_rs = "0.2"
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-hmac = "0.12"
-sha2 = "0.10"
-base64 = "0.22"
+serde_with = { version = "3", features = ["base64"] }
+hmac = "0.13"
+sha2 = "0.11"
+base64 = "0.23"
 async-trait = "0.1"
-dotenv = "0.15"
+dotenvy = "0.15"
 log = "0.4"
-env_logger = "0.11"
-uuid = { version = "1.17.0", features = ["v4"] }
+thiserror = "2"
+uuid = { version = "1", features = ["v4"] }
 chrono = { version = "0.4", features = ["serde"] }
 
+[dev-dependencies]
+anyhow = "1"
+env_logger = "0.11"
+
 [build-dependencies]
-serde_json = "1"
 regex = "1"
-convert_case = "0.8.0"
+convert_case = "0.12"
+
+[lints.rust]
+future_incompatible = "warn"
+nonstandard_style = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+perf = { level = "deny", priority = -1 }
+redundant_clone = "deny"
+needless_collect = "deny"

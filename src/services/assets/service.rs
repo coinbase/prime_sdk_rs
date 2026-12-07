@@ -13,35 +13,39 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-use crate::client::PrimeClient;
-use crate::types::generated::generated::get_entity_assets_response::GetEntityAssetsResponse;
+use std::sync::Arc;
+
 use core_rs::http_client::HttpClient;
 use core_rs::http_method::HttpMethod;
 use core_rs::http_request::HttpRequest;
 
 use super::types::{ListEntityAssetsRequest, ListEntityAssetsResponse};
+use crate::client::PrimeClient;
+use crate::error::{HttpError, HttpResult};
+use crate::types::generated::generated::get_entity_assets_response::GetEntityAssetsResponse;
 
-/// Service for interacting with asset-related endpoints
+/// Service for interacting with asset-related endpoints.
+#[derive(Clone)]
 pub struct AssetsService {
-    client: Box<dyn HttpClient>,
+    client: Arc<dyn HttpClient>,
 }
 
 impl AssetsService {
-    /// Create a new AssetsService with the given PrimeClient
+    /// Creates a new [`AssetsService`] with the given [`PrimeClient`].
     pub fn new(prime_client: PrimeClient) -> Self {
         Self {
             client: prime_client.into_http_client(),
         }
     }
 
-    /// List all assets available for a given entity
+    /// Lists all assets available for a given entity.
     pub async fn list_entity_assets(
         &self,
         request: ListEntityAssetsRequest,
-    ) -> crate::error::HttpResult<ListEntityAssetsResponse> {
+    ) -> HttpResult<ListEntityAssetsResponse> {
         let path = format!("entities/{}/assets", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let resp = self.client.execute(req).await?;
         let response: GetEntityAssetsResponse = resp.json().await?;

@@ -59,7 +59,7 @@ impl ListPortfolioProductsResponse {
     pub fn get_by_id(&self, product_id: &str) -> Option<&Product> {
         self.products
             .iter()
-            .find(|product| product.id.as_ref().map_or(false, |id| id == product_id))
+            .find(|product| product.id.as_deref() == Some(product_id))
     }
 
     /// Get products that have RFQ details
@@ -75,9 +75,10 @@ impl ListPortfolioProductsResponse {
         self.products
             .iter()
             .filter(|product| {
-                product.permissions.as_ref().map_or(false, |permissions| {
-                    permissions.iter().any(|p| p == &permission)
-                })
+                product
+                    .permissions
+                    .as_ref()
+                    .is_some_and(|permissions| permissions.contains(&permission))
             })
             .collect()
     }
@@ -120,15 +121,15 @@ pub struct ListPortfolioProductsRequest {
 
 impl ListPortfolioProductsRequest {
     /// Create a new request to list products for a portfolio
-    pub fn new(portfolio_id: &str) -> Self {
+    pub fn new(portfolio_id: impl Into<String>) -> Self {
         Self {
-            portfolio_id: portfolio_id.to_string(),
+            portfolio_id: portfolio_id.into(),
             pagination: PaginationParams::new(),
         }
     }
 
     /// Set the cursor for pagination
-    pub fn with_cursor(mut self, cursor: &str) -> Self {
+    pub fn with_cursor(mut self, cursor: impl Into<String>) -> Self {
         self.pagination = self.pagination.with_cursor(cursor);
         self
     }

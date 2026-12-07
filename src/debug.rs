@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright 2025-present Coinbase Global, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,13 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+//! Pre-request debug logging interceptor.
+
 use async_trait::async_trait;
 use core_rs::error::HttpResult;
 use core_rs::http_request::HttpRequest;
 use core_rs::interceptor::PreRequestInterceptor;
 use log::info;
 
-// Debug interceptor to log request details
+/// Pre-request interceptor that logs outbound HTTP request metadata via the `log` facade.
 pub struct DebugInterceptor;
 
 #[async_trait]
@@ -29,15 +32,15 @@ impl PreRequestInterceptor for DebugInterceptor {
         let url_path = request.get_url_path();
         let full_url = request.as_reqwest().url().to_string();
 
-        info!("🌐 HTTP Request: {} {}", method, full_url);
-        info!("📁 Path: {}", url_path);
+        info!("HTTP Request: {method} {full_url}");
+        info!("Path: {url_path}");
 
         if let Some(ref json_body) = request.json_body {
-            info!("📦 Body: {}", json_body);
+            info!("Body: {json_body}");
         }
 
         if let Some(ref query_params) = request.query_params {
-            info!("🔍 Query Params: {:?}", query_params);
+            info!("Query Params: {query_params:?}");
         }
 
         Ok(())

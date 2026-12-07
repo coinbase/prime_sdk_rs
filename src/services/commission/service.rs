@@ -13,38 +13,41 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-use crate::client::PrimeClient;
-use crate::types::generated::generated::get_portfolio_commission_response::GetPortfolioCommissionResponse as GeneratedGetPortfolioCommissionResponse;
+use std::collections::HashMap;
+use std::sync::Arc;
+
 use core_rs::http_client::HttpClient;
 use core_rs::http_method::HttpMethod;
 use core_rs::http_request::HttpRequest;
-use std::collections::HashMap;
 
 use super::types::{GetPortfolioCommissionRequest, GetPortfolioCommissionResponse};
+use crate::client::PrimeClient;
+use crate::error::{HttpError, HttpResult};
+use crate::types::generated::generated::get_portfolio_commission_response::GetPortfolioCommissionResponse as GeneratedGetPortfolioCommissionResponse;
 
-/// Service for managing commission
+/// Service for managing commission.
+#[derive(Clone)]
 pub struct CommissionService {
-    client: Box<dyn HttpClient>,
+    client: Arc<dyn HttpClient>,
 }
 
 impl CommissionService {
-    /// Create a new commission service
+    /// Creates a new [`CommissionService`] with the given [`PrimeClient`].
     pub fn new(prime_client: PrimeClient) -> Self {
         Self {
             client: prime_client.into_http_client(),
         }
     }
 
-    /// Get commission associated with a given portfolio
+    /// Gets commission associated with a given portfolio.
     pub async fn get_portfolio_commission(
         &self,
         request: GetPortfolioCommissionRequest,
-    ) -> crate::error::HttpResult<GetPortfolioCommissionResponse> {
+    ) -> HttpResult<GetPortfolioCommissionResponse> {
         let path = format!("portfolios/{}/commission", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
-        // Add query parameters if product_id is provided
         if let Some(product_id) = request.product_id {
             let mut query_params = HashMap::new();
             query_params.insert("product_id".to_string(), product_id);

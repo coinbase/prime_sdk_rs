@@ -13,68 +13,65 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-use crate::client::PrimeClient;
-use crate::constants::DEFAULT_LIMIT;
-use crate::types::generated::generated::{
-    get_entity_users_response::GetEntityUsersResponse as GeneratedGetEntityUsersResponse,
-    get_portfolio_users_response::GetPortfolioUsersResponse as GeneratedGetPortfolioUsersResponse,
-};
-use crate::utils::PaginationParams;
+use std::collections::HashMap;
+use std::sync::Arc;
+
 use core_rs::http_client::HttpClient;
 use core_rs::http_method::HttpMethod;
 use core_rs::http_request::HttpRequest;
-use std::collections::HashMap;
 
 use super::types::{
     ListEntityUsersRequest, ListEntityUsersResponse, ListPortfolioUsersRequest,
     ListPortfolioUsersResponse,
 };
+use crate::client::PrimeClient;
+use crate::constants::DEFAULT_LIMIT;
+use crate::error::{HttpError, HttpResult};
+use crate::types::generated::generated::{
+    get_entity_users_response::GetEntityUsersResponse as GeneratedGetEntityUsersResponse,
+    get_portfolio_users_response::GetPortfolioUsersResponse as GeneratedGetPortfolioUsersResponse,
+};
+use crate::utils::PaginationParams;
 
-/// Service for managing users
+/// Service for managing users.
+#[derive(Clone)]
 pub struct UsersService {
-    client: Box<dyn HttpClient>,
+    client: Arc<dyn HttpClient>,
 }
 
 impl UsersService {
-    /// Create a new users service
+    /// Creates a new [`UsersService`] with the given [`PrimeClient`].
     pub fn new(prime_client: PrimeClient) -> Self {
         Self {
             client: prime_client.into_http_client(),
         }
     }
 
-    /// List all users associated with a given entity
+    /// Lists all users associated with a given entity.
     pub async fn list_entity_users(
         &self,
         request: ListEntityUsersRequest,
-    ) -> crate::error::HttpResult<ListEntityUsersResponse> {
+    ) -> HttpResult<ListEntityUsersResponse> {
         let path = format!("entities/{}/users", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
-        // Build query parameters using pagination utility
         let mut query_params = HashMap::new();
-
-        // Add pagination parameters
-        let mut pagination = PaginationParams::new()
-            .with_limit(request.pagination.limit.unwrap_or(DEFAULT_LIMIT))
-            .with_sort_direction(
-                request
-                    .pagination
-                    .sort_direction
-                    .as_ref()
-                    .map(|sd| match sd {
+        let mut pagination =
+            PaginationParams::new()
+                .with_limit(request.pagination.limit.unwrap_or(DEFAULT_LIMIT))
+                .with_sort_direction(request.pagination.sort_direction.as_ref().map_or(
+                    "DESC",
+                    |sd| match sd {
                         crate::SortDirection::Desc => "DESC",
                         crate::SortDirection::Asc => "ASC",
-                    })
-                    .unwrap_or("DESC"),
-            );
+                    },
+                ));
 
-        // Only add cursor if it's not empty
-        if let Some(cursor) = &request.pagination.cursor {
-            if !cursor.is_empty() {
-                pagination = pagination.with_cursor(cursor);
-            }
+        if let Some(cursor) = request.pagination.cursor
+            && !cursor.is_empty()
+        {
+            pagination = pagination.with_cursor(cursor);
         }
 
         pagination.add_to_query_params(&mut query_params);
@@ -88,38 +85,31 @@ impl UsersService {
         Ok(response.into())
     }
 
-    /// List all users associated with a given portfolio
+    /// Lists all users associated with a given portfolio.
     pub async fn list_portfolio_users(
         &self,
         request: ListPortfolioUsersRequest,
-    ) -> crate::error::HttpResult<ListPortfolioUsersResponse> {
+    ) -> HttpResult<ListPortfolioUsersResponse> {
         let path = format!("portfolios/{}/users", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
-        // Build query parameters using pagination utility
         let mut query_params = HashMap::new();
-
-        // Add pagination parameters
-        let mut pagination = PaginationParams::new()
-            .with_limit(request.pagination.limit.unwrap_or(DEFAULT_LIMIT))
-            .with_sort_direction(
-                request
-                    .pagination
-                    .sort_direction
-                    .as_ref()
-                    .map(|sd| match sd {
+        let mut pagination =
+            PaginationParams::new()
+                .with_limit(request.pagination.limit.unwrap_or(DEFAULT_LIMIT))
+                .with_sort_direction(request.pagination.sort_direction.as_ref().map_or(
+                    "DESC",
+                    |sd| match sd {
                         crate::SortDirection::Desc => "DESC",
                         crate::SortDirection::Asc => "ASC",
-                    })
-                    .unwrap_or("DESC"),
-            );
+                    },
+                ));
 
-        // Only add cursor if it's not empty
-        if let Some(cursor) = &request.pagination.cursor {
-            if !cursor.is_empty() {
-                pagination = pagination.with_cursor(cursor);
-            }
+        if let Some(cursor) = request.pagination.cursor
+            && !cursor.is_empty()
+        {
+            pagination = pagination.with_cursor(cursor);
         }
 
         pagination.add_to_query_params(&mut query_params);

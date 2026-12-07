@@ -13,107 +13,103 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use core_rs::http_client::HttpClient;
+use core_rs::http_method::HttpMethod;
+use core_rs::http_request::HttpRequest;
+
+use super::types::{
+    GetActivityRequest, GetPortfolioActivityRequest, ListEntityActivitiesRequest,
+    ListEntityActivitiesResponse, ListPortfolioActivitiesRequest, ListPortfolioActivitiesResponse,
+};
 use crate::client::PrimeClient;
 use crate::constants::DEFAULT_LIMIT;
+use crate::error::{HttpError, HttpResult};
 use crate::types::generated::generated::{
     get_activity_response::GetActivityResponse,
     get_entity_activities_response::GetEntityActivitiesResponse,
     get_portfolio_activities_response::GetPortfolioActivitiesResponse,
 };
 use crate::utils::PaginationParams;
-use core_rs::http_client::HttpClient;
-use core_rs::http_method::HttpMethod;
-use core_rs::http_request::HttpRequest;
-use std::collections::HashMap;
 
-use super::types::{
-    GetActivityRequest, GetPortfolioActivityRequest, ListEntityActivitiesRequest,
-    ListEntityActivitiesResponse, ListPortfolioActivitiesRequest, ListPortfolioActivitiesResponse,
-};
-
-/// Service for interacting with activity-related endpoints
+/// Service for interacting with activity-related endpoints.
+#[derive(Clone)]
 pub struct ActivitiesService {
-    client: Box<dyn HttpClient>,
+    client: Arc<dyn HttpClient>,
 }
 
 impl ActivitiesService {
-    /// Create a new ActivitiesService with the given PrimeClient
+    /// Creates a new [`ActivitiesService`] with the given [`PrimeClient`].
     pub fn new(prime_client: PrimeClient) -> Self {
         Self {
             client: prime_client.into_http_client(),
         }
     }
 
-    /// Get an activity by its ID
+    /// Gets an activity by its ID.
     ///
-    /// This endpoint can retrieve both portfolio and entity activities when passed the appropriate API key
+    /// Retrieves both portfolio and entity activities when passed the appropriate API key.
     pub async fn get_activity(
         &self,
         request: GetActivityRequest,
-    ) -> crate::error::HttpResult<GetActivityResponse> {
+    ) -> HttpResult<GetActivityResponse> {
         let path = format!("activities/{}", request.activity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let resp = self.client.execute(req).await?;
         let response: GetActivityResponse = resp.json().await?;
         Ok(response)
     }
 
-    /// Get a specific activity for a portfolio
+    /// Gets a specific activity for a portfolio.
     pub async fn get_portfolio_activity(
         &self,
         request: GetPortfolioActivityRequest,
-    ) -> crate::error::HttpResult<GetActivityResponse> {
+    ) -> HttpResult<GetActivityResponse> {
         let path = format!(
             "portfolios/{}/activities/{}",
             request.portfolio_id, request.activity_id
         );
         let req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let resp = self.client.execute(req).await?;
         let response: GetActivityResponse = resp.json().await?;
         Ok(response)
     }
 
-    /// List all activities associated with a given entity
+    /// Lists all activities associated with a given entity.
     pub async fn list_entity_activities(
         &self,
         request: ListEntityActivitiesRequest,
-    ) -> crate::error::HttpResult<ListEntityActivitiesResponse> {
+    ) -> HttpResult<ListEntityActivitiesResponse> {
         let path = format!("entities/{}/activities", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
-        // Build query parameters using pagination utility
         let mut query_params = HashMap::new();
-
-        // Add pagination parameters
-        let mut pagination = PaginationParams::new()
-            .with_limit(request.pagination.limit.unwrap_or(DEFAULT_LIMIT))
-            .with_sort_direction(
-                request
-                    .pagination
-                    .sort_direction
-                    .as_ref()
-                    .map(|sd| match sd {
+        let mut pagination =
+            PaginationParams::new()
+                .with_limit(request.pagination.limit.unwrap_or(DEFAULT_LIMIT))
+                .with_sort_direction(request.pagination.sort_direction.as_ref().map_or(
+                    "DESC",
+                    |sd| match sd {
                         crate::SortDirection::Desc => "DESC",
                         crate::SortDirection::Asc => "ASC",
-                    })
-                    .unwrap_or("DESC"),
-            );
+                    },
+                ));
 
-        // Only add cursor if it's not empty
-        if let Some(cursor) = &request.pagination.cursor {
-            if !cursor.is_empty() {
-                pagination = pagination.with_cursor(cursor);
-            }
+        if let Some(cursor) = request.pagination.cursor
+            && !cursor.is_empty()
+        {
+            pagination = pagination.with_cursor(cursor);
         }
 
         pagination.add_to_query_params(&mut query_params);
 
-        // Add other parameters
         if let Some(level) = request.activity_level {
             query_params.insert("activity_level".to_string(), level.to_string());
         }
@@ -133,43 +129,35 @@ impl ActivitiesService {
         Ok(response.into())
     }
 
-    /// List all activities associated with a given portfolio
+    /// Lists all activities associated with a given portfolio.
     pub async fn list_portfolio_activities(
         &self,
         request: ListPortfolioActivitiesRequest,
-    ) -> crate::error::HttpResult<ListPortfolioActivitiesResponse> {
+    ) -> HttpResult<ListPortfolioActivitiesResponse> {
         let path = format!("portfolios/{}/activities", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
 
-        // Build query parameters using pagination utility
         let mut query_params = HashMap::new();
-
-        // Add pagination parameters
-        let mut pagination = PaginationParams::new()
-            .with_limit(request.pagination.limit.unwrap_or(DEFAULT_LIMIT))
-            .with_sort_direction(
-                request
-                    .pagination
-                    .sort_direction
-                    .as_ref()
-                    .map(|sd| match sd {
+        let mut pagination =
+            PaginationParams::new()
+                .with_limit(request.pagination.limit.unwrap_or(DEFAULT_LIMIT))
+                .with_sort_direction(request.pagination.sort_direction.as_ref().map_or(
+                    "DESC",
+                    |sd| match sd {
                         crate::SortDirection::Desc => "DESC",
                         crate::SortDirection::Asc => "ASC",
-                    })
-                    .unwrap_or("DESC"),
-            );
+                    },
+                ));
 
-        // Only add cursor if it's not empty
-        if let Some(cursor) = &request.pagination.cursor {
-            if !cursor.is_empty() {
-                pagination = pagination.with_cursor(cursor);
-            }
+        if let Some(cursor) = request.pagination.cursor
+            && !cursor.is_empty()
+        {
+            pagination = pagination.with_cursor(cursor);
         }
 
         pagination.add_to_query_params(&mut query_params);
 
-        // Add date parameters
         if let Some(start) = request.pagination.start_date {
             query_params.insert("start_date".to_string(), start);
         }

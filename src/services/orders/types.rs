@@ -346,15 +346,15 @@ impl From<&CreateOrderRequest> for GeneratedCreateOrderRequest {
     fn from(req: &CreateOrderRequest) -> Self {
         GeneratedCreateOrderRequest {
             product_id: req.product_id.clone(),
-            side: req.side.clone(),
+            side: Some(req.side),
             client_order_id: req.client_order_id.clone(),
-            r#type: req.order_type.clone(),
+            r#type: req.order_type,
             base_quantity: req.base_quantity.clone(),
             quote_value: req.quote_value.clone(),
             limit_price: req.limit_price.clone(),
             start_time: parse_optional_datetime(&req.start_time),
             expiry_time: parse_optional_datetime(&req.expiry_time),
-            time_in_force: req.time_in_force.clone(),
+            time_in_force: req.time_in_force,
             stp_id: req.stp_id.clone(),
             display_quote_size: req.display_quote_size.clone(),
             display_base_size: req.display_base_size.clone(),
@@ -366,6 +366,9 @@ impl From<&CreateOrderRequest> for GeneratedCreateOrderRequest {
             peg_offset_type: None,
             offset: None,
             wig_level: None,
+            is_buy_exact: None,
+            limit_price_type: None,
+            spread_config: None,
         }
     }
 }
@@ -447,14 +450,14 @@ impl From<&OrderPreviewRequest> for GeneratedOrderPreviewRequest {
     fn from(req: &OrderPreviewRequest) -> Self {
         GeneratedOrderPreviewRequest {
             product_id: req.product_id.clone(),
-            side: req.side.clone(),
-            r#type: req.order_type.clone(),
+            side: Some(req.side),
+            r#type: req.order_type,
             base_quantity: req.base_quantity.clone(),
             quote_value: req.quote_value.clone(),
             limit_price: req.limit_price.clone(),
             start_time: parse_optional_datetime(&req.start_time),
             expiry_time: parse_optional_datetime(&req.expiry_time),
-            time_in_force: req.time_in_force.clone(),
+            time_in_force: req.time_in_force,
             is_raise_exact: req.is_raise_exact,
             historical_pov: req.historical_pov.clone(),
             stop_price: req.stop_price.clone(),
@@ -465,6 +468,9 @@ impl From<&OrderPreviewRequest> for GeneratedOrderPreviewRequest {
             peg_offset_type: None,
             offset: None,
             wig_level: None,
+            is_buy_exact: None,
+            limit_price_type: None,
+            spread_config: None,
         }
     }
 }
@@ -514,13 +520,14 @@ impl From<&RfqRequest> for GeneratedRfq {
     fn from(req: &RfqRequest) -> Self {
         GeneratedRfq {
             product_id: req.product_id.clone(),
-            side: req.side.clone(),
+            side: req.side,
             client_quote_id: req.client_quote_id.clone(),
             base_quantity: req.base_quantity.clone(),
             quote_value: req.quote_value.clone(),
             limit_price: req.limit_price.clone(),
             settl_currency: req.settl_currency.clone(),
             quote_duration_ms: None,
+            is_buy_exact: None,
         }
     }
 }
@@ -560,7 +567,7 @@ impl From<&AcceptQuoteRequest> for GeneratedAcceptQuoteRequest {
     fn from(req: &AcceptQuoteRequest) -> Self {
         GeneratedAcceptQuoteRequest {
             product_id: req.product_id.clone(),
-            side: req.side.clone(),
+            side: req.side,
             client_order_id: req.client_order_id.clone(),
             quote_id: req.quote_id.clone(),
             settl_currency: req.settl_currency.clone(),

@@ -101,6 +101,47 @@ pub fn pagination_with_defaults(
 ) -> PaginationParams {
     PaginationParams::new()
         .with_cursor(cursor.unwrap_or_default())
-        .with_limit(limit.unwrap_or(DEFAULT_LIMIT) as u32)
+        .with_limit(limit.unwrap_or(DEFAULT_LIMIT))
         .with_sort_direction(sort_direction.unwrap_or_else(|| SORT_DESC.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn to_query_params_includes_only_set_fields() {
+        let params = PaginationParams::new().with_limit(25);
+        let query = params.to_query_params();
+
+        assert_eq!(query.len(), 1);
+        assert_eq!(query.get("limit").map(String::as_str), Some("25"));
+        assert!(!query.contains_key("cursor"));
+        assert!(!query.contains_key("sort_direction"));
+    }
+
+    #[test]
+    fn add_to_query_params_preserves_existing_entries() {
+        let mut query = HashMap::from([("product_id".to_string(), "BTC-USD".to_string())]);
+        let params = PaginationParams::new()
+            .with_cursor("next-page")
+            .with_limit(50)
+            .with_sort_direction(SORT_ASC);
+
+        params.add_to_query_params(&mut query);
+
+        assert_eq!(query.get("product_id").map(String::as_str), Some("BTC-USD"));
+        assert_eq!(query.get("cursor").map(String::as_str), Some("next-page"));
+        assert_eq!(query.get("limit").map(String::as_str), Some("50"));
+        assert_eq!(query.get("sort_direction").map(String::as_str), Some("ASC"));
+    }
+
+    #[test]
+    fn pagination_with_defaults_applies_default_limit_and_sort_direction() {
+        let params = pagination_with_defaults(None, None, None);
+
+        assert_eq!(params.cursor.as_deref(), Some(""));
+        assert_eq!(params.limit, Some(DEFAULT_LIMIT));
+        assert_eq!(params.sort_direction.as_deref(), Some(SORT_DESC));
+    }
 }

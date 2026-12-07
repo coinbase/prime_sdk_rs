@@ -80,7 +80,38 @@ impl GetPortfolioCommissionResponse {
 impl From<GeneratedGetPortfolioCommissionResponse> for GetPortfolioCommissionResponse {
     fn from(response: GeneratedGetPortfolioCommissionResponse) -> Self {
         Self {
-            commission: *response.commission.unwrap(),
+            commission: response.commission.map(|c| *c).unwrap_or_default(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn from_generated_response_with_commission_preserves_fields() {
+        let generated = GeneratedGetPortfolioCommissionResponse {
+            commission: Some(Box::new(Commission {
+                r#type: Some("all_in".to_string()),
+                rate: Some("0.0015".to_string()),
+                trading_volume: Some("1000000".to_string()),
+            })),
+        };
+
+        let response = GetPortfolioCommissionResponse::from(generated);
+        assert_eq!(response.commission_type(), Some("all_in"));
+        assert_eq!(response.rate(), Some("0.0015"));
+        assert_eq!(response.trading_volume(), Some("1000000"));
+    }
+
+    #[test]
+    fn from_generated_response_without_commission_defaults_safely() {
+        let generated = GeneratedGetPortfolioCommissionResponse { commission: None };
+
+        let response = GetPortfolioCommissionResponse::from(generated);
+        assert_eq!(response.commission_type(), None);
+        assert_eq!(response.rate(), None);
+        assert_eq!(response.trading_volume(), None);
     }
 }
