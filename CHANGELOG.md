@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.0] - 2026-12-07
+
+### Changed
+
+- Upgraded the crate to Rust **2024 edition** with MSRV **1.85** (`rust-version = "1.85"`).
+- Switched `PrimeClient` and all 21 service structs from `Box<dyn HttpClient>` to `Arc<dyn HttpClient>` with `Clone` support so a single client can be cheaply shared across multiple services. Removed `PrimeClient::http_client_mut` and `DerefMut`.
+- Introduced a structured `thiserror`-based `PrimeError` type for `PrimeClient` and `AuthInterceptor` constructors (replacing `Box<dyn std::error::Error>`).
+- Replaced unmaintained `dotenv` with `dotenvy`.
+- Updated direct dependencies (`hmac` 0.13, `sha2` 0.11, `base64` 0.23, `thiserror` 2, `serde_with` 3, `convert_case` 0.12) and moved `env_logger` to `[dev-dependencies]`.
+- Migrated task automation from `Makefile` to `cargo-make` (`Makefile.toml`) and added `clippy` and `cargo test --locked` to GitHub Actions CI.
+- Refreshed `api_spec/prime-public-api-spec.json` from the latest Coinbase Prime OpenAPI spec and regenerated `src/generated/` models.
+- Updated all examples and `run_example.sh` to Rust 2024, `dotenvy`, and `anyhow::Error`.
+
+### Fixed
+
+- Removed panicking `.unwrap()` calls in `AuthInterceptor` timestamp generation and `GetPortfolioCommissionResponse` conversion.
+- Added unit tests for HMAC signature generation, `PrimeClient` cloning, pagination helpers, and commission response conversion.
+
 ## [0.3.0] - 2026-06-02
 
 ### Changed
