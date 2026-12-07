@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_CreateWalletWithdrawal
 // #docs operationName: Create Wallet Withdrawal
+use anyhow::Context;
 use env_logger;
 use prime_sdk_rs::client::PrimeClient;
 use prime_sdk_rs::services::transactions::{CreateWalletWithdrawalRequest, TransactionsService};
@@ -35,14 +36,14 @@ async fn main() -> Result<(), anyhow::Error> {
     dotenvy::dotenv().ok();
 
     let mut args = env::args().skip(1);
-    let amount = args.next().ok_or_else(|| anyhow::anyhow!("amount required as first CLI arg"))?;
-    let symbol = args.next().ok_or_else(|| anyhow::anyhow!("symbol required as second CLI arg"))?;
+    let amount = args.next().context("amount required as first CLI arg")?;
+    let symbol = args.next().context("symbol required as second CLI arg")?;
     let address = args
         .next()
-        .ok_or_else(|| anyhow::anyhow!("blockchain_address required as third CLI arg"))?;
+        .context("blockchain_address required as third CLI arg")?;
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID required in environment"))?;
-    let wallet_id = env::var("WALLET_ID").map_err(|_| anyhow::anyhow!("WALLET_ID required in environment"))?;
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID required in environment")?;
+    let wallet_id = env::var("WALLET_ID").context("WALLET_ID required in environment")?;
     let idempotency_key = Uuid::new_v4().to_string();
 
     println!("📁 Portfolio ID: {}", portfolio_id);

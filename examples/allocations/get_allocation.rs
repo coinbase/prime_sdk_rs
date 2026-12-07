@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetAllocation
 // #docs operationName: Get Allocation
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::allocations::{AllocationService, GetAllocationRequest},
@@ -32,10 +33,10 @@ async fn main() -> Result<(), anyhow::Error> {
     dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."))?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     // Get allocation ID from command line argument (required)
-    let allocation_id = env::args().nth(1).ok_or_else(|| anyhow::anyhow!("ALLOCATION_ID not provided. Usage: ./run_example.sh allocations/get_allocation -- <allocation_id>"))?;
+    let allocation_id = env::args().nth(1).context("ALLOCATION_ID not provided. Usage: ./run_example.sh allocations/get_allocation -- <allocation_id>")?;
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

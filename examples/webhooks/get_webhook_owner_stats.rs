@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeBeta_GetWebhookOwnerStats
 // #docs operationName: Get Webhook Owner Stats
+use anyhow::Context;
 use prime_sdk_rs::PrimeClient;
 use prime_sdk_rs::services::webhooks::{GetWebhookOwnerStatsRequest, WebhooksService};
 use std::env;
@@ -31,7 +32,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let prime_client = PrimeClient::new()?;
     let service = WebhooksService::new(prime_client);
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID env var required"))?;
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
 
     let request = GetWebhookOwnerStatsRequest::new(&portfolio_id).with_period("24h");
     match service.get_webhook_owner_stats(request).await {

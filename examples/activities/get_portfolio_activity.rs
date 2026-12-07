@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetPortfolioActivity
 // #docs operationName: Get Portfolio Activity
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::activities::{ActivitiesService, GetPortfolioActivityRequest},
@@ -35,7 +36,7 @@ async fn main() -> Result<(), anyhow::Error> {
     dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID environment variable is required. Please set it in your .env file."))?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID environment variable is required. Please set it in your .env file.")?;
 
     // Get activity ID from command line argument or environment variable (required)
     let activity_id = if let Some(arg) = env::args().nth(1) {
@@ -43,9 +44,9 @@ async fn main() -> Result<(), anyhow::Error> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("ACTIVITY_ID").map_err(|_| anyhow::anyhow!("ACTIVITY_ID not provided as command line argument or found in .env file. \
+        env::var("ACTIVITY_ID").context("ACTIVITY_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh activities/get_portfolio_activity -- <activity_id> \
-            or set ACTIVITY_ID in your .env file."))?
+            or set ACTIVITY_ID in your .env file.")?
     };
 
     println!("🚀 Creating PrimeClient...");

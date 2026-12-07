@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_ListEntityBalances
 // #docs operationName: List Entity Balances
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::balances::{BalancesService, ListEntityBalancesRequest},
@@ -39,9 +40,9 @@ async fn main() -> Result<(), anyhow::Error> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("ENTITY_ID").map_err(|_| anyhow::anyhow!("ENTITY_ID not provided as command line argument or found in .env file. \
+        env::var("ENTITY_ID").context("ENTITY_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh balances/list_entity_balances -- <entity_id> \
-            or set ENTITY_ID in your .env file."))?
+            or set ENTITY_ID in your .env file.")?
     };
 
     println!("🚀 Creating PrimeClient...");

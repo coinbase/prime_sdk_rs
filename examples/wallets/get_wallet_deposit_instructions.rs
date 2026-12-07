@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetWalletDepositInstructions
 // #docs operationName: Get Wallet Deposit Instructions
+use anyhow::Context;
 use prime_sdk_rs::services::{GetWalletDepositInstructionsRequest, WalletsService};
 use prime_sdk_rs::PrimeClient;
 use std::env;
@@ -31,14 +32,14 @@ async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
     dotenvy::dotenv().ok();
 
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."))?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     // Accept wallet_id as a command-line argument, fallback to env
     let mut args = env::args().skip(1);
     let wallet_id = args
         .next()
         .or_else(|| env::var("WALLET_ID").ok())
-        .ok_or_else(|| anyhow::anyhow!("WALLET_ID not provided as CLI arg or in .env file."))?;
+        .context("WALLET_ID not provided as CLI arg or in .env file.")?;
     println!("🔑 Using wallet_id: {}", wallet_id);
 
     // Optionally accept deposit_type, network_id, network_type as CLI args

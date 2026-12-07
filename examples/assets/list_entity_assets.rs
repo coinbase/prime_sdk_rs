@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetEntityAssets
 // #docs operationName: List Entity Assets
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::assets::{AssetsService, ListEntityAssetsRequest},
@@ -43,7 +44,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let assets_service = AssetsService::new(prime_client);
 
     // Get entity ID from environment variable (required)
-    let entity_id = env::var("ENTITY_ID").map_err(|_| anyhow::anyhow!("ENTITY_ID environment variable is required. Please set it in your .env file."))?;
+    let entity_id = env::var("ENTITY_ID").context("ENTITY_ID environment variable is required. Please set it in your .env file.")?;
 
     println!("📋 Fetching assets for entity: {}", entity_id);
 

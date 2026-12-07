@@ -22,6 +22,7 @@
  *
  * Required env vars: PORTFOLIO_ID, WALLET_ID
  */
+use anyhow::Context;
 use env_logger;
 use prime_sdk_rs::client::PrimeClient;
 use prime_sdk_rs::services::transactions::{CreateConversionRequest, TransactionsService};
@@ -37,17 +38,17 @@ async fn main() -> Result<(), anyhow::Error> {
     let mut args = env::args().skip(1);
     let destination_wallet = args
         .next()
-        .ok_or_else(|| anyhow::anyhow!("destination_wallet_uuid required as first CLI arg"))?;
-    let amount = args.next().ok_or_else(|| anyhow::anyhow!("amount required as second CLI arg"))?;
+        .context("destination_wallet_uuid required as first CLI arg")?;
+    let amount = args.next().context("amount required as second CLI arg")?;
     let source_symbol = args
         .next()
-        .ok_or_else(|| anyhow::anyhow!("source_symbol required as third CLI arg"))?;
+        .context("source_symbol required as third CLI arg")?;
     let destination_symbol = args
         .next()
-        .ok_or_else(|| anyhow::anyhow!("destination_symbol required as fourth CLI arg"))?;
+        .context("destination_symbol required as fourth CLI arg")?;
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID required in environment"))?;
-    let wallet_id = env::var("WALLET_ID").map_err(|_| anyhow::anyhow!("WALLET_ID required in environment"))?;
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID required in environment")?;
+    let wallet_id = env::var("WALLET_ID").context("WALLET_ID required in environment")?;
     let idempotency_key = Uuid::new_v4().to_string();
 
     println!("📁 Portfolio ID: {}", portfolio_id);

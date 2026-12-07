@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetPortfolioActivities
 // #docs operationName: List Portfolio Activities
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::activities::{ActivitiesService, ListPortfolioActivitiesRequest},
@@ -46,7 +47,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let activities_service = ActivitiesService::new(prime_client);
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID environment variable is required. Please set it in your .env file."))?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID environment variable is required. Please set it in your .env file.")?;
 
     // Get optional cursor from command line argument
     let cursor_arg = env::args().nth(1);

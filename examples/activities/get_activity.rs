@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetActivity
 // #docs operationName: Get Activity
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::activities::{ActivitiesService, GetActivityRequest},
@@ -40,9 +41,9 @@ async fn main() -> Result<(), anyhow::Error> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("ACTIVITY_ID").map_err(|_| anyhow::anyhow!("ACTIVITY_ID not provided as command line argument or found in .env file. \
+        env::var("ACTIVITY_ID").context("ACTIVITY_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh activities/get_activity -- <activity_id> \
-            or set ACTIVITY_ID in your .env file."))?
+            or set ACTIVITY_ID in your .env file.")?
     };
 
     println!("🚀 Creating PrimeClient...");

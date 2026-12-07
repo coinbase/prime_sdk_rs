@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeBeta_ReplayWebhookEvent
 // #docs operationName: Replay Webhook Event
+use anyhow::Context;
 use prime_sdk_rs::PrimeClient;
 use prime_sdk_rs::services::webhooks::{ReplayWebhookEventRequest, WebhooksService};
 use std::env;
@@ -31,11 +32,11 @@ async fn main() -> Result<(), anyhow::Error> {
     let prime_client = PrimeClient::new()?;
     let service = WebhooksService::new(prime_client);
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID env var required"))?;
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
     let event_id = env::args()
         .nth(1)
         .or_else(|| env::var("EVENT_ID").ok())
-        .ok_or_else(|| anyhow::anyhow!("EVENT_ID required as CLI arg or env var"))?;
+        .context("EVENT_ID required as CLI arg or env var")?;
 
     let mut request = ReplayWebhookEventRequest::new(&portfolio_id, &event_id);
     if let Some(subscription_id) = env::args().nth(2) {

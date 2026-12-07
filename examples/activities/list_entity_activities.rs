@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetEntityActivities
 // #docs operationName: List Entity Activities
+use anyhow::Context;
 use prime_sdk_rs::{
     services::{ActivitiesService, ListEntityActivitiesRequest, SortDirection},
     utils::PaginatedList,
@@ -44,7 +45,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let activities_service = ActivitiesService::new(prime_client);
 
     // Get entity ID from environment (required)
-    let entity_id = env::var("ENTITY_ID").map_err(|_| anyhow::anyhow!("ENTITY_ID environment variable is required. Please set it in your .env file."))?;
+    let entity_id = env::var("ENTITY_ID").context("ENTITY_ID environment variable is required. Please set it in your .env file.")?;
 
     println!("📋 Fetching activities for entity: {}", entity_id);
 

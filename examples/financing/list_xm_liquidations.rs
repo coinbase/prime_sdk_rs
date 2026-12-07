@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_ListXMLiquidations
 // #docs operationName: List Cross Margin Liquidations
+use anyhow::Context;
 use prime_sdk_rs::PrimeClient;
 use prime_sdk_rs::services::financing::{FinancingService, ListXmLiquidationsRequest};
 use std::env;
@@ -30,7 +31,7 @@ async fn main() -> Result<(), anyhow::Error> {
 
     let prime_client = PrimeClient::new()?;
     let service = FinancingService::new(prime_client);
-    let entity_id = env::var("ENTITY_ID").map_err(|_| anyhow::anyhow!("ENTITY_ID env var required"))?;
+    let entity_id = env::var("ENTITY_ID").context("ENTITY_ID env var required")?;
 
     let request = ListXmLiquidationsRequest::new(&entity_id).with_limit(10);
     match service.list_xm_liquidations(request).await {

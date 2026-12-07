@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeBeta_GetEntityRewardsRate
 // #docs operationName: Get Entity Rewards Rate
+use anyhow::Context;
 use prime_sdk_rs::PrimeClient;
 use prime_sdk_rs::services::financing::{FinancingService, GetEntityRewardsRateRequest};
 use std::env;
@@ -30,7 +31,7 @@ async fn main() -> Result<(), anyhow::Error> {
 
     let prime_client = PrimeClient::new()?;
     let service = FinancingService::new(prime_client);
-    let entity_id = env::var("ENTITY_ID").map_err(|_| anyhow::anyhow!("ENTITY_ID env var required"))?;
+    let entity_id = env::var("ENTITY_ID").context("ENTITY_ID env var required")?;
 
     let request = GetEntityRewardsRateRequest::new(&entity_id);
     match service.get_entity_rewards_rate(request).await {

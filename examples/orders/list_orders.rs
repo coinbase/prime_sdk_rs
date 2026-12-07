@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetOrders
 // #docs operationName: List Portfolio Orders
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::orders::{ListOrdersRequest, OrdersService},
@@ -38,7 +39,7 @@ async fn main() -> Result<(), anyhow::Error> {
     println!("✅ PrimeClient created successfully!");
 
     let orders_service = OrdersService::new(prime_client);
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID environment variable is required. Please set it in your .env file."))?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID environment variable is required. Please set it in your .env file.")?;
     let cursor_arg = env::args().nth(1);
 
     println!("📋 Fetching orders for portfolio: {}", portfolio_id);

@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetWalletBalance
 // #docs operationName: Get Wallet Balance
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::balances::{BalancesService, GetWalletBalanceRequest},
@@ -35,7 +36,7 @@ async fn main() -> Result<(), anyhow::Error> {
     dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."))?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     // Get wallet ID from command line argument or environment variable (required)
     let wallet_id = if let Some(arg) = env::args().nth(1) {
@@ -43,9 +44,9 @@ async fn main() -> Result<(), anyhow::Error> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("WALLET_ID").map_err(|_| anyhow::anyhow!("WALLET_ID not provided as command line argument or found in .env file. \
+        env::var("WALLET_ID").context("WALLET_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh balances/get_wallet_balance -- <wallet_id> \
-            or set WALLET_ID in your .env file."))?
+            or set WALLET_ID in your .env file.")?
     };
 
     println!("🚀 Creating PrimeClient...");

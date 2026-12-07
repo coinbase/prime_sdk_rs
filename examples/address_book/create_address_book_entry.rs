@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_CreatePortfolioAddressBookEntry
 // #docs operationName: Create Address Book Entry
+use anyhow::Context;
 use prime_sdk_rs::{
     services::{AddressBookService, CreateAddressBookEntryRequest},
     PrimeClient,
@@ -43,7 +44,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let address_book_service = AddressBookService::new(prime_client);
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID environment variable is required. Please set it in your .env file."))?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID environment variable is required. Please set it in your .env file.")?;
 
     println!(
         "📋 Creating address book entry for portfolio: {}",

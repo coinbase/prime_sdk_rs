@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeBeta_CreateWebhookSubscription
 // #docs operationName: Create Webhook Subscription
+use anyhow::Context;
 use prime_sdk_rs::PrimeClient;
 use prime_sdk_rs::services::webhooks::{CreateWebhookSubscriptionRequest, WebhooksService};
 use prime_sdk_rs::types::generated::generated::create_webhook_subscription_request::CreateWebhookSubscriptionRequest as CreateWebhookSubscriptionBody;
@@ -32,7 +33,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let prime_client = PrimeClient::new()?;
     let service = WebhooksService::new(prime_client);
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID env var required"))?;
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
     let target_url = env::args()
         .nth(1)
         .unwrap_or_else(|| "https://example.com/webhooks/prime".to_string());

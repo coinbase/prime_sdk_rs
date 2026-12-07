@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetAllocationsByClientNettingId
 // #docs operationName: Get Net Allocations
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::allocations::{AllocationService, ListAllocationsByClientNettingIdRequest},
@@ -32,10 +33,10 @@ async fn main() -> Result<(), anyhow::Error> {
     dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."))?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     // Get netting ID from environment variable (required)
-    let netting_id = env::var("NETTING_ID").map_err(|_| anyhow::anyhow!("NETTING_ID not found in .env file. Please set NETTING_ID in your .env file."))?;
+    let netting_id = env::var("NETTING_ID").context("NETTING_ID not found in .env file. Please set NETTING_ID in your .env file.")?;
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

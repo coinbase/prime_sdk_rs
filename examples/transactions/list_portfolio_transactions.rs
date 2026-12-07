@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetPortfolioTransactions
 // #docs operationName: List Portfolio Transactions
+use anyhow::Context;
 use prime_sdk_rs::services::{ListPortfolioTransactionsRequest, TransactionsService};
 use prime_sdk_rs::PrimeClient;
 use std::env;
@@ -32,7 +33,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let mut args = env::args().skip(1);
     let portfolio_id = env::var("PORTFOLIO_ID").or_else(|_| {
         args.next()
-            .ok_or_else(|| anyhow::anyhow!("PORTFOLIO_ID required as env var or first CLI arg"))
+            .context("PORTFOLIO_ID required as env var or first CLI arg")
     })?;
     let cursor = args.next();
     println!("📁 Portfolio ID: {}", portfolio_id);

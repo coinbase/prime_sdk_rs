@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetPortfolioAddressBook
 // #docs operationName: Get Address Book
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::address_book::{AddressBookService, ListAddressBookRequest},
@@ -46,7 +47,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let address_book_service = AddressBookService::new(prime_client);
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID environment variable is required. Please set it in your .env file."))?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID environment variable is required. Please set it in your .env file.")?;
 
     // Get optional cursor from command line argument
     let cursor_arg = env::args().nth(1);

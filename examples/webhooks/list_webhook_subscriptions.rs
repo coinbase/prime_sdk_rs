@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeBeta_ListWebhookSubscriptions
 // #docs operationName: List Webhook Subscriptions
+use anyhow::Context;
 use prime_sdk_rs::PrimeClient;
 use prime_sdk_rs::services::webhooks::{ListWebhookSubscriptionsRequest, WebhooksService};
 use std::env;
@@ -31,7 +32,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let prime_client = PrimeClient::new()?;
     let service = WebhooksService::new(prime_client);
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID env var required"))?;
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
 
     let request = ListWebhookSubscriptionsRequest::new(&portfolio_id).with_include_disabled(false);
     match service.list_webhook_subscriptions(request).await {

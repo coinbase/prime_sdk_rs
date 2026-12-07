@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeBeta_UpdateWebhookSubscription
 // #docs operationName: Update Webhook Subscription
+use anyhow::Context;
 use prime_sdk_rs::PrimeClient;
 use prime_sdk_rs::services::webhooks::{UpdateWebhookSubscriptionRequest, WebhooksService};
 use prime_sdk_rs::types::generated::generated::update_webhook_subscription_request::UpdateWebhookSubscriptionRequest as UpdateWebhookSubscriptionBody;
@@ -32,11 +33,11 @@ async fn main() -> Result<(), anyhow::Error> {
     let prime_client = PrimeClient::new()?;
     let service = WebhooksService::new(prime_client);
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID env var required"))?;
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
     let subscription_id = env::args()
         .nth(1)
         .or_else(|| env::var("SUBSCRIPTION_ID").ok())
-        .ok_or_else(|| anyhow::anyhow!("SUBSCRIPTION_ID required as CLI arg or env var"))?;
+        .context("SUBSCRIPTION_ID required as CLI arg or env var")?;
 
     let mut body = UpdateWebhookSubscriptionBody::new();
     body.description = Some("Updated webhook description".to_string());

@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetPortfolioBalances
 // #docs operationName: List Portfolio Balances
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::balances::{BalancesService, ListPortfolioBalancesRequest},
@@ -39,9 +40,9 @@ async fn main() -> Result<(), anyhow::Error> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID not provided as command line argument or found in .env file. \
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh balances/list_portfolio_balances -- <portfolio_id> \
-            or set PORTFOLIO_ID in your .env file."))?
+            or set PORTFOLIO_ID in your .env file.")?
     };
 
     println!("🚀 Creating PrimeClient...");

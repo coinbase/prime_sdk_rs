@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeBeta_GetPortfolioRewardsRate
 // #docs operationName: Get Portfolio Rewards Rate
+use anyhow::Context;
 use prime_sdk_rs::PrimeClient;
 use prime_sdk_rs::services::financing::{FinancingService, GetPortfolioRewardsRateRequest};
 use std::env;
@@ -31,7 +32,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let prime_client = PrimeClient::new()?;
     let service = FinancingService::new(prime_client);
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID env var required"))?;
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
 
     let request = GetPortfolioRewardsRateRequest::new(&portfolio_id);
     match service.get_portfolio_rewards_rate(request).await {

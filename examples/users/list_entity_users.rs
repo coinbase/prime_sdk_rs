@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetEntityUsers
 // #docs operationName: List Users
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::users::{ListEntityUsersRequest, UsersService},
@@ -35,7 +36,7 @@ async fn main() -> Result<(), anyhow::Error> {
 
     // Get entity ID from environment variable (required)
     let entity_id = env::var("ENTITY_ID")
-        .map_err(|_| anyhow::anyhow!("ENTITY_ID not found in .env file. Please set ENTITY_ID in your .env file."))?;
+        .context("ENTITY_ID not found in .env file. Please set ENTITY_ID in your .env file.")?;
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

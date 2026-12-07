@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeBeta_GetWebhookSubscriptionStats
 // #docs operationName: Get Webhook Subscription Stats
+use anyhow::Context;
 use prime_sdk_rs::PrimeClient;
 use prime_sdk_rs::services::webhooks::{GetWebhookSubscriptionStatsRequest, WebhooksService};
 use std::env;
@@ -31,11 +32,11 @@ async fn main() -> Result<(), anyhow::Error> {
     let prime_client = PrimeClient::new()?;
     let service = WebhooksService::new(prime_client);
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID env var required"))?;
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
     let subscription_id = env::args()
         .nth(1)
         .or_else(|| env::var("SUBSCRIPTION_ID").ok())
-        .ok_or_else(|| anyhow::anyhow!("SUBSCRIPTION_ID required as CLI arg or env var"))?;
+        .context("SUBSCRIPTION_ID required as CLI arg or env var")?;
 
     let request =
         GetWebhookSubscriptionStatsRequest::new(&portfolio_id, &subscription_id).with_period("24h");

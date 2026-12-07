@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_ListWeb3WalletBalances
 // #docs operationName: List Web3 Wallet Balances
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::balances::{BalancesService, ListWeb3WalletBalancesRequest},
@@ -33,7 +34,7 @@ async fn main() -> Result<(), anyhow::Error> {
     dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."))?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     // Get wallet ID from command line argument or environment variable (required)
     let wallet_id = if let Some(arg) = env::args().nth(1) {
@@ -41,9 +42,9 @@ async fn main() -> Result<(), anyhow::Error> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("WEB3_WALLET_ID").map_err(|_| anyhow::anyhow!("WEB3_WALLET_ID not provided as command line argument or found in .env file. \
+        env::var("WEB3_WALLET_ID").context("WEB3_WALLET_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh balances/list_web3_wallet_balances -- <wallet_id> \
-            or set WEB3_WALLET_ID in your .env file."))?
+            or set WEB3_WALLET_ID in your .env file.")?
     };
 
     println!("🚀 Creating PrimeClient...");
