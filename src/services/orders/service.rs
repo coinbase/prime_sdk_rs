@@ -22,7 +22,7 @@ use core_rs::http_request::HttpRequest;
 
 use super::types::*;
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     accept_quote_request::AcceptQuoteRequest as GeneratedAcceptQuoteRequest,
     accept_quote_response::AcceptQuoteResponse as GeneratedAcceptQuoteResponse,
@@ -40,6 +40,7 @@ use crate::types::generated::generated::{
     post_order_preview_response::PostOrderPreviewResponse as GeneratedPostOrderPreviewResponse,
     quote_response::QuoteResponse as GeneratedQuoteResponse, rfq::Rfq as GeneratedRfq,
 };
+use crate::utils::QueryParams;
 
 /// Service for interacting with order and quote endpoints.
 #[derive(Clone)]
@@ -56,21 +57,20 @@ impl OrdersService {
     }
 
     /// Lists orders for a portfolio.
-    pub async fn list_orders(&self, request: ListOrdersRequest) -> HttpResult<ListOrdersResponse> {
-        let path = format!("portfolios/{}/orders", request.portfolio_id);
+    pub async fn list_orders(&self, request: ListOrdersRequest) -> PrimeResult<ListOrdersResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(statuses) = request.order_statuses {
+            repeated_params.push_many("order_statuses", statuses);
+        }
+        if let Some(product_ids) = request.product_ids {
+            repeated_params.push_many("product_ids", product_ids);
+        }
+
+        let path =
+            repeated_params.append_to_path(&format!("portfolios/{}/orders", request.portfolio_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let mut query_params = HashMap::new();
-        if let Some(statuses) = request.order_statuses {
-            for status in statuses {
-                query_params.insert("order_statuses".to_string(), status.to_string());
-            }
-        }
-        if let Some(product_ids) = request.product_ids {
-            for id in product_ids {
-                query_params.insert("product_ids".to_string(), id);
-            }
-        }
         if let Some(order_type) = request.order_type {
             query_params.insert("order_type".to_string(), order_type.to_string());
         }
@@ -101,7 +101,7 @@ impl OrdersService {
     }
 
     /// Gets an order by ID.
-    pub async fn get_order(&self, request: GetOrderRequest) -> HttpResult<GetOrderResponse> {
+    pub async fn get_order(&self, request: GetOrderRequest) -> PrimeResult<GetOrderResponse> {
         let path = format!(
             "portfolios/{}/orders/{}",
             request.portfolio_id, request.order_id
@@ -117,16 +117,17 @@ impl OrdersService {
     pub async fn list_open_orders(
         &self,
         request: ListOpenOrdersRequest,
-    ) -> HttpResult<ListOpenOrdersResponse> {
-        let path = format!("portfolios/{}/open_orders", request.portfolio_id);
+    ) -> PrimeResult<ListOpenOrdersResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(product_ids) = request.product_ids {
+            repeated_params.push_many("product_ids", product_ids);
+        }
+
+        let path = repeated_params
+            .append_to_path(&format!("portfolios/{}/open_orders", request.portfolio_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let mut query_params = HashMap::new();
-        if let Some(product_ids) = request.product_ids {
-            for id in product_ids {
-                query_params.insert("product_ids".to_string(), id);
-            }
-        }
         if let Some(order_type) = request.order_type {
             query_params.insert("order_type".to_string(), order_type.to_string());
         }
@@ -161,7 +162,7 @@ impl OrdersService {
     pub async fn list_portfolio_fills(
         &self,
         request: ListPortfolioFillsRequest,
-    ) -> HttpResult<ListPortfolioFillsResponse> {
+    ) -> PrimeResult<ListPortfolioFillsResponse> {
         let path = format!("portfolios/{}/fills", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -192,7 +193,7 @@ impl OrdersService {
     pub async fn list_order_fills(
         &self,
         request: ListOrderFillsRequest,
-    ) -> HttpResult<ListOrderFillsResponse> {
+    ) -> PrimeResult<ListOrderFillsResponse> {
         let path = format!(
             "portfolios/{}/orders/{}/fills",
             request.portfolio_id, request.order_id
@@ -222,7 +223,7 @@ impl OrdersService {
     pub async fn cancel_order(
         &self,
         request: CancelOrderRequest,
-    ) -> HttpResult<CancelOrderResponse> {
+    ) -> PrimeResult<CancelOrderResponse> {
         let path = format!(
             "portfolios/{}/orders/{}/cancel",
             request.portfolio_id, request.order_id
@@ -239,7 +240,7 @@ impl OrdersService {
     pub async fn create_order(
         &self,
         request: CreateOrderRequest,
-    ) -> HttpResult<CreateOrderResponse> {
+    ) -> PrimeResult<CreateOrderResponse> {
         let path = format!("portfolios/{}/order", request.portfolio_id);
         let body = GeneratedCreateOrderRequest::from(&request);
         let json_body =
@@ -257,7 +258,7 @@ impl OrdersService {
     pub async fn order_preview(
         &self,
         request: OrderPreviewRequest,
-    ) -> HttpResult<OrderPreviewResponse> {
+    ) -> PrimeResult<OrderPreviewResponse> {
         let path = format!("portfolios/{}/order_preview", request.portfolio_id);
         let body = GeneratedOrderPreviewRequest::from(&request);
         let json_body =
@@ -272,7 +273,7 @@ impl OrdersService {
     }
 
     /// Creates a quote request (RFQ) for a portfolio.
-    pub async fn create_quote_request(&self, request: RfqRequest) -> HttpResult<RfqResponse> {
+    pub async fn create_quote_request(&self, request: RfqRequest) -> PrimeResult<RfqResponse> {
         let path = format!("portfolios/{}/rfq", request.portfolio_id);
         let body = GeneratedRfq::from(&request);
         let json_body =
@@ -290,7 +291,7 @@ impl OrdersService {
     pub async fn accept_quote(
         &self,
         request: AcceptQuoteRequest,
-    ) -> HttpResult<AcceptQuoteResponse> {
+    ) -> PrimeResult<AcceptQuoteResponse> {
         let path = format!("portfolios/{}/accept_quote", request.portfolio_id);
         let body = GeneratedAcceptQuoteRequest::from(&request);
         let json_body =
@@ -304,7 +305,7 @@ impl OrdersService {
     }
 
     /// Edits an existing open order.
-    pub async fn edit_order(&self, request: EditOrderRequest) -> HttpResult<EditOrderResponse> {
+    pub async fn edit_order(&self, request: EditOrderRequest) -> PrimeResult<EditOrderResponse> {
         let path = format!(
             "portfolios/{}/orders/{}/edit",
             request.portfolio_id, request.order_id
@@ -323,7 +324,7 @@ impl OrdersService {
     pub async fn get_order_edit_history(
         &self,
         request: GetOrderEditHistoryRequest,
-    ) -> HttpResult<GetOrderEditHistoryResponse> {
+    ) -> PrimeResult<GetOrderEditHistoryResponse> {
         let path = format!(
             "portfolios/{}/orders/{}/edit_history",
             request.portfolio_id, request.order_id

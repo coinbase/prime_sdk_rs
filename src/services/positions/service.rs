@@ -26,7 +26,7 @@ use super::types::{
 };
 use crate::client::PrimeClient;
 use crate::constants::DEFAULT_LIMIT;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     list_aggregate_entity_positions_response::ListAggregateEntityPositionsResponse as GeneratedListAggregateEntityPositionsResponse,
     list_entity_positions_response::ListEntityPositionsResponse as GeneratedListEntityPositionsResponse,
@@ -51,7 +51,7 @@ impl PositionsService {
     pub async fn list_entity_positions(
         &self,
         request: ListEntityPositionsRequest,
-    ) -> HttpResult<ListEntityPositionsResponse> {
+    ) -> PrimeResult<ListEntityPositionsResponse> {
         let path = format!("entities/{}/positions", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -75,7 +75,7 @@ impl PositionsService {
     pub async fn list_aggregate_entity_positions(
         &self,
         request: ListAggregateEntityPositionsRequest,
-    ) -> HttpResult<ListAggregateEntityPositionsResponse> {
+    ) -> PrimeResult<ListAggregateEntityPositionsResponse> {
         let path = format!("entities/{}/aggregate_positions", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;

@@ -27,7 +27,7 @@ use super::types::{
     ListPortfolioAllocationsRequest, ListPortfolioAllocationsResponse,
 };
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     create_allocation_response::CreateAllocationResponse as GeneratedCreateAllocationResponse,
     create_net_allocation_response::CreateNetAllocationResponse as GeneratedCreateNetAllocationResponse,
@@ -35,6 +35,7 @@ use crate::types::generated::generated::{
     get_allocations_by_client_netting_id_response::GetAllocationsByClientNettingIdResponse as GeneratedGetAllocationsByClientNettingIdResponse,
     get_portfolio_allocations_response::GetPortfolioAllocationsResponse as GeneratedGetPortfolioAllocationsResponse,
 };
+use crate::utils::QueryParams;
 
 /// Service for managing allocations.
 #[derive(Clone)]
@@ -54,19 +55,20 @@ impl AllocationService {
     pub async fn list_portfolio_allocations(
         &self,
         request: ListPortfolioAllocationsRequest,
-    ) -> HttpResult<ListPortfolioAllocationsResponse> {
-        let path = format!("portfolios/{}/allocations", request.portfolio_id);
+    ) -> PrimeResult<ListPortfolioAllocationsResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(product_ids) = request.product_ids {
+            repeated_params.push_many("product_ids", product_ids);
+        }
+
+        let path = repeated_params
+            .append_to_path(&format!("portfolios/{}/allocations", request.portfolio_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let mut query_params = HashMap::new();
         query_params.insert("start_date".to_string(), request.start_date);
 
-        if let Some(product_ids) = request.product_ids {
-            for product_id in product_ids {
-                query_params.insert("product_ids".to_string(), product_id);
-            }
-        }
         if let Some(order_side) = request.order_side {
             query_params.insert("order_side".to_string(), order_side);
         }
@@ -94,7 +96,7 @@ impl AllocationService {
     pub async fn list_allocations_by_client_netting_id(
         &self,
         request: ListAllocationsByClientNettingIdRequest,
-    ) -> HttpResult<ListAllocationsByClientNettingIdResponse> {
+    ) -> PrimeResult<ListAllocationsByClientNettingIdResponse> {
         let path = format!(
             "portfolios/{}/allocations/net/{}",
             request.portfolio_id, request.netting_id
@@ -117,7 +119,7 @@ impl AllocationService {
     pub async fn get_allocation(
         &self,
         request: GetAllocationRequest,
-    ) -> HttpResult<GetAllocationResponse> {
+    ) -> PrimeResult<GetAllocationResponse> {
         let path = format!(
             "portfolios/{}/allocations/{}",
             request.portfolio_id, request.allocation_id
@@ -140,7 +142,7 @@ impl AllocationService {
     pub async fn create_allocation(
         &self,
         request: CreateAllocationRequest,
-    ) -> HttpResult<CreateAllocationResponse> {
+    ) -> PrimeResult<CreateAllocationResponse> {
         let json_body =
             serde_json::to_value(&request).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, "allocations")
@@ -156,7 +158,7 @@ impl AllocationService {
     pub async fn create_net_allocation(
         &self,
         request: CreateNetAllocationRequest,
-    ) -> HttpResult<CreateNetAllocationResponse> {
+    ) -> PrimeResult<CreateNetAllocationResponse> {
         let json_body =
             serde_json::to_value(&request).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, "allocations/net")

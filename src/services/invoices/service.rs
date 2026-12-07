@@ -22,8 +22,9 @@ use core_rs::http_request::HttpRequest;
 
 use super::types::{ListInvoicesRequest, ListInvoicesResponse};
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::get_invoices_response::GetInvoicesResponse as GeneratedGetInvoicesResponse;
+use crate::utils::QueryParams;
 
 /// Service for managing invoices.
 #[derive(Clone)]
@@ -43,20 +44,22 @@ impl InvoiceService {
     pub async fn list_invoices(
         &self,
         request: ListInvoicesRequest,
-    ) -> HttpResult<ListInvoicesResponse> {
-        let path = format!("entities/{}/invoices", request.entity_id);
+    ) -> PrimeResult<ListInvoicesResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(states) = request.states
+            && !states.is_empty()
+        {
+            repeated_params.push_many("states", states);
+        } else if let Some(state) = request.state {
+            repeated_params.push("states", state.to_string());
+        }
+
+        let path =
+            repeated_params.append_to_path(&format!("entities/{}/invoices", request.entity_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
 
         let mut query_params = HashMap::new();
-        if let Some(states) = request.states
-            && !states.is_empty()
-        {
-            let vals: Vec<_> = states.iter().map(ToString::to_string).collect();
-            query_params.insert("states".to_string(), vals.join(","));
-        } else if let Some(state) = request.state {
-            query_params.insert("states".to_string(), state.to_string());
-        }
         if let Some(year) = request.billing_year.or(request.year) {
             query_params.insert("billing_year".to_string(), year.to_string());
         }

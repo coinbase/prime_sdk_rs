@@ -24,7 +24,7 @@ use super::types::{
     ListEntityPaymentMethodsRequest, ListEntityPaymentMethodsResponse,
 };
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     get_entity_payment_method_details_response::GetEntityPaymentMethodDetailsResponse as GeneratedGetEntityPaymentMethodDetailsResponse,
     get_entity_payment_methods_response::GetEntityPaymentMethodsResponse as GeneratedGetEntityPaymentMethodsResponse,
@@ -48,7 +48,7 @@ impl PaymentMethodsService {
     pub async fn list_entity_payment_methods(
         &self,
         request: ListEntityPaymentMethodsRequest,
-    ) -> HttpResult<ListEntityPaymentMethodsResponse> {
+    ) -> PrimeResult<ListEntityPaymentMethodsResponse> {
         let path = format!("entities/{}/payment-methods", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -62,7 +62,7 @@ impl PaymentMethodsService {
     pub async fn get_entity_payment_method_details(
         &self,
         request: GetEntityPaymentMethodDetailsRequest,
-    ) -> HttpResult<GetEntityPaymentMethodDetailsResponse> {
+    ) -> PrimeResult<GetEntityPaymentMethodDetailsResponse> {
         let path = format!(
             "entities/{}/payment-methods/{}",
             request.entity_id, request.payment_method_id

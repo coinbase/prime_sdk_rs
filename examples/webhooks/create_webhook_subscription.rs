@@ -24,18 +24,23 @@ use std::env;
 /**
  * Usage:
  * ./run_example.sh examples/webhooks/create_webhook_subscription.rs -- <target_url>
+ * ./run_example.sh examples/webhooks/create_webhook_subscription.rs -- <target_url> --log-response
  */
 #[tokio::main]
 async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
     dotenvy::dotenv().ok();
 
+    let args: Vec<String> = env::args().skip(1).collect();
+    let log_response = args.iter().any(|arg| arg == "--log-response");
+
     let prime_client = PrimeClient::new()?;
     let service = WebhooksService::new(prime_client);
-    let portfolio_id =
-        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
-    let target_url = env::args()
-        .nth(1)
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
+    let target_url = args
+        .iter()
+        .find(|arg| !arg.starts_with("--"))
+        .cloned()
         .unwrap_or_else(|| "https://example.com/webhooks/prime".to_string());
 
     let mut body = CreateWebhookSubscriptionBody::new();
@@ -45,7 +50,20 @@ async fn main() -> Result<(), anyhow::Error> {
 
     let request = CreateWebhookSubscriptionRequest::new(&portfolio_id, body);
     match service.create_webhook_subscription(request).await {
-        Ok(response) => println!("Created webhook subscription: {response:#?}"),
+        Ok(response) => {
+            println!(
+                "Created webhook subscription (subscription: {:#?}, hmac_secret_present: {})",
+                response.subscription,
+                response.hmac_secret.is_some(),
+            );
+            if log_response {
+                println!("Full response: {response:#?}");
+            } else {
+                println!(
+                    "HMAC secret omitted by default; pass --log-response to print the full response."
+                );
+            }
+        }
         Err(e) => eprintln!("Failed to create webhook subscription: {e}"),
     }
 

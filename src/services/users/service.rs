@@ -26,7 +26,7 @@ use super::types::{
 };
 use crate::client::PrimeClient;
 use crate::constants::DEFAULT_LIMIT;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     get_entity_users_response::GetEntityUsersResponse as GeneratedGetEntityUsersResponse,
     get_portfolio_users_response::GetPortfolioUsersResponse as GeneratedGetPortfolioUsersResponse,
@@ -51,7 +51,7 @@ impl UsersService {
     pub async fn list_entity_users(
         &self,
         request: ListEntityUsersRequest,
-    ) -> HttpResult<ListEntityUsersResponse> {
+    ) -> PrimeResult<ListEntityUsersResponse> {
         let path = format!("entities/{}/users", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -89,7 +89,7 @@ impl UsersService {
     pub async fn list_portfolio_users(
         &self,
         request: ListPortfolioUsersRequest,
-    ) -> HttpResult<ListPortfolioUsersResponse> {
+    ) -> PrimeResult<ListPortfolioUsersResponse> {
         let path = format!("portfolios/{}/users", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;

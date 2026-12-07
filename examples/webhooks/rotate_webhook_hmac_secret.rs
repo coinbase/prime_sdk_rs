@@ -23,25 +23,44 @@ use std::env;
 /**
  * Usage:
  * ./run_example.sh examples/webhooks/rotate_webhook_hmac_secret.rs -- <subscription_id>
+ * ./run_example.sh examples/webhooks/rotate_webhook_hmac_secret.rs -- <subscription_id> --log-response
  */
 #[tokio::main]
 async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
     dotenvy::dotenv().ok();
 
+    let args: Vec<String> = env::args().skip(1).collect();
+    let log_response = args.iter().any(|arg| arg == "--log-response");
+
     let prime_client = PrimeClient::new()?;
     let service = WebhooksService::new(prime_client);
-    let portfolio_id =
-        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
-    let subscription_id = env::args()
-        .nth(1)
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID env var required")?;
+    let subscription_id = args
+        .iter()
+        .find(|arg| !arg.starts_with("--"))
+        .cloned()
         .or_else(|| env::var("SUBSCRIPTION_ID").ok())
         .context("SUBSCRIPTION_ID required as CLI arg or env var")?;
 
     let request = RotateWebhookHmacSecretRequest::new(&portfolio_id, &subscription_id)
         .with_revoke_previous_immediately(false);
     match service.rotate_webhook_hmac_secret(request).await {
-        Ok(response) => println!("Rotated webhook HMAC secret: {response:#?}"),
+        Ok(response) => {
+            println!(
+                "Rotated webhook HMAC secret (subscription: {:#?}, previous_secret_expires_at: {:?}, hmac_secret_present: {})",
+                response.subscription,
+                response.previous_secret_expires_at,
+                response.hmac_secret.is_some(),
+            );
+            if log_response {
+                println!("Full response: {response:#?}");
+            } else {
+                println!(
+                    "HMAC secret omitted by default; pass --log-response to print the full response."
+                );
+            }
+        }
         Err(e) => eprintln!("Failed to rotate webhook HMAC secret: {e}"),
     }
 

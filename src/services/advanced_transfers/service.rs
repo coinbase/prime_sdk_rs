@@ -23,7 +23,7 @@ use core_rs::http_request::HttpRequest;
 use super::types::*;
 use crate::client::PrimeClient;
 use crate::constants::DEFAULT_LIMIT;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     cancel_advanced_transfer_response::CancelAdvancedTransferResponse as GeneratedCancelAdvancedTransferResponse,
     get_portfolio_counterparty_id_response::GetPortfolioCounterpartyIdResponse as GeneratedGetPortfolioCounterpartyIdResponse,
@@ -47,7 +47,7 @@ impl AdvancedTransfersService {
     pub async fn list_advanced_transfers(
         &self,
         request: ListAdvancedTransfersRequest,
-    ) -> HttpResult<ListAdvancedTransfersResponse> {
+    ) -> PrimeResult<ListAdvancedTransfersResponse> {
         let path = format!("portfolios/{}/advanced_transfers", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -84,14 +84,14 @@ impl AdvancedTransfersService {
         }
 
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Creates a new advanced transfer for a portfolio.
     pub async fn create_advanced_transfer(
         &self,
         request: CreateAdvancedTransferRequest,
-    ) -> HttpResult<CreateAdvancedTransferResponse> {
+    ) -> PrimeResult<CreateAdvancedTransferResponse> {
         let path = format!("portfolios/{}/advanced_transfers", request.portfolio_id);
         let json_body =
             serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -99,14 +99,14 @@ impl AdvancedTransfersService {
             .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Cancels an advanced transfer by ID.
     pub async fn cancel_advanced_transfer(
         &self,
         request: CancelAdvancedTransferRequest,
-    ) -> HttpResult<CancelAdvancedTransferResponse> {
+    ) -> PrimeResult<CancelAdvancedTransferResponse> {
         let path = format!(
             "portfolios/{}/advanced_transfers/{}/cancel",
             request.portfolio_id, request.advanced_transfer_id
@@ -123,7 +123,7 @@ impl AdvancedTransfersService {
     pub async fn get_portfolio_counterparty_id(
         &self,
         request: GetPortfolioCounterpartyIdRequest,
-    ) -> HttpResult<GetPortfolioCounterpartyIdResponse> {
+    ) -> PrimeResult<GetPortfolioCounterpartyIdResponse> {
         let path = format!("portfolios/{}/counterparty", request.portfolio_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;

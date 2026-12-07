@@ -22,7 +22,7 @@ use core_rs::http_request::HttpRequest;
 
 use super::types::*;
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     create_new_locates_response::CreateNewLocatesResponse as GeneratedCreateNewLocatesResponse,
     get_buying_power_response::GetBuyingPowerResponse as GeneratedGetBuyingPowerResponse,
@@ -37,6 +37,7 @@ use crate::types::generated::generated::{
     get_tf_tiered_pricing_fees_response::GetTfTieredPricingFeesResponse as GeneratedGetTfTieredPricingFeesResponse,
     get_withdrawal_power_response::GetWithdrawalPowerResponse as GeneratedGetWithdrawalPowerResponse,
 };
+use crate::utils::QueryParams;
 
 /// Service for interacting with financing-related endpoints.
 #[derive(Clone)]
@@ -56,7 +57,7 @@ impl FinancingService {
     pub async fn list_interest_accruals(
         &self,
         request: ListInterestAccrualsRequest,
-    ) -> HttpResult<ListInterestAccrualsResponse> {
+    ) -> PrimeResult<ListInterestAccrualsResponse> {
         let path = format!("entities/{}/accruals", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -82,7 +83,7 @@ impl FinancingService {
     pub async fn list_portfolio_interest_accruals(
         &self,
         request: ListPortfolioInterestAccrualsRequest,
-    ) -> HttpResult<ListPortfolioInterestAccrualsResponse> {
+    ) -> PrimeResult<ListPortfolioInterestAccrualsResponse> {
         let path = format!("portfolios/{}/accruals", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -105,7 +106,7 @@ impl FinancingService {
     pub async fn list_margin_summaries(
         &self,
         request: ListMarginSummariesRequest,
-    ) -> HttpResult<ListMarginSummariesResponse> {
+    ) -> PrimeResult<ListMarginSummariesResponse> {
         let path = format!("entities/{}/margin_summaries", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -128,7 +129,7 @@ impl FinancingService {
     pub async fn list_locate_availabilities(
         &self,
         request: ListLocateAvailabilitiesRequest,
-    ) -> HttpResult<ListLocateAvailabilitiesResponse> {
+    ) -> PrimeResult<ListLocateAvailabilitiesResponse> {
         let path = format!("entities/{}/locates_availability", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -151,7 +152,7 @@ impl FinancingService {
     pub async fn list_tf_tiered_pricing_fees(
         &self,
         request: ListTFTieredPricingFeesRequest,
-    ) -> HttpResult<ListTFTieredPricingFeesResponse> {
+    ) -> PrimeResult<ListTFTieredPricingFeesResponse> {
         let path = format!("entities/{}/tf_tiered_fees", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -171,7 +172,7 @@ impl FinancingService {
     pub async fn get_margin_information(
         &self,
         request: GetMarginInformationRequest,
-    ) -> HttpResult<GetMarginInformationResponse> {
+    ) -> PrimeResult<GetMarginInformationResponse> {
         let path = format!("entities/{}/margin", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -184,7 +185,7 @@ impl FinancingService {
     pub async fn get_buying_power(
         &self,
         request: GetBuyingPowerRequest,
-    ) -> HttpResult<GetBuyingPowerResponse> {
+    ) -> PrimeResult<GetBuyingPowerResponse> {
         let path = format!("portfolios/{}/buying_power", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -201,7 +202,7 @@ impl FinancingService {
     pub async fn get_post_trade_credit(
         &self,
         request: GetPostTradeCreditRequest,
-    ) -> HttpResult<GetPostTradeCreditResponse> {
+    ) -> PrimeResult<GetPostTradeCreditResponse> {
         let path = format!("portfolios/{}/credit", request.portfolio_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -214,7 +215,7 @@ impl FinancingService {
     pub async fn get_withdrawal_power(
         &self,
         request: GetWithdrawalPowerRequest,
-    ) -> HttpResult<GetWithdrawalPowerResponse> {
+    ) -> PrimeResult<GetWithdrawalPowerResponse> {
         let path = format!("portfolios/{}/withdrawal_power", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -230,18 +231,19 @@ impl FinancingService {
     pub async fn list_existing_locates(
         &self,
         request: ListExistingLocatesRequest,
-    ) -> HttpResult<ListExistingLocatesResponse> {
-        let path = format!("portfolios/{}/locates", request.portfolio_id);
+    ) -> PrimeResult<ListExistingLocatesResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(locate_ids) = request.locate_ids {
+            repeated_params.push_many("locate_ids", locate_ids);
+        }
+
+        let path =
+            repeated_params.append_to_path(&format!("portfolios/{}/locates", request.portfolio_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let mut query_params = HashMap::new();
         if let Some(locate_date) = request.locate_date {
             query_params.insert("locate_date".to_string(), locate_date);
-        }
-        if let Some(locate_ids) = request.locate_ids {
-            for locate_id in locate_ids {
-                query_params.insert("locate_ids".to_string(), locate_id);
-            }
         }
         if !query_params.is_empty() {
             req = req.with_query_params(query_params);
@@ -255,7 +257,7 @@ impl FinancingService {
     pub async fn list_margin_conversions(
         &self,
         request: ListMarginConversionsRequest,
-    ) -> HttpResult<ListMarginConversionsResponse> {
+    ) -> PrimeResult<ListMarginConversionsResponse> {
         let path = format!("portfolios/{}/margin_conversions", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -278,7 +280,7 @@ impl FinancingService {
     pub async fn create_new_locates(
         &self,
         request: CreateNewLocatesRequest,
-    ) -> HttpResult<CreateNewLocatesResponse> {
+    ) -> PrimeResult<CreateNewLocatesResponse> {
         let path = format!("portfolios/{}/locates", request.portfolio_id);
         let body = crate::types::generated::generated::create_new_locates_request::CreateNewLocatesRequest::from(&request);
         let json_body =
@@ -295,19 +297,19 @@ impl FinancingService {
     pub async fn get_cross_margin_overview(
         &self,
         request: GetCrossMarginOverviewRequest,
-    ) -> HttpResult<GetCrossMarginOverviewResponse> {
+    ) -> PrimeResult<GetCrossMarginOverviewResponse> {
         let path = format!("entities/{}/cross_margin", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Gets cross margin risk parameters for an entity.
     pub async fn get_cross_margin_risk_parameters(
         &self,
         request: GetCrossMarginRiskParametersRequest,
-    ) -> HttpResult<GetCrossMarginRiskParametersResponse> {
+    ) -> PrimeResult<GetCrossMarginRiskParametersResponse> {
         let path = format!(
             "entities/{}/cross_margin/risk_parameters",
             request.entity_id
@@ -315,49 +317,49 @@ impl FinancingService {
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Gets the live cross margin prime overview for an entity.
     pub async fn get_cross_margin_prime_overview(
         &self,
         request: GetCrossMarginPrimeOverviewRequest,
-    ) -> HttpResult<GetCrossMarginPrimeOverviewResponse> {
+    ) -> PrimeResult<GetCrossMarginPrimeOverviewResponse> {
         let path = format!("v2/entities/{}/cross_margin/prime", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Lists assets eligible for financing.
     pub async fn list_financing_eligible_assets(
         &self,
         _request: ListFinancingEligibleAssetsRequest,
-    ) -> HttpResult<ListFinancingEligibleAssetsResponse> {
+    ) -> PrimeResult<ListFinancingEligibleAssetsResponse> {
         let req = HttpRequest::new(HttpMethod::Get, "financing/eligible-assets")
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Lists trade finance obligations for an entity.
     pub async fn list_tf_obligations(
         &self,
         request: ListTfObligationsRequest,
-    ) -> HttpResult<ListTfObligationsResponse> {
+    ) -> PrimeResult<ListTfObligationsResponse> {
         let path = format!("entities/{}/tf_obligations", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Retrieves market data for an entity.
     pub async fn get_market_data(
         &self,
         request: GetMarketDataRequest,
-    ) -> HttpResult<GetMarketDataResponse> {
+    ) -> PrimeResult<GetMarketDataResponse> {
         let path = format!("entities/{}/market_data", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -377,14 +379,14 @@ impl FinancingService {
         }
 
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Updates funding settings for an entity.
     pub async fn update_funding_settings(
         &self,
         request: UpdateFundingSettingsRequest,
-    ) -> HttpResult<UpdateFundingSettingsResponse> {
+    ) -> PrimeResult<UpdateFundingSettingsResponse> {
         let path = format!("entities/{}/funding_settings", request.entity_id);
         let json_body =
             serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -392,7 +394,7 @@ impl FinancingService {
             .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Updates funding settings for an entity.
@@ -401,7 +403,7 @@ impl FinancingService {
     pub async fn set_funding_settings(
         &self,
         request: SetFundingSettingsRequest,
-    ) -> HttpResult<SetFundingSettingsResponse> {
+    ) -> PrimeResult<SetFundingSettingsResponse> {
         self.update_funding_settings(request).await
     }
 
@@ -409,18 +411,18 @@ impl FinancingService {
     pub async fn get_conversion_fees(
         &self,
         _request: GetConversionFeesRequest,
-    ) -> HttpResult<GetConversionFeesResponse> {
+    ) -> PrimeResult<GetConversionFeesResponse> {
         let req = HttpRequest::new(HttpMethod::Get, "conversion/fees")
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Retrieves details for a cross-margin liquidation event for an entity.
     pub async fn get_xm_liquidation(
         &self,
         request: GetXmLiquidationRequest,
-    ) -> HttpResult<GetXmLiquidationResponse> {
+    ) -> PrimeResult<GetXmLiquidationResponse> {
         let path = format!("entities/{}/cross_margin/liquidation", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -432,14 +434,14 @@ impl FinancingService {
         }
 
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Lists cross-margin liquidation events for an entity.
     pub async fn list_xm_liquidations(
         &self,
         request: ListXmLiquidationsRequest,
-    ) -> HttpResult<ListXmLiquidationsResponse> {
+    ) -> PrimeResult<ListXmLiquidationsResponse> {
         let path = format!("entities/{}/cross_margin/liquidations", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -468,30 +470,30 @@ impl FinancingService {
         }
 
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Retrieves rewards rate tiers for an entity.
     pub async fn get_entity_rewards_rate(
         &self,
         request: GetEntityRewardsRateRequest,
-    ) -> HttpResult<GetEntityRewardsRateResponse> {
+    ) -> PrimeResult<GetEntityRewardsRateResponse> {
         let path = format!("entities/{}/rewards/rate", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Retrieves rewards rate tiers for a portfolio.
     pub async fn get_portfolio_rewards_rate(
         &self,
         request: GetPortfolioRewardsRateRequest,
-    ) -> HttpResult<GetPortfolioRewardsRateResponse> {
+    ) -> PrimeResult<GetPortfolioRewardsRateResponse> {
         let path = format!("portfolios/{}/rewards/rate", request.portfolio_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 }

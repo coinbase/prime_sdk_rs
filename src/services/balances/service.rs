@@ -27,14 +27,14 @@ use super::types::{
 };
 use crate::client::PrimeClient;
 use crate::constants::DEFAULT_LIMIT;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     get_portfolio_balances_response::GetPortfolioBalancesResponse,
     get_wallet_balance_response::GetWalletBalanceResponse as GeneratedGetWalletBalanceResponse,
     list_entity_balances_response::ListEntityBalancesResponse as GeneratedListEntityBalancesResponse,
     list_web3_wallet_balances_response::ListWeb3WalletBalancesResponse as GeneratedListWeb3WalletBalancesResponse,
 };
-use crate::utils::PaginationParams;
+use crate::utils::{PaginationParams, QueryParams};
 
 /// Service for interacting with balance-related endpoints.
 #[derive(Clone)]
@@ -54,8 +54,14 @@ impl BalancesService {
     pub async fn list_portfolio_balances(
         &self,
         request: ListPortfolioBalancesRequest,
-    ) -> HttpResult<ListPortfolioBalancesResponse> {
-        let path = format!("portfolios/{}/balances", request.portfolio_id);
+    ) -> PrimeResult<ListPortfolioBalancesResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(symbols) = request.symbols {
+            repeated_params.push_many("symbols", symbols);
+        }
+
+        let path = repeated_params
+            .append_to_path(&format!("portfolios/{}/balances", request.portfolio_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
 
@@ -79,11 +85,6 @@ impl BalancesService {
 
         pagination.add_to_query_params(&mut query_params);
 
-        if let Some(symbols) = request.symbols
-            && !symbols.is_empty()
-        {
-            query_params.insert("symbols".to_string(), symbols.join(","));
-        }
         if let Some(balance_type) = request.balance_type {
             query_params.insert("balance_type".to_string(), balance_type.to_string());
         }
@@ -101,8 +102,14 @@ impl BalancesService {
     pub async fn list_entity_balances(
         &self,
         request: ListEntityBalancesRequest,
-    ) -> HttpResult<ListEntityBalancesResponse> {
-        let path = format!("entities/{}/balances", request.entity_id);
+    ) -> PrimeResult<ListEntityBalancesResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(symbols) = request.symbols {
+            repeated_params.push_many("symbols", symbols);
+        }
+
+        let path =
+            repeated_params.append_to_path(&format!("entities/{}/balances", request.entity_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
 
@@ -126,11 +133,6 @@ impl BalancesService {
 
         pagination.add_to_query_params(&mut query_params);
 
-        if let Some(symbols) = request.symbols
-            && !symbols.is_empty()
-        {
-            query_params.insert("symbols".to_string(), symbols.join(","));
-        }
         if let Some(aggregation_type) = request.aggregation_type {
             query_params.insert("aggregation_type".to_string(), aggregation_type.to_string());
         }
@@ -148,7 +150,7 @@ impl BalancesService {
     pub async fn get_wallet_balance(
         &self,
         request: GetWalletBalanceRequest,
-    ) -> HttpResult<GetWalletBalanceResponse> {
+    ) -> PrimeResult<GetWalletBalanceResponse> {
         let path = format!(
             "portfolios/{}/wallets/{}/balance",
             request.portfolio_id, request.wallet_id
@@ -165,11 +167,16 @@ impl BalancesService {
     pub async fn list_web3_wallet_balances(
         &self,
         request: ListWeb3WalletBalancesRequest,
-    ) -> HttpResult<ListWeb3WalletBalancesResponse> {
-        let path = format!(
+    ) -> PrimeResult<ListWeb3WalletBalancesResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(visibility_statuses) = request.visibility_statuses {
+            repeated_params.push_many("visibility_statuses", visibility_statuses);
+        }
+
+        let path = repeated_params.append_to_path(&format!(
             "portfolios/{}/wallets/{}/web3_balances",
             request.portfolio_id, request.wallet_id
-        );
+        ));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
 
@@ -184,12 +191,6 @@ impl BalancesService {
         }
 
         pagination.add_to_query_params(&mut query_params);
-
-        if let Some(visibility_statuses) = request.visibility_statuses {
-            for status in visibility_statuses {
-                query_params.insert("visibility_statuses".to_string(), status);
-            }
-        }
 
         if !query_params.is_empty() {
             req = req.with_query_params(query_params);

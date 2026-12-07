@@ -24,7 +24,7 @@ use super::types::{
     SubmitDepositTravelRuleDataRequest, SubmitDepositTravelRuleDataResponse,
 };
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     get_transaction_travel_rule_data_response::GetTransactionTravelRuleDataResponse as GeneratedGetTransactionTravelRuleDataResponse,
     submit_deposit_travel_rule_data_response::SubmitDepositTravelRuleDataResponse as GeneratedSubmitDepositTravelRuleDataResponse,
@@ -48,7 +48,7 @@ impl TravelRuleService {
     pub async fn get_transaction_travel_rule_data(
         &self,
         request: GetTransactionTravelRuleDataRequest,
-    ) -> HttpResult<GetTransactionTravelRuleDataResponse> {
+    ) -> PrimeResult<GetTransactionTravelRuleDataResponse> {
         let path = format!(
             "portfolios/{}/transactions/{}/travel_rule",
             request.portfolio_id, request.transaction_id
@@ -64,7 +64,7 @@ impl TravelRuleService {
     pub async fn submit_deposit_travel_rule_data(
         &self,
         request: SubmitDepositTravelRuleDataRequest,
-    ) -> HttpResult<SubmitDepositTravelRuleDataResponse> {
+    ) -> PrimeResult<SubmitDepositTravelRuleDataResponse> {
         let path = format!(
             "portfolios/{}/transactions/{}/travel_rule/deposit",
             request.portfolio_id, request.transaction_id

@@ -35,7 +35,7 @@ use super::types::{
     UpdateWebhookSubscriptionResponse,
 };
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 
 /// Service for interacting with Coinbase Prime webhook endpoints.
 #[derive(Clone)]
@@ -55,7 +55,7 @@ impl WebhooksService {
     pub async fn create_webhook_subscription(
         &self,
         request: CreateWebhookSubscriptionRequest,
-    ) -> HttpResult<CreateWebhookSubscriptionResponse> {
+    ) -> PrimeResult<CreateWebhookSubscriptionResponse> {
         let path = format!("portfolios/{}/webhooks/subscriptions", request.portfolio_id);
         let json_body =
             serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -63,14 +63,14 @@ impl WebhooksService {
             .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Lists webhook subscriptions for a portfolio.
     pub async fn list_webhook_subscriptions(
         &self,
         request: ListWebhookSubscriptionsRequest,
-    ) -> HttpResult<ListWebhookSubscriptionsResponse> {
+    ) -> PrimeResult<ListWebhookSubscriptionsResponse> {
         let path = format!("portfolios/{}/webhooks/subscriptions", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -90,14 +90,14 @@ impl WebhooksService {
         }
 
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Retrieves a specific webhook subscription by ID.
     pub async fn get_webhook_subscription(
         &self,
         request: GetWebhookSubscriptionRequest,
-    ) -> HttpResult<GetWebhookSubscriptionResponse> {
+    ) -> PrimeResult<GetWebhookSubscriptionResponse> {
         let path = format!(
             "portfolios/{}/webhooks/subscriptions/{}",
             request.portfolio_id, request.subscription_id
@@ -105,14 +105,14 @@ impl WebhooksService {
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Partially updates a webhook subscription.
     pub async fn update_webhook_subscription(
         &self,
         request: UpdateWebhookSubscriptionRequest,
-    ) -> HttpResult<UpdateWebhookSubscriptionResponse> {
+    ) -> PrimeResult<UpdateWebhookSubscriptionResponse> {
         let path = format!(
             "portfolios/{}/webhooks/subscriptions/{}",
             request.portfolio_id, request.subscription_id
@@ -123,14 +123,14 @@ impl WebhooksService {
             .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Soft-deletes a webhook subscription.
     pub async fn delete_webhook_subscription(
         &self,
         request: DeleteWebhookSubscriptionRequest,
-    ) -> HttpResult<DeleteWebhookSubscriptionResponse> {
+    ) -> PrimeResult<DeleteWebhookSubscriptionResponse> {
         let path = format!(
             "portfolios/{}/webhooks/subscriptions/{}",
             request.portfolio_id, request.subscription_id
@@ -138,14 +138,14 @@ impl WebhooksService {
         let req = HttpRequest::new(HttpMethod::Delete, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Rotates the HMAC signing secret for a webhook subscription.
     pub async fn rotate_webhook_hmac_secret(
         &self,
         request: RotateWebhookHmacSecretRequest,
-    ) -> HttpResult<RotateWebhookHmacSecretResponse> {
+    ) -> PrimeResult<RotateWebhookHmacSecretResponse> {
         let path = format!(
             "portfolios/{}/webhooks/subscriptions/{}/rotate-hmac-secret",
             request.portfolio_id, request.subscription_id
@@ -156,14 +156,14 @@ impl WebhooksService {
             .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Sends a synthetic test delivery to a webhook subscription.
     pub async fn send_webhook_simulation(
         &self,
         request: SendWebhookSimulationRequest,
-    ) -> HttpResult<SendWebhookSimulationResponse> {
+    ) -> PrimeResult<SendWebhookSimulationResponse> {
         let path = format!(
             "portfolios/{}/webhooks/subscriptions/{}/simulate",
             request.portfolio_id, request.subscription_id
@@ -174,14 +174,14 @@ impl WebhooksService {
             .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Lists delivery logs for a webhook subscription.
     pub async fn get_webhook_delivery_logs(
         &self,
         request: GetWebhookDeliveryLogsRequest,
-    ) -> HttpResult<GetWebhookDeliveryLogsResponse> {
+    ) -> PrimeResult<GetWebhookDeliveryLogsResponse> {
         let path = format!(
             "portfolios/{}/webhooks/subscriptions/{}/deliveries",
             request.portfolio_id, request.subscription_id
@@ -204,14 +204,14 @@ impl WebhooksService {
         }
 
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Lists delivery attempts for a specific webhook event.
     pub async fn get_webhook_delivery_attempts(
         &self,
         request: GetWebhookDeliveryAttemptsRequest,
-    ) -> HttpResult<GetWebhookDeliveryAttemptsResponse> {
+    ) -> PrimeResult<GetWebhookDeliveryAttemptsResponse> {
         let path = format!(
             "portfolios/{}/webhooks/subscriptions/{}/deliveries/{}/attempts",
             request.portfolio_id, request.subscription_id, request.event_id
@@ -219,14 +219,14 @@ impl WebhooksService {
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Replays a previously published webhook event.
     pub async fn replay_webhook_event(
         &self,
         request: ReplayWebhookEventRequest,
-    ) -> HttpResult<ReplayWebhookEventResponse> {
+    ) -> PrimeResult<ReplayWebhookEventResponse> {
         let path = format!(
             "portfolios/{}/webhooks/events/{}/replay",
             request.portfolio_id, request.event_id
@@ -237,14 +237,14 @@ impl WebhooksService {
             .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Retrieves aggregate webhook delivery stats for a portfolio.
     pub async fn get_webhook_owner_stats(
         &self,
         request: GetWebhookOwnerStatsRequest,
-    ) -> HttpResult<GetWebhookOwnerStatsResponse> {
+    ) -> PrimeResult<GetWebhookOwnerStatsResponse> {
         let path = format!("portfolios/{}/webhooks/stats", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -256,14 +256,14 @@ impl WebhooksService {
         }
 
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Retrieves delivery stats for a specific webhook subscription.
     pub async fn get_webhook_subscription_stats(
         &self,
         request: GetWebhookSubscriptionStatsRequest,
-    ) -> HttpResult<GetWebhookSubscriptionStatsResponse> {
+    ) -> PrimeResult<GetWebhookSubscriptionStatsResponse> {
         let path = format!(
             "portfolios/{}/webhooks/subscriptions/{}/stats",
             request.portfolio_id, request.subscription_id
@@ -278,17 +278,17 @@ impl WebhooksService {
         }
 
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Lists all supported webhook event types.
     pub async fn get_webhook_event_types(
         &self,
         _request: GetWebhookEventTypesRequest,
-    ) -> HttpResult<GetWebhookEventTypesResponse> {
+    ) -> PrimeResult<GetWebhookEventTypesResponse> {
         let req = HttpRequest::new(HttpMethod::Get, "webhooks/event-types")
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 }

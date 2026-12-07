@@ -26,13 +26,13 @@ use super::types::{
 };
 use crate::client::PrimeClient;
 use crate::constants::DEFAULT_LIMIT;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     get_activity_response::GetActivityResponse,
     get_entity_activities_response::GetEntityActivitiesResponse,
     get_portfolio_activities_response::GetPortfolioActivitiesResponse,
 };
-use crate::utils::PaginationParams;
+use crate::utils::{PaginationParams, QueryParams};
 
 /// Service for interacting with activity-related endpoints.
 #[derive(Clone)]
@@ -54,7 +54,7 @@ impl ActivitiesService {
     pub async fn get_activity(
         &self,
         request: GetActivityRequest,
-    ) -> HttpResult<GetActivityResponse> {
+    ) -> PrimeResult<GetActivityResponse> {
         let path = format!("activities/{}", request.activity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -68,7 +68,7 @@ impl ActivitiesService {
     pub async fn get_portfolio_activity(
         &self,
         request: GetPortfolioActivityRequest,
-    ) -> HttpResult<GetActivityResponse> {
+    ) -> PrimeResult<GetActivityResponse> {
         let path = format!(
             "portfolios/{}/activities/{}",
             request.portfolio_id, request.activity_id
@@ -85,8 +85,20 @@ impl ActivitiesService {
     pub async fn list_entity_activities(
         &self,
         request: ListEntityActivitiesRequest,
-    ) -> HttpResult<ListEntityActivitiesResponse> {
-        let path = format!("entities/{}/activities", request.entity_id);
+    ) -> PrimeResult<ListEntityActivitiesResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(symbols) = request.pagination.symbols {
+            repeated_params.push_many("symbols", symbols);
+        }
+        if let Some(categories) = request.pagination.categories {
+            repeated_params.push_many("categories", categories);
+        }
+        if let Some(statuses) = request.pagination.statuses {
+            repeated_params.push_many("statuses", statuses);
+        }
+
+        let path =
+            repeated_params.append_to_path(&format!("entities/{}/activities", request.entity_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
 
@@ -112,23 +124,6 @@ impl ActivitiesService {
 
         if let Some(level) = request.activity_level {
             query_params.insert("activity_level".to_string(), level.to_string());
-        }
-        if let Some(symbols) = request.pagination.symbols
-            && !symbols.is_empty()
-        {
-            query_params.insert("symbols".to_string(), symbols.join(","));
-        }
-        if let Some(categories) = request.pagination.categories
-            && !categories.is_empty()
-        {
-            let vals: Vec<_> = categories.iter().map(ToString::to_string).collect();
-            query_params.insert("categories".to_string(), vals.join(","));
-        }
-        if let Some(statuses) = request.pagination.statuses
-            && !statuses.is_empty()
-        {
-            let vals: Vec<_> = statuses.iter().map(ToString::to_string).collect();
-            query_params.insert("statuses".to_string(), vals.join(","));
         }
         if let Some(start) = request
             .pagination
@@ -160,8 +155,20 @@ impl ActivitiesService {
     pub async fn list_portfolio_activities(
         &self,
         request: ListPortfolioActivitiesRequest,
-    ) -> HttpResult<ListPortfolioActivitiesResponse> {
-        let path = format!("portfolios/{}/activities", request.portfolio_id);
+    ) -> PrimeResult<ListPortfolioActivitiesResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(symbols) = request.pagination.symbols {
+            repeated_params.push_many("symbols", symbols);
+        }
+        if let Some(categories) = request.pagination.categories {
+            repeated_params.push_many("categories", categories);
+        }
+        if let Some(statuses) = request.pagination.statuses {
+            repeated_params.push_many("statuses", statuses);
+        }
+
+        let path = repeated_params
+            .append_to_path(&format!("portfolios/{}/activities", request.portfolio_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
 
@@ -185,23 +192,6 @@ impl ActivitiesService {
 
         pagination.add_to_query_params(&mut query_params);
 
-        if let Some(symbols) = request.pagination.symbols
-            && !symbols.is_empty()
-        {
-            query_params.insert("symbols".to_string(), symbols.join(","));
-        }
-        if let Some(categories) = request.pagination.categories
-            && !categories.is_empty()
-        {
-            let vals: Vec<_> = categories.iter().map(ToString::to_string).collect();
-            query_params.insert("categories".to_string(), vals.join(","));
-        }
-        if let Some(statuses) = request.pagination.statuses
-            && !statuses.is_empty()
-        {
-            let vals: Vec<_> = statuses.iter().map(ToString::to_string).collect();
-            query_params.insert("statuses".to_string(), vals.join(","));
-        }
         if let Some(start) = request
             .pagination
             .start_time
@@ -226,5 +216,66 @@ impl ActivitiesService {
         let resp = self.client.execute(req).await?;
         let response: GetPortfolioActivitiesResponse = resp.json().await?;
         Ok(response.into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use async_trait::async_trait;
+    use core_rs::error::HttpResult;
+    use core_rs::http_response::HttpResponse;
+    use std::sync::Mutex;
+
+    struct CapturingHttpClient {
+        captured_path: Mutex<Option<String>>,
+    }
+
+    impl CapturingHttpClient {
+        fn new() -> Self {
+            Self {
+                captured_path: Mutex::new(None),
+            }
+        }
+    }
+
+    #[async_trait]
+    impl HttpClient for CapturingHttpClient {
+        async fn execute(&self, request: HttpRequest) -> HttpResult<HttpResponse> {
+            *self.captured_path.lock().expect("lock poisoned") = request.path;
+            Err(HttpError::Custom("captured".to_string()))
+        }
+    }
+
+    #[tokio::test]
+    async fn list_entity_activities_encodes_repeated_query_keys() {
+        let http = Arc::new(CapturingHttpClient::new());
+        let service = ActivitiesService::new(PrimeClient::from_http_client(http.clone()));
+
+        let request = ListEntityActivitiesRequest::new("ent-1")
+            .with_symbols(vec!["ETH".to_string(), "BTC".to_string()]);
+        let _ = service.list_entity_activities(request).await;
+
+        let captured = http.captured_path.lock().expect("lock poisoned").clone();
+        assert_eq!(
+            captured.as_deref(),
+            Some("entities/ent-1/activities?symbols=ETH&symbols=BTC")
+        );
+    }
+
+    #[tokio::test]
+    async fn list_portfolio_activities_encodes_repeated_query_keys() {
+        let http = Arc::new(CapturingHttpClient::new());
+        let service = ActivitiesService::new(PrimeClient::from_http_client(http.clone()));
+
+        let request = ListPortfolioActivitiesRequest::new("port-1")
+            .with_symbols(vec!["ETH".to_string(), "BTC".to_string()]);
+        let _ = service.list_portfolio_activities(request).await;
+
+        let captured = http.captured_path.lock().expect("lock poisoned").clone();
+        assert_eq!(
+            captured.as_deref(),
+            Some("portfolios/port-1/activities?symbols=ETH&symbols=BTC")
+        );
     }
 }

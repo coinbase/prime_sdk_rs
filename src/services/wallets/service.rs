@@ -28,7 +28,7 @@ use super::types::{
     ListWalletsResponse,
 };
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     blockchain_address::BlockchainAddress as GeneratedBlockchainAddress,
     create_wallet_deposit_address_request::CreateWalletDepositAddressRequest as GeneratedCreateWalletDepositAddressRequest,
@@ -39,6 +39,7 @@ use crate::types::generated::generated::{
     get_wallets_response::GetWalletsResponse as GeneratedGetWalletsResponse,
     list_wallet_addresses_response::ListWalletAddressesResponse as GeneratedListWalletAddressesResponse,
 };
+use crate::utils::QueryParams;
 
 /// Service for managing wallets.
 #[derive(Clone)]
@@ -58,8 +59,14 @@ impl WalletsService {
     pub async fn list_wallets(
         &self,
         request: ListWalletsRequest,
-    ) -> HttpResult<ListWalletsResponse> {
-        let path = format!("portfolios/{}/wallets", request.portfolio_id);
+    ) -> PrimeResult<ListWalletsResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(symbols) = request.symbols {
+            repeated_params.push_many("symbols", symbols);
+        }
+
+        let path =
+            repeated_params.append_to_path(&format!("portfolios/{}/wallets", request.portfolio_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
 
@@ -78,11 +85,6 @@ impl WalletsService {
         if let Some(sort_direction) = request.sort_direction {
             query_params.insert("sort_direction".to_string(), sort_direction.to_string());
         }
-        if let Some(symbols) = request.symbols
-            && !symbols.is_empty()
-        {
-            query_params.insert("symbols".to_string(), symbols.join(","));
-        }
         if let Some(unified) = request.get_network_unified_wallets {
             query_params.insert(
                 "get_network_unified_wallets".to_string(),
@@ -99,7 +101,7 @@ impl WalletsService {
     }
 
     /// Gets a wallet by ID.
-    pub async fn get_wallet(&self, request: GetWalletRequest) -> HttpResult<GetWalletResponse> {
+    pub async fn get_wallet(&self, request: GetWalletRequest) -> PrimeResult<GetWalletResponse> {
         let path = format!(
             "portfolios/{}/wallets/{}",
             request.portfolio_id, request.wallet_id
@@ -116,7 +118,7 @@ impl WalletsService {
         &self,
         portfolio_id: String,
         request: CreateWalletRequest,
-    ) -> HttpResult<CreateWalletResponse> {
+    ) -> PrimeResult<CreateWalletResponse> {
         let path = format!("portfolios/{portfolio_id}/wallets");
         let gen_req: GeneratedCreateWalletRequest = request.into();
         let req = HttpRequest::new(HttpMethod::Post, &path)
@@ -133,7 +135,7 @@ impl WalletsService {
     pub async fn get_wallet_deposit_instructions(
         &self,
         request: GetWalletDepositInstructionsRequest,
-    ) -> HttpResult<GetWalletDepositInstructionsResponse> {
+    ) -> PrimeResult<GetWalletDepositInstructionsResponse> {
         let path = format!(
             "portfolios/{}/wallets/{}/deposit_instructions",
             request.portfolio_id, request.wallet_id
@@ -168,7 +170,7 @@ impl WalletsService {
     pub async fn list_wallet_addresses(
         &self,
         request: ListWalletAddressesRequest,
-    ) -> HttpResult<ListWalletAddressesResponse> {
+    ) -> PrimeResult<ListWalletAddressesResponse> {
         let path = format!(
             "portfolios/{}/wallets/{}/addresses",
             request.portfolio_id, request.wallet_id
@@ -195,7 +197,7 @@ impl WalletsService {
     pub async fn create_wallet_deposit_address(
         &self,
         request: CreateWalletDepositAddressRequest,
-    ) -> HttpResult<CreateWalletDepositAddressResponse> {
+    ) -> PrimeResult<CreateWalletDepositAddressResponse> {
         let path = format!(
             "portfolios/{}/wallets/{}/addresses",
             request.portfolio_id, request.wallet_id

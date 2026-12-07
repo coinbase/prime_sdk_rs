@@ -21,7 +21,7 @@ use core_rs::http_request::HttpRequest;
 
 use super::types::{GetPortfolioRequest, GetPortfolioResponse, ListPortfoliosResponse};
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::get_portfolios_response::GetPortfoliosResponse;
 
 /// Service for interacting with portfolio-related endpoints.
@@ -39,7 +39,7 @@ impl PortfoliosService {
     }
 
     /// Lists all portfolios for which the current API key has read access.
-    pub async fn list_portfolios(&self) -> HttpResult<ListPortfoliosResponse> {
+    pub async fn list_portfolios(&self) -> PrimeResult<ListPortfoliosResponse> {
         let path = "portfolios";
         let req = HttpRequest::new(HttpMethod::Get, path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -53,7 +53,7 @@ impl PortfoliosService {
     pub async fn get_portfolio(
         &self,
         request: GetPortfolioRequest,
-    ) -> HttpResult<GetPortfolioResponse> {
+    ) -> PrimeResult<GetPortfolioResponse> {
         let path = format!("portfolios/{}", request.portfolio_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;

@@ -25,7 +25,7 @@ use super::types::{
     UpdateOnchainAddressGroupRequest,
 };
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     activity_creation_response::ActivityCreationResponse as GeneratedActivityCreationResponse,
     change_onchain_address_group_request_is_a_request_to_create_or_update_a_new_onchain_address_group::ChangeOnchainAddressGroupRequestIsARequestToCreateOrUpdateANewOnchainAddressGroup as GeneratedChangeOnchainAddressGroupRequest,
@@ -50,7 +50,7 @@ impl OnchainAddressGroupsService {
     pub async fn create_onchain_address_group(
         &self,
         request: CreateOnchainAddressGroupRequest,
-    ) -> HttpResult<ActivityCreationResponse> {
+    ) -> PrimeResult<ActivityCreationResponse> {
         let path = format!("portfolios/{}/onchain_address_group", request.portfolio_id);
         let body = GeneratedChangeOnchainAddressGroupRequest::new(request.address_group);
         let req = HttpRequest::new(HttpMethod::Post, &path)
@@ -67,7 +67,7 @@ impl OnchainAddressGroupsService {
     pub async fn update_onchain_address_group(
         &self,
         request: UpdateOnchainAddressGroupRequest,
-    ) -> HttpResult<ActivityCreationResponse> {
+    ) -> PrimeResult<ActivityCreationResponse> {
         let path = format!("portfolios/{}/onchain_address_group", request.portfolio_id);
         let body = GeneratedChangeOnchainAddressGroupRequest::new(request.address_group);
         let req = HttpRequest::new(HttpMethod::Put, &path)
@@ -84,7 +84,7 @@ impl OnchainAddressGroupsService {
     pub async fn delete_onchain_address_group(
         &self,
         request: DeleteOnchainAddressGroupRequest,
-    ) -> HttpResult<ActivityCreationResponse> {
+    ) -> PrimeResult<ActivityCreationResponse> {
         let path = format!(
             "portfolios/{}/onchain_address_group/{}",
             request.portfolio_id, request.address_group_id
@@ -100,7 +100,7 @@ impl OnchainAddressGroupsService {
     pub async fn list_onchain_address_groups(
         &self,
         request: ListOnchainAddressGroupsRequest,
-    ) -> HttpResult<ListOnchainAddressGroupsResponse> {
+    ) -> PrimeResult<ListOnchainAddressGroupsResponse> {
         let path = format!("portfolios/{}/onchain_address_groups", request.portfolio_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;

@@ -41,7 +41,7 @@ pub mod types;
 pub mod utils;
 
 pub use client::PrimeClient;
-pub use error::PrimeError;
+pub use error::{ApiErrorCode, ApiErrorResponse, PrimeError, PrimeResult};
 pub use services::*;
 
 // Re-export commonly used core_rs types for convenience

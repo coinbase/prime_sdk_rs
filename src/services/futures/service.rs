@@ -22,7 +22,7 @@ use core_rs::http_request::HttpRequest;
 
 use super::types::*;
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     cancel_futures_sweep_response::CancelFuturesSweepResponse as GeneratedCancelFuturesSweepResponse,
     get_fcm_balance_response::GetFcmBalanceResponse as GeneratedGetFcmBalanceResponse,
@@ -52,7 +52,7 @@ impl FuturesService {
     pub async fn get_fcm_balance(
         &self,
         request: GetFcmBalanceRequest,
-    ) -> HttpResult<GetFcmBalanceResponse> {
+    ) -> PrimeResult<GetFcmBalanceResponse> {
         let path = format!("entities/{}/futures/balance_summary", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -65,7 +65,7 @@ impl FuturesService {
     pub async fn get_positions(
         &self,
         request: GetPositionsRequest,
-    ) -> HttpResult<GetPositionsResponse> {
+    ) -> PrimeResult<GetPositionsResponse> {
         let path = format!("entities/{}/futures/positions", request.entity_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -85,7 +85,7 @@ impl FuturesService {
     pub async fn get_futures_sweeps(
         &self,
         request: GetFuturesSweepsRequest,
-    ) -> HttpResult<GetFuturesSweepsResponse> {
+    ) -> PrimeResult<GetFuturesSweepsResponse> {
         let path = format!("entities/{}/futures/sweeps", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -98,7 +98,7 @@ impl FuturesService {
     pub async fn set_auto_sweep(
         &self,
         request: SetAutoSweepRequest,
-    ) -> HttpResult<SetAutoSweepResponse> {
+    ) -> PrimeResult<SetAutoSweepResponse> {
         let path = format!("entities/{}/futures/auto_sweep", request.entity_id);
         let body = GeneratedSetAutoSweepRequest::from(&request);
         let json_body =
@@ -115,7 +115,7 @@ impl FuturesService {
     pub async fn schedule_futures_sweep(
         &self,
         request: ScheduleFuturesSweepRequest,
-    ) -> HttpResult<ScheduleFuturesSweepResponse> {
+    ) -> PrimeResult<ScheduleFuturesSweepResponse> {
         let path = format!("entities/{}/futures/sweeps", request.entity_id);
         let body = GeneratedScheduleFuturesSweepRequest::from(&request);
         let json_body =
@@ -132,7 +132,7 @@ impl FuturesService {
     pub async fn cancel_futures_sweep(
         &self,
         request: CancelFuturesSweepRequest,
-    ) -> HttpResult<CancelFuturesSweepResponse> {
+    ) -> PrimeResult<CancelFuturesSweepResponse> {
         let path = format!("entities/{}/futures/sweeps", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Delete, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -145,55 +145,55 @@ impl FuturesService {
     pub async fn get_fcm_equity(
         &self,
         request: GetFcmEquityRequest,
-    ) -> HttpResult<GetFcmEquityResponse> {
+    ) -> PrimeResult<GetFcmEquityResponse> {
         let path = format!("entities/{}/futures/equity", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Gets FCM margin call details for an entity.
     pub async fn get_fcm_margin_call_details(
         &self,
         request: GetFcmMarginCallDetailsRequest,
-    ) -> HttpResult<GetFcmMarginCallDetailsResponse> {
+    ) -> PrimeResult<GetFcmMarginCallDetailsResponse> {
         let path = format!("entities/{}/futures/margin_call_details", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Gets FCM risk limits for an entity.
     pub async fn get_fcm_risk_limits(
         &self,
         request: GetFcmRiskLimitsRequest,
-    ) -> HttpResult<GetFcmRiskLimitsResponse> {
+    ) -> PrimeResult<GetFcmRiskLimitsResponse> {
         let path = format!("entities/{}/futures/risk_limits", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Gets FCM settings for an entity.
     pub async fn get_fcm_settings(
         &self,
         request: GetFcmSettingsRequest,
-    ) -> HttpResult<GetFcmSettingsResponse> {
+    ) -> PrimeResult<GetFcmSettingsResponse> {
         let path = format!("entities/{}/futures/settings", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Updates FCM settings for an entity.
     pub async fn set_fcm_settings(
         &self,
         request: SetFcmSettingsRequest,
-    ) -> HttpResult<SetFcmSettingsResponse> {
+    ) -> PrimeResult<SetFcmSettingsResponse> {
         let path = format!("entities/{}/futures/settings", request.entity_id);
         let json_body =
             serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -201,14 +201,14 @@ impl FuturesService {
             .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Retrieves the derivatives currency summary for a portfolio.
     pub async fn get_derivatives_currency_summary(
         &self,
         request: GetDerivativesCurrencySummaryRequest,
-    ) -> HttpResult<GetDerivativesCurrencySummaryResponse> {
+    ) -> PrimeResult<GetDerivativesCurrencySummaryResponse> {
         let path = format!(
             "portfolios/{}/derivatives/currency_summary",
             request.portfolio_id
@@ -216,14 +216,14 @@ impl FuturesService {
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Retrieves derivative positions for a portfolio, optionally filtered by `product_id`.
     pub async fn get_derivative_positions(
         &self,
         request: GetDerivativePositionsRequest,
-    ) -> HttpResult<GetDerivativePositionsResponse> {
+    ) -> PrimeResult<GetDerivativePositionsResponse> {
         let path = format!("portfolios/{}/derivatives/positions", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -235,6 +235,6 @@ impl FuturesService {
         }
 
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 }

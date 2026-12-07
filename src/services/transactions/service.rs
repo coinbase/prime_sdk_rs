@@ -30,7 +30,7 @@ use super::types::{
     ListWalletTransactionsResponse,
 };
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     create_a_transfer_between_two_wallets::CreateATransferBetweenTwoWallets as GeneratedCreateWalletTransferRequest,
     create_conversion_request::CreateConversionRequest as GeneratedCreateConversionRequest,
@@ -44,6 +44,7 @@ use crate::types::generated::generated::{
     get_transaction_response::GetTransactionResponse as GeneratedGetTransactionResponse,
     get_wallet_transactions_response::GetWalletTransactionsResponse as GeneratedGetWalletTransactionsResponse,
 };
+use crate::utils::QueryParams;
 
 /// Service for interacting with transaction endpoints.
 #[derive(Clone)]
@@ -63,18 +64,23 @@ impl TransactionsService {
     pub async fn list_portfolio_transactions(
         &self,
         request: ListPortfolioTransactionsRequest,
-    ) -> HttpResult<ListPortfolioTransactionsResponse> {
-        let path = format!("portfolios/{}/transactions", request.portfolio_id);
+    ) -> PrimeResult<ListPortfolioTransactionsResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(symbols) = request.symbols {
+            repeated_params.push_many("symbols", symbols);
+        }
+        if let Some(types) = request.types {
+            repeated_params.push_many("types", types);
+        }
+        if let Some(travel_rule_status) = request.travel_rule_status {
+            repeated_params.push_many("travel_rule_status", travel_rule_status);
+        }
+
+        let path = repeated_params
+            .append_to_path(&format!("portfolios/{}/transactions", request.portfolio_id));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let mut query_params = HashMap::new();
-        if let Some(symbols) = request.symbols {
-            query_params.insert("symbols".to_string(), symbols.join(","));
-        }
-        if let Some(types) = request.types {
-            let type_strs: Vec<_> = types.iter().map(ToString::to_string).collect();
-            query_params.insert("types".to_string(), type_strs.join(","));
-        }
         if let Some(start_time) = request.start_time {
             query_params.insert("start_time".to_string(), start_time);
         }
@@ -96,12 +102,6 @@ impl TransactionsService {
                 unified.to_string(),
             );
         }
-        if let Some(travel_rule_status) = request.travel_rule_status
-            && !travel_rule_status.is_empty()
-        {
-            let vals: Vec<_> = travel_rule_status.iter().map(ToString::to_string).collect();
-            query_params.insert("travel_rule_status".to_string(), vals.join(","));
-        }
         if !query_params.is_empty() {
             req = req.with_query_params(query_params);
         }
@@ -114,7 +114,7 @@ impl TransactionsService {
     pub async fn get_transaction(
         &self,
         request: GetTransactionRequest,
-    ) -> HttpResult<GetTransactionResponse> {
+    ) -> PrimeResult<GetTransactionResponse> {
         let path = format!(
             "portfolios/{}/transactions/{}",
             request.portfolio_id, request.transaction_id
@@ -130,18 +130,19 @@ impl TransactionsService {
     pub async fn list_wallet_transactions(
         &self,
         request: ListWalletTransactionsRequest,
-    ) -> HttpResult<ListWalletTransactionsResponse> {
-        let path = format!(
+    ) -> PrimeResult<ListWalletTransactionsResponse> {
+        let mut repeated_params = QueryParams::new();
+        if let Some(types) = request.types {
+            repeated_params.push_many("types", types);
+        }
+
+        let path = repeated_params.append_to_path(&format!(
             "portfolios/{}/wallets/{}/transactions",
             request.portfolio_id, request.wallet_id
-        );
+        ));
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let mut query_params = HashMap::new();
-        if let Some(types) = request.types {
-            let type_strs: Vec<_> = types.iter().map(ToString::to_string).collect();
-            query_params.insert("types".to_string(), type_strs.join(","));
-        }
         if let Some(start_time) = request.start_time {
             query_params.insert("start_time".to_string(), start_time);
         }
@@ -169,7 +170,7 @@ impl TransactionsService {
     pub async fn list_advanced_transfer_transactions(
         &self,
         request: ListAdvancedTransferTransactionsRequest,
-    ) -> HttpResult<ListAdvancedTransferTransactionsResponse> {
+    ) -> PrimeResult<ListAdvancedTransferTransactionsResponse> {
         let path = format!(
             "portfolios/{}/advanced_transfers/{}/transactions",
             request.portfolio_id, request.advanced_transfer_id
@@ -177,7 +178,7 @@ impl TransactionsService {
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 
     /// Creates an onchain transaction for a wallet.
@@ -186,7 +187,7 @@ impl TransactionsService {
         portfolio_id: &str,
         wallet_id: &str,
         request: CreateOnchainTransactionRequest,
-    ) -> HttpResult<CreateOnchainTransactionResponse> {
+    ) -> PrimeResult<CreateOnchainTransactionResponse> {
         let path = format!("portfolios/{portfolio_id}/wallets/{wallet_id}/onchain_transaction");
         let gen_req: GeneratedCreateOnchainTransactionRequest = request.into();
         let req = HttpRequest::new(HttpMethod::Post, &path)
@@ -205,7 +206,7 @@ impl TransactionsService {
         portfolio_id: &str,
         wallet_id: &str,
         request: CreateWalletTransferRequest,
-    ) -> HttpResult<CreateWalletTransferResponse> {
+    ) -> PrimeResult<CreateWalletTransferResponse> {
         let path = format!("portfolios/{portfolio_id}/wallets/{wallet_id}/transfers");
         let gen_req: GeneratedCreateWalletTransferRequest = request.into();
         let req = HttpRequest::new(HttpMethod::Post, &path)
@@ -224,7 +225,7 @@ impl TransactionsService {
         portfolio_id: &str,
         wallet_id: &str,
         request: CreateWalletWithdrawalRequest,
-    ) -> HttpResult<CreateWalletWithdrawalResponse> {
+    ) -> PrimeResult<CreateWalletWithdrawalResponse> {
         let path = format!("portfolios/{portfolio_id}/wallets/{wallet_id}/withdrawals");
         let gen_req: GeneratedCreateWalletWithdrawalRequest = request.into();
         let req = HttpRequest::new(HttpMethod::Post, &path)
@@ -243,7 +244,7 @@ impl TransactionsService {
         portfolio_id: &str,
         wallet_id: &str,
         request: CreateConversionRequest,
-    ) -> HttpResult<CreateConversionResponse> {
+    ) -> PrimeResult<CreateConversionResponse> {
         let path = format!("portfolios/{portfolio_id}/wallets/{wallet_id}/conversion");
         let gen_req: GeneratedCreateConversionRequest = request.into();
         let req = HttpRequest::new(HttpMethod::Post, &path)

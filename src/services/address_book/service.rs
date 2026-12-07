@@ -26,7 +26,7 @@ use super::types::{
 };
 use crate::client::PrimeClient;
 use crate::constants::DEFAULT_LIMIT;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     create_portfolio_address_book_entry_request::CreatePortfolioAddressBookEntryRequest as GeneratedCreatePortfolioAddressBookEntryRequest,
     create_portfolio_address_book_entry_response::CreatePortfolioAddressBookEntryResponse,
@@ -52,7 +52,7 @@ impl AddressBookService {
     pub async fn list_address_book(
         &self,
         request: ListAddressBookRequest,
-    ) -> HttpResult<ListAddressBookResponse> {
+    ) -> PrimeResult<ListAddressBookResponse> {
         let path = format!("portfolios/{}/address_book", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -97,7 +97,7 @@ impl AddressBookService {
     pub async fn create_entry(
         &self,
         request: CreateAddressBookEntryRequest,
-    ) -> HttpResult<CreateAddressBookEntryResponse> {
+    ) -> PrimeResult<CreateAddressBookEntryResponse> {
         let path = format!("portfolios/{}/address_book", request.portfolio_id);
 
         let request_body = GeneratedCreatePortfolioAddressBookEntryRequest {

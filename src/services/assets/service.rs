@@ -21,7 +21,7 @@ use core_rs::http_request::HttpRequest;
 
 use super::types::{ListEntityAssetsRequest, ListEntityAssetsResponse};
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::get_entity_assets_response::GetEntityAssetsResponse;
 
 /// Service for interacting with asset-related endpoints.
@@ -42,7 +42,7 @@ impl AssetsService {
     pub async fn list_entity_assets(
         &self,
         request: ListEntityAssetsRequest,
-    ) -> HttpResult<ListEntityAssetsResponse> {
+    ) -> PrimeResult<ListEntityAssetsResponse> {
         let path = format!("entities/{}/assets", request.entity_id);
         let req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;

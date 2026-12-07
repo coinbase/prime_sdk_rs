@@ -26,6 +26,8 @@ use core_rs::http_request::HttpRequest;
 use core_rs::interceptor::PreRequestInterceptor;
 use dotenvy::dotenv;
 use hmac::{Hmac, KeyInit, Mac};
+use secrecy::ExposeSecret;
+pub use secrecy::SecretString;
 use serde::Deserialize;
 use sha2::Sha256;
 
@@ -41,36 +43,19 @@ const PRIME_CREDENTIALS_ENV: &str = "PRIME_CREDENTIALS";
 #[derive(Debug, Deserialize)]
 pub struct Credentials {
     #[serde(rename = "AccessKey")]
-    access_key: String,
+    access_key: SecretString,
     #[serde(rename = "SecretKey")]
-    secret_key: String,
+    secret_key: SecretString,
     #[serde(rename = "Passphrase")]
-    passphrase: String,
+    passphrase: SecretString,
 }
 
-/// Request interceptor that signs outgoing requests with Coinbase Prime HMAC-SHA256 headers.
-pub struct AuthInterceptor {
-    access_key: String,
-    secret_key: String,
-    passphrase: String,
-}
-
-impl std::fmt::Debug for AuthInterceptor {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("AuthInterceptor")
-            .field("access_key", &"[REDACTED]")
-            .field("secret_key", &"[REDACTED]")
-            .field("passphrase", &"[REDACTED]")
-            .finish()
-    }
-}
-
-impl AuthInterceptor {
-    /// Creates a new [`AuthInterceptor`] from explicit API credentials.
+impl Credentials {
+    /// Creates a new [`Credentials`] from explicit API credentials.
     pub fn new(
-        access_key: impl Into<String>,
-        secret_key: impl Into<String>,
-        passphrase: impl Into<String>,
+        access_key: impl Into<SecretString>,
+        secret_key: impl Into<SecretString>,
+        passphrase: impl Into<SecretString>,
     ) -> Self {
         Self {
             access_key: access_key.into(),
@@ -78,34 +63,63 @@ impl AuthInterceptor {
             passphrase: passphrase.into(),
         }
     }
+}
+
+/// Request interceptor that signs outgoing requests with Coinbase Prime HMAC-SHA256 headers.
+#[derive(Debug)]
+pub struct AuthInterceptor {
+    credentials: Credentials,
+}
+
+impl From<Credentials> for AuthInterceptor {
+    fn from(credentials: Credentials) -> Self {
+        Self::from_credentials(credentials)
+    }
+}
+
+impl AuthInterceptor {
+    /// Creates a new [`AuthInterceptor`] from explicit API credentials.
+    pub fn new(
+        access_key: impl Into<SecretString>,
+        secret_key: impl Into<SecretString>,
+        passphrase: impl Into<SecretString>,
+    ) -> Self {
+        Self {
+            credentials: Credentials::new(access_key, secret_key, passphrase),
+        }
+    }
+
+    /// Creates a new [`AuthInterceptor`] from an existing [`Credentials`] value.
+    pub fn from_credentials(credentials: Credentials) -> Self {
+        Self { credentials }
+    }
 
     /// Loads credentials from the `PRIME_CREDENTIALS` environment variable (reading `.env` if present).
     ///
     /// # Errors
     ///
-    /// Returns [`PrimeError::MissingEnvVar`] if `PRIME_CREDENTIALS` is unset, or
+    /// Returns [`PrimeError::MissingEnvVar`] if `PRIME_CREDENTIALS` is unset or not valid UTF-8, or
     /// [`PrimeError::InvalidCredentials`] if its value is not valid JSON.
     pub fn from_env() -> Result<Self, PrimeError> {
         dotenv().ok();
 
-        let credentials_json = env::var(PRIME_CREDENTIALS_ENV)
-            .map_err(|_| PrimeError::MissingEnvVar(PRIME_CREDENTIALS_ENV))?;
+        let credentials_json = env::var(PRIME_CREDENTIALS_ENV)?;
 
-        Self::from_json(&credentials_json)
+        Self::from_json(credentials_json)
     }
 
     /// Parses credentials from a JSON string matching the `PRIME_CREDENTIALS` schema.
     ///
+    /// Accepts `&str`, `String`, or [`SecretString`]. Passing an owned `String` or
+    /// [`SecretString`] ensures the raw JSON buffer is zeroized when this function returns.
+    ///
     /// # Errors
     ///
     /// Returns [`PrimeError::InvalidCredentials`] if `credentials_json` cannot be deserialized.
-    pub fn from_json(credentials_json: &str) -> Result<Self, PrimeError> {
-        let credentials: Credentials = serde_json::from_str(credentials_json)?;
-        Ok(Self::new(
-            credentials.access_key,
-            credentials.secret_key,
-            credentials.passphrase,
-        ))
+    pub fn from_json(credentials_json: impl Into<SecretString>) -> Result<Self, PrimeError> {
+        let credentials_json = credentials_json.into();
+        let credentials: Credentials = serde_json::from_str(credentials_json.expose_secret())?;
+        Ok(Self::from_credentials(credentials))
     }
 
     fn generate_signature(
@@ -121,8 +135,9 @@ impl AuthInterceptor {
         };
 
         // HMAC-SHA256 accepts keys of any length; `new_from_slice` cannot fail here.
-        let mut mac = Hmac::<Sha256>::new_from_slice(self.secret_key.as_bytes())
-            .expect("HMAC-SHA256 accepts keys of any size");
+        let mut mac =
+            Hmac::<Sha256>::new_from_slice(self.credentials.secret_key.expose_secret().as_bytes())
+                .expect("HMAC-SHA256 accepts keys of any size");
         mac.update(message.as_bytes());
         let signature = mac.finalize();
 
@@ -147,7 +162,10 @@ impl PreRequestInterceptor for AuthInterceptor {
             self.generate_signature(&timestamp, method, url_path, body_for_signature.as_deref());
 
         request
-            .add_header(CB_ACCESS_KEY_HEADER, &self.access_key)
+            .add_header(
+                CB_ACCESS_KEY_HEADER,
+                self.credentials.access_key.expose_secret(),
+            )
             .map_err(|e| HttpError::Custom(format!("Failed to add access key header: {e}")))?;
         request
             .add_header(CB_ACCESS_SIGNATURE_HEADER, &signature)
@@ -156,7 +174,10 @@ impl PreRequestInterceptor for AuthInterceptor {
             .add_header(CB_ACCESS_TIMESTAMP_HEADER, &timestamp)
             .map_err(|e| HttpError::Custom(format!("Failed to add timestamp header: {e}")))?;
         request
-            .add_header(CB_ACCESS_PHRASE_HEADER, &self.passphrase)
+            .add_header(
+                CB_ACCESS_PHRASE_HEADER,
+                self.credentials.passphrase.expose_secret(),
+            )
             .map_err(|e| HttpError::Custom(format!("Failed to add passphrase header: {e}")))?;
 
         Ok(())
@@ -172,9 +193,35 @@ mod tests {
         let json = r#"{"AccessKey":"key-1","SecretKey":"secret-1","Passphrase":"pass-1"}"#;
         let auth = AuthInterceptor::from_json(json).expect("valid credentials JSON");
 
-        assert_eq!(auth.access_key, "key-1");
-        assert_eq!(auth.secret_key, "secret-1");
-        assert_eq!(auth.passphrase, "pass-1");
+        assert_eq!(auth.credentials.access_key.expose_secret(), "key-1");
+        assert_eq!(auth.credentials.secret_key.expose_secret(), "secret-1");
+        assert_eq!(auth.credentials.passphrase.expose_secret(), "pass-1");
+    }
+
+    #[test]
+    fn from_json_accepts_secret_string() {
+        let json = SecretString::from(
+            r#"{"AccessKey":"key-2","SecretKey":"secret-2","Passphrase":"pass-2"}"#,
+        );
+        let auth = AuthInterceptor::from_json(json).expect("valid credentials JSON");
+
+        assert_eq!(auth.credentials.access_key.expose_secret(), "key-2");
+        assert_eq!(auth.credentials.secret_key.expose_secret(), "secret-2");
+        assert_eq!(auth.credentials.passphrase.expose_secret(), "pass-2");
+    }
+
+    #[test]
+    fn debug_redacts_credentials_and_auth_interceptor() {
+        let auth = AuthInterceptor::new("my-access-key", "my-secret-key", "my-passphrase");
+        let auth_debug = format!("{auth:?}");
+        let creds_debug = format!("{:?}", auth.credentials);
+
+        for output in [&auth_debug, &creds_debug] {
+            assert!(!output.contains("my-access-key"));
+            assert!(!output.contains("my-secret-key"));
+            assert!(!output.contains("my-passphrase"));
+            assert!(output.contains("REDACTED"));
+        }
     }
 
     #[test]

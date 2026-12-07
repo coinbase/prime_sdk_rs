@@ -22,7 +22,7 @@ use core_rs::http_request::HttpRequest;
 
 use super::types::{RotateApiKeyRequest, RotateApiKeyResponse};
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 
 /// Service for interacting with Coinbase Prime API key management endpoints.
 #[derive(Clone)]
@@ -42,13 +42,13 @@ impl ApiKeysService {
     pub async fn rotate_api_key(
         &self,
         request: RotateApiKeyRequest,
-    ) -> HttpResult<RotateApiKeyResponse> {
+    ) -> PrimeResult<RotateApiKeyResponse> {
         let json_body =
             serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, "api-keys/rotate")
             .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
-        resp.json().await
+        Ok(resp.json().await?)
     }
 }

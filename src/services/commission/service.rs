@@ -22,7 +22,7 @@ use core_rs::http_request::HttpRequest;
 
 use super::types::{GetPortfolioCommissionRequest, GetPortfolioCommissionResponse};
 use crate::client::PrimeClient;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::get_portfolio_commission_response::GetPortfolioCommissionResponse as GeneratedGetPortfolioCommissionResponse;
 
 /// Service for managing commission.
@@ -43,7 +43,7 @@ impl CommissionService {
     pub async fn get_portfolio_commission(
         &self,
         request: GetPortfolioCommissionRequest,
-    ) -> HttpResult<GetPortfolioCommissionResponse> {
+    ) -> PrimeResult<GetPortfolioCommissionResponse> {
         let path = format!("portfolios/{}/commission", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;

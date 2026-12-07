@@ -26,7 +26,7 @@ use super::types::{
 };
 use crate::client::PrimeClient;
 use crate::constants::DEFAULT_LIMIT;
-use crate::error::{HttpError, HttpResult};
+use crate::error::{HttpError, PrimeResult};
 use crate::types::generated::generated::{
     get_candles_response::GetCandlesResponse as GeneratedGetCandlesResponse,
     get_portfolio_products_response::GetPortfolioProductsResponse,
@@ -51,7 +51,7 @@ impl ProductsService {
     pub async fn list_portfolio_products(
         &self,
         request: ListPortfolioProductsRequest,
-    ) -> HttpResult<ListPortfolioProductsResponse> {
+    ) -> PrimeResult<ListPortfolioProductsResponse> {
         let path = format!("portfolios/{}/products", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
@@ -95,7 +95,7 @@ impl ProductsService {
     }
 
     /// Gets historical candle data for a product.
-    pub async fn get_candles(&self, request: GetCandlesRequest) -> HttpResult<GetCandlesResponse> {
+    pub async fn get_candles(&self, request: GetCandlesRequest) -> PrimeResult<GetCandlesResponse> {
         let path = format!("portfolios/{}/candles", request.portfolio_id);
         let mut req = HttpRequest::new(HttpMethod::Get, &path)
             .map_err(|e| HttpError::Custom(e.to_string()))?;
