@@ -27,14 +27,14 @@ use std::env;
  * ./run_example.sh payment_methods/get_entity_payment_method_details                          # Use PAYMENT_METHOD_ID from .env
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get entity ID from environment variable (required)
     let entity_id = env::var("ENTITY_ID")
-        .map_err(|_| "ENTITY_ID not found in .env file. Please set ENTITY_ID in your .env file.")?;
+        .map_err(|_| anyhow::anyhow!("ENTITY_ID not found in .env file. Please set ENTITY_ID in your .env file."))?;
 
     // Get payment method ID from command line argument or environment variable (required)
     let payment_method_id = if let Some(arg) = env::args().nth(1) {
@@ -42,11 +42,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("PAYMENT_METHOD_ID").map_err(|_| {
-            "PAYMENT_METHOD_ID not provided as command line argument or found in .env file. \
+        env::var("PAYMENT_METHOD_ID").map_err(|_| anyhow::anyhow!("PAYMENT_METHOD_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh payment_methods/get_entity_payment_method_details -- <payment_method_id> \
-            or set PAYMENT_METHOD_ID in your .env file."
-        })?
+            or set PAYMENT_METHOD_ID in your .env file."))?
     };
 
     println!("🚀 Creating PrimeClient...");

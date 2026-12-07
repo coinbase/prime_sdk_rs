@@ -30,9 +30,9 @@ use time::{format_description, OffsetDateTime};
  * Requires ENTITY_ID env var. Optionally PORTFOLIO_ID env var. Dates should be in YYYY-MM-DD format.
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let args: Vec<String> = env::args().collect();
     let entity_id = env::var("ENTITY_ID").unwrap_or_else(|_| {

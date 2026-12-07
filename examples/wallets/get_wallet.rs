@@ -25,19 +25,17 @@ use std::env;
  * ./run_example.sh examples/wallets/get_wallet -- <wallet_id>  # Use wallet_id from CLI
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."))?;
 
     // Accept wallet_id as a command-line argument, fallback to env
     let wallet_id = env::args()
         .nth(1)
         .or_else(|| env::var("WALLET_ID").ok())
-        .ok_or("WALLET_ID not provided as CLI arg or in .env file.")?;
+        .ok_or_else(|| anyhow::anyhow!("WALLET_ID not provided as CLI arg or in .env file."))?;
     println!("🔑 Using wallet_id: {}", wallet_id);
 
     println!("🚀 Creating PrimeClient...");

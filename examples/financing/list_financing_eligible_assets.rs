@@ -23,9 +23,9 @@ use prime_sdk_rs::PrimeClient;
  * ./run_example.sh financing/list_financing_eligible_assets
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

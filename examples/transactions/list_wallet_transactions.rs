@@ -25,14 +25,14 @@ use std::env;
  * ./run_example.sh examples/transactions/list_wallet_transactions -- <wallet_id> [cursor]
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let mut args = env::args().skip(1);
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| "PORTFOLIO_ID required in environment")?;
-    let wallet_id = args.next().ok_or("wallet_id required as first CLI arg")?;
+        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID required in environment"))?;
+    let wallet_id = args.next().ok_or_else(|| anyhow::anyhow!("wallet_id required as first CLI arg"))?;
     let cursor = args.next();
     println!("📁 Portfolio ID: {}", portfolio_id);
     println!("👛 Wallet ID: {}", wallet_id);

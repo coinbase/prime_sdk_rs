@@ -28,14 +28,14 @@ use std::env;
  * ./run_example.sh examples/users/list_entity_users  # Use ENTITY_ID from .env
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get entity ID from environment variable (required)
     let entity_id = env::var("ENTITY_ID")
-        .map_err(|_| "ENTITY_ID not found in .env file. Please set ENTITY_ID in your .env file.")?;
+        .map_err(|_| anyhow::anyhow!("ENTITY_ID not found in .env file. Please set ENTITY_ID in your .env file."))?;
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

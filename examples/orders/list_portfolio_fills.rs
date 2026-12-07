@@ -28,18 +28,16 @@ use std::env;
  * ./run_example.sh orders/list_portfolio_fills -- <start_date> [cursor]
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;
     println!("✅ PrimeClient created successfully!");
 
     let orders_service = OrdersService::new(prime_client);
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID environment variable is required. Please set it in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID environment variable is required. Please set it in your .env file."))?;
     let mut args = env::args().skip(1);
     let start_date = match args.next() {
         Some(date) => date,

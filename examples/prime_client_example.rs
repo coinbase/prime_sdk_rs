@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::activities::{ActivitiesService, ListEntityActivitiesRequest},
@@ -25,16 +26,16 @@ use std::env;
 /// This example shows how to use the PrimeClient struct for a more
 /// object-oriented approach to client management.
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
 
     // Load .env file
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get entity ID from environment variable (required)
     let entity_id = env::var("ENTITY_ID")
-        .map_err(|_| "ENTITY_ID not found in .env file. Please set ENTITY_ID in your .env file.")?;
+        .context("ENTITY_ID not found in .env file. Please set ENTITY_ID in your .env file.")?;
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;
@@ -80,7 +81,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Example 4: Access underlying HTTP client
     println!("\n🔍 Accessing underlying HTTP client...");
-    let http_client_ref = custom_client.http_client();
+    let _http_client_ref = custom_client.http_client();
     println!("✅ Successfully accessed underlying HTTP client");
 
     Ok(())

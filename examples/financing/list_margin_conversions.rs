@@ -30,9 +30,9 @@ use time::{format_description, OffsetDateTime};
  * Requires PORTFOLIO_ID env var. Optionally takes a start date (YYYY-MM-DD), defaults to 2025-07-01T00:00:00Z. Optionally takes an end date (YYYY-MM-DD).
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let args: Vec<String> = env::args().collect();
     let portfolio_id = env::var("PORTFOLIO_ID").unwrap_or_else(|_| {

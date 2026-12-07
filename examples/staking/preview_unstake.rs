@@ -27,9 +27,9 @@ use std::env;
  * Optionally pass amount as first argument (default "1.0").
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let prime_client = PrimeClient::new()?;
     let service = StakingService::new(prime_client);

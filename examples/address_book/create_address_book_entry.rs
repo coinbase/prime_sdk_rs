@@ -26,12 +26,12 @@ use std::env;
  * ./run_example.sh create_address_book_entry
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
 
     // Load environment variables from .env file
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
 
@@ -43,9 +43,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let address_book_service = AddressBookService::new(prime_client);
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID environment variable is required. Please set it in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID environment variable is required. Please set it in your .env file."))?;
 
     println!(
         "📋 Creating address book entry for portfolio: {}",

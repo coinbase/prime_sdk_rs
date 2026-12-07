@@ -27,20 +27,18 @@ use std::env;
  * ./run_example.sh portfolios/get_portfolio                    # Use PORTFOLIO_ID from .env
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get portfolio ID from CLI or env
     let portfolio_id = if let Some(arg) = env::args().nth(1) {
         arg
     } else {
-        env::var("PORTFOLIO_ID").map_err(|_| {
-            "PORTFOLIO_ID not provided as command line argument or found in .env file. \
+        env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh portfolios/get_portfolio -- <portfolio_id> \
-            or set PORTFOLIO_ID in your .env file."
-        })?
+            or set PORTFOLIO_ID in your .env file."))?
     };
 
     println!("🚀 Creating PrimeClient...");

@@ -16,7 +16,7 @@
 // #docs operationId: PrimeBeta_SetFundingSettings
 // #docs operationName: Update Funding Settings (Beta)
 use prime_sdk_rs::services::financing::{FinancingService, SetFundingSettingsRequest};
-use prime_sdk_rs::types::generated::generated::set_funding_settings_request::SetFundingSettingsRequest as SetFundingSettingsBody;
+use prime_sdk_rs::types::generated::generated::update_funding_settings_request::UpdateFundingSettingsRequest as SetFundingSettingsBody;
 use prime_sdk_rs::PrimeClient;
 use std::env;
 
@@ -27,9 +27,9 @@ use std::env;
  * Requires ENTITY_ID and PORTFOLIO_ID in .env (portfolio used as derivatives funding portfolio).
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;
@@ -41,9 +41,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let body = SetFundingSettingsBody::new(
         portfolio_id,
-        true,  // automatic_conversion_enabled
-        false, // automatic_loan_enabled
-        true,  // automatic_excess_return_enabled
+        true, // automatic_conversion_enabled
+        true, // automatic_excess_return_enabled
         "1000.00".to_string(),
     );
 

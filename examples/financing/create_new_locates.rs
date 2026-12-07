@@ -18,11 +18,10 @@
 use prime_sdk_rs::client::PrimeClient;
 use prime_sdk_rs::services::financing::{CreateNewLocatesRequest, FinancingService};
 use std::env;
-use tokio;
 
 #[tokio::main]
-async fn main() {
-    dotenv::dotenv().ok();
+async fn main() -> Result<(), anyhow::Error> {
+    dotenvy::dotenv().ok();
     let portfolio_id = env::args()
         .nth(1)
         .or_else(|| env::var("PORTFOLIO_ID").ok())
@@ -56,4 +55,6 @@ async fn main() {
             eprintln!("❌ Error: {e}");
         }
     }
+
+    Ok(())
 }

@@ -26,19 +26,17 @@ use uuid::Uuid;
  * ./run_example.sh staking/portfolio_staking_unstake
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let prime_client = PrimeClient::new()?;
     let service = StakingService::new(prime_client);
     let portfolio_id = env::var("PORTFOLIO_ID").expect("PORTFOLIO_ID env var required");
 
-    let body = PortfolioStakingUnstakeBody::new(
-        Uuid::new_v4().to_string(),
-        "ETH".to_string(),
-        "1.0".to_string(),
-    );
+    let mut body =
+        PortfolioStakingUnstakeBody::new(Uuid::new_v4().to_string(), "ETH".to_string());
+    body.amount = Some("1.0".to_string());
     let request = PortfolioStakingUnstakeRequest::new(&portfolio_id, body);
 
     println!("📋 Submitting portfolio_staking_unstake: {:#?}", request);

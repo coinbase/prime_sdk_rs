@@ -27,12 +27,12 @@ use std::env;
  * ./run_example.sh list_entity_activities
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
 
     // Load environment variables from .env file
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
 
@@ -44,9 +44,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let activities_service = ActivitiesService::new(prime_client);
 
     // Get entity ID from environment (required)
-    let entity_id = env::var("ENTITY_ID").map_err(|_| {
-        "ENTITY_ID environment variable is required. Please set it in your .env file."
-    })?;
+    let entity_id = env::var("ENTITY_ID").map_err(|_| anyhow::anyhow!("ENTITY_ID environment variable is required. Please set it in your .env file."))?;
 
     println!("📋 Fetching activities for entity: {}", entity_id);
 

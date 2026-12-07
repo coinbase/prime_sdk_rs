@@ -26,20 +26,16 @@ use std::env;
  * ./run_example.sh allocations/get_allocation -- <allocation_id>  # Use CLI argument for allocation_id
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."))?;
 
     // Get allocation ID from command line argument (required)
-    let allocation_id = env::args().nth(1).ok_or(
-        "ALLOCATION_ID not provided. Usage: ./run_example.sh allocations/get_allocation -- <allocation_id>"
-    )?;
+    let allocation_id = env::args().nth(1).ok_or_else(|| anyhow::anyhow!("ALLOCATION_ID not provided. Usage: ./run_example.sh allocations/get_allocation -- <allocation_id>"))?;
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

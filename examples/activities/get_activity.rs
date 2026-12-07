@@ -27,12 +27,12 @@ use std::env;
  * ./run_example.sh activities/get_activity                    # Use ACTIVITY_ID from .env
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
 
     // Load .env file
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get activity ID from command line argument or environment variable (required)
     let activity_id = if let Some(arg) = env::args().nth(1) {
@@ -40,11 +40,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("ACTIVITY_ID").map_err(|_| {
-            "ACTIVITY_ID not provided as command line argument or found in .env file. \
+        env::var("ACTIVITY_ID").map_err(|_| anyhow::anyhow!("ACTIVITY_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh activities/get_activity -- <activity_id> \
-            or set ACTIVITY_ID in your .env file."
-        })?
+            or set ACTIVITY_ID in your .env file."))?
     };
 
     println!("🚀 Creating PrimeClient...");

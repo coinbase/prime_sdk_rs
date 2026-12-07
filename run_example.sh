@@ -52,7 +52,7 @@ cat > "$TEMP_DIR/Cargo.toml" << EOF
 [package]
 name = "temp_example"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [[bin]]
 name = "$FILE_NAME"
@@ -60,18 +60,16 @@ path = "$(pwd)/$RUST_FILE"
 
 [dependencies]
 prime_sdk_rs = { path = "$(pwd)" }
-core_rs = { path = "$(pwd)/../core_rs" }
+core_rs = "0.2"
+anyhow = "1"
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-hmac = "0.12"
-sha2 = "0.10"
-base64 = "0.22"
-async-trait = "0.1"
-dotenv = "0.15"
+dotenvy = "0.15"
 log = "0.4"
 env_logger = "0.11"
-uuid = { version = "1.17", features = ["v4"] }
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
 time = { version = "0.3", features = ["formatting"] }
 time-tz = "2"
 EOF

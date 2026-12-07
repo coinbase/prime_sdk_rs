@@ -25,19 +25,17 @@ use std::env;
  * ./run_example.sh examples/wallets/list_wallet_addresses -- <wallet_id> [network_id] [cursor]  # Use wallet_id and optionally network_id/cursor from CLI
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| anyhow::anyhow!("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."))?;
 
     let mut args = env::args().skip(1);
     let wallet_id = args
         .next()
         .or_else(|| env::var("WALLET_ID").ok())
-        .ok_or("WALLET_ID not provided as CLI arg or in .env file.")?;
+        .ok_or_else(|| anyhow::anyhow!("WALLET_ID not provided as CLI arg or in .env file."))?;
     let network_id = args.next().unwrap_or_else(|| "base-mainnet".to_string());
     let cursor = args.next();
     println!("🔑 Using wallet_id: {}", wallet_id);

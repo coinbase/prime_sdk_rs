@@ -25,14 +25,14 @@ use std::env;
  * ./run_example.sh examples/transactions/list_portfolio_transactions -- <cursor>  # Optionally provide a cursor for pagination
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let mut args = env::args().skip(1);
     let portfolio_id = env::var("PORTFOLIO_ID").or_else(|_| {
         args.next()
-            .ok_or("PORTFOLIO_ID required as env var or first CLI arg")
+            .ok_or_else(|| anyhow::anyhow!("PORTFOLIO_ID required as env var or first CLI arg"))
     })?;
     let cursor = args.next();
     println!("📁 Portfolio ID: {}", portfolio_id);
