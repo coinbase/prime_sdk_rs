@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// - CALL_TYPE_STANDARD: Evaluated at standard margin call evaluation time  - CALL_TYPE_URGENT: Evaluated in realtime  - CALL_TYPE_DEBIT: Evaluated at debit call evaluation time
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum XmCallType {
-    #[serde(rename = "XM_CALL_TYPE_UNSPECIFIED")]
-    XmCallTypeUnspecified,
     #[serde(rename = "CALL_TYPE_STANDARD")]
     CallTypeStandard,
     #[serde(rename = "CALL_TYPE_URGENT")]
@@ -33,7 +31,6 @@ pub enum XmCallType {
 impl std::fmt::Display for XmCallType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::XmCallTypeUnspecified => write!(f, "XM_CALL_TYPE_UNSPECIFIED"),
             Self::CallTypeStandard => write!(f, "CALL_TYPE_STANDARD"),
             Self::CallTypeUrgent => write!(f, "CALL_TYPE_URGENT"),
             Self::CallTypeDebit => write!(f, "CALL_TYPE_DEBIT"),
@@ -42,6 +39,6 @@ impl std::fmt::Display for XmCallType {
 }
 impl Default for XmCallType {
     fn default() -> XmCallType {
-        Self::XmCallTypeUnspecified
+        Self::CallTypeStandard
     }
 }

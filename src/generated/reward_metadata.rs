@@ -17,17 +17,21 @@
  */
 
 use serde::{Deserialize, Serialize};
+use crate::types::generated::generated::custom_stablecoin_reward_details::CustomStablecoinRewardDetails;
 use crate::types::generated::generated::reward_subtype::RewardSubtype;
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RewardMetadata {
     #[serde(rename = "subtype", skip_serializing_if = "Option::is_none")]
     pub subtype: Option<RewardSubtype>,
+    #[serde(rename = "custom_stablecoin_reward_details", skip_serializing_if = "Option::is_none")]
+    pub custom_stablecoin_reward_details: Option<Box<CustomStablecoinRewardDetails>>,
 }
 impl RewardMetadata {
     pub fn new() -> RewardMetadata {
         RewardMetadata {
             subtype: None,
+            custom_stablecoin_reward_details: None,
         }
     }
 }

@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_UpdateOnchainAddressGroup
 // #docs operationName: Update Onchain Address Group
+use anyhow::Context;
 use prime_sdk_rs::client::PrimeClient;
 use prime_sdk_rs::services::onchain_address_groups::{
     types::UpdateOnchainAddressGroupRequest, OnchainAddressGroupsService,
@@ -31,13 +32,11 @@ use std::env;
  */
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID environment variable is required. Please set it in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID environment variable is required. Please set it in your .env file.")?;
 
     let args: Vec<String> = std::env::args().collect();
     println!("args: {:?}", args);

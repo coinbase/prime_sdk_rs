@@ -1,0 +1,178 @@
+# Prime SDK RS Example Commands
+# Run these commands from the repository root directory
+# Note: Most commands require PRIME_CREDENTIALS, PORTFOLIO_ID, and ENTITY_ID in your environment or .env file
+# Optional env vars used by specific examples: WALLET_ID, WEB3_WALLET_ID, ACTIVITY_ID, NETTING_ID, DESTINATION_PORTFOLIO_ID, SUBSCRIPTION_ID, EVENT_ID
+# Commands below use only REQUIRED CLI arguments (pass --log-response where supported to print secret/key responses)
+
+# Activities
+./run_example.sh examples/activities/get_activity.rs -- 82284de7-22cb-4700-b009-4292244b67c6
+./run_example.sh examples/activities/get_portfolio_activity.rs -- 82284de7-22cb-4700-b009-4292244b67c6
+./run_example.sh examples/activities/list_entity_activities.rs
+./run_example.sh examples/activities/list_portfolio_activities.rs
+
+# Address Book
+./run_example.sh examples/address_book/create_address_book_entry.rs
+./run_example.sh examples/address_book/list_address_book.rs
+
+# Advanced Transfers
+./run_example.sh examples/advanced_transfers/cancel_advanced_transfer.rs -- 4b199bee-3f38-417b-b7af-b50ddb2193c3
+./run_example.sh examples/advanced_transfers/create_advanced_transfer.rs
+./run_example.sh examples/advanced_transfers/get_portfolio_counterparty_id.rs
+./run_example.sh examples/advanced_transfers/list_advanced_transfers.rs
+
+# Allocations
+./run_example.sh examples/allocations/create_allocation.rs
+./run_example.sh examples/allocations/create_net_allocation.rs
+./run_example.sh examples/allocations/get_allocation.rs -- 4b199bee-3f38-417b-b7af-b50ddb2193c3
+./run_example.sh examples/allocations/list_allocations_by_client_netting_id.rs
+./run_example.sh examples/allocations/list_portfolio_allocations.rs
+
+# API Keys
+./run_example.sh examples/api_keys/rotate_api_key.rs
+
+# Assets
+./run_example.sh examples/assets/list_entity_assets.rs
+
+# Balances
+./run_example.sh examples/balances/get_wallet_balance.rs
+./run_example.sh examples/balances/list_entity_balances.rs
+./run_example.sh examples/balances/list_portfolio_balances.rs
+./run_example.sh examples/balances/list_web3_wallet_balances.rs
+
+# Commission
+./run_example.sh examples/commission/get_portfolio_commission.rs
+
+# Financing
+./run_example.sh examples/financing/create_new_locates.rs
+./run_example.sh examples/financing/get_buying_power.rs
+./run_example.sh examples/financing/get_conversion_fees.rs
+./run_example.sh examples/financing/get_cross_margin_overview.rs
+./run_example.sh examples/financing/get_cross_margin_prime_overview.rs
+./run_example.sh examples/financing/get_cross_margin_risk_parameters.rs
+./run_example.sh examples/financing/get_entity_rewards_rate.rs
+./run_example.sh examples/financing/get_margin_information.rs
+./run_example.sh examples/financing/get_market_data.rs
+./run_example.sh examples/financing/get_portfolio_rewards_rate.rs
+./run_example.sh examples/financing/get_post_trade_credit.rs
+./run_example.sh examples/financing/get_withdrawal_power.rs
+./run_example.sh examples/financing/get_xm_liquidation.rs
+./run_example.sh examples/financing/list_existing_locates.rs
+./run_example.sh examples/financing/list_financing_eligible_assets.rs
+./run_example.sh examples/financing/list_interest_accruals.rs
+./run_example.sh examples/financing/list_locate_availabilities.rs
+./run_example.sh examples/financing/list_margin_conversions.rs
+./run_example.sh examples/financing/list_margin_summaries.rs
+./run_example.sh examples/financing/list_portfolio_interest_accruals.rs
+./run_example.sh examples/financing/list_tf_obligations.rs
+./run_example.sh examples/financing/list_tf_tiered_pricing_fees.rs
+./run_example.sh examples/financing/list_xm_liquidations.rs
+./run_example.sh examples/financing/set_funding_settings.rs
+
+# Futures
+./run_example.sh examples/futures/cancel_futures_sweep.rs
+./run_example.sh examples/futures/get_derivative_positions.rs
+./run_example.sh examples/futures/get_derivatives_currency_summary.rs
+./run_example.sh examples/futures/get_fcm_balance.rs
+./run_example.sh examples/futures/get_fcm_equity.rs
+./run_example.sh examples/futures/get_fcm_margin_call_details.rs
+./run_example.sh examples/futures/get_fcm_risk_limits.rs
+./run_example.sh examples/futures/get_fcm_settings.rs
+./run_example.sh examples/futures/get_futures_sweeps.rs
+./run_example.sh examples/futures/get_positions.rs
+./run_example.sh examples/futures/schedule_futures_sweep.rs -- USD 1000
+./run_example.sh examples/futures/set_auto_sweep.rs -- true
+./run_example.sh examples/futures/set_fcm_settings.rs
+
+# Invoices
+./run_example.sh examples/invoices/list_entity_invoices.rs
+
+# Onchain Address Book
+./run_example.sh examples/onchain_address_book/create_onchain_address_group.rs -- MyAddresses NETWORK_TYPE_EVM 0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0
+./run_example.sh examples/onchain_address_book/delete_onchain_address_group.rs -- abc123
+./run_example.sh examples/onchain_address_book/list_onchain_address_groups.rs
+./run_example.sh examples/onchain_address_book/update_onchain_address_group.rs -- abc123 UpdatedAddresses NETWORK_TYPE_EVM 0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0
+
+# Orders
+./run_example.sh examples/orders/accept_quote.rs -- 7224d57e-ad27-450f-aaec-5f4c480e4a3d
+./run_example.sh examples/orders/cancel_order.rs -- 7224d57e-ad27-450f-aaec-5f4c480e4a3d
+./run_example.sh examples/orders/create_order.rs
+./run_example.sh examples/orders/create_quote_request.rs
+./run_example.sh examples/orders/edit_order.rs -- 286d8530-662f-4546-ab4d-58fce106fcad
+./run_example.sh examples/orders/get_order.rs -- 286d8530-662f-4546-ab4d-58fce106fcad
+./run_example.sh examples/orders/get_order_edit_history.rs -- 286d8530-662f-4546-ab4d-58fce106fcad
+./run_example.sh examples/orders/list_open_orders.rs
+./run_example.sh examples/orders/list_order_fills.rs -- 7224d57e-ad27-450f-aaec-5f4c480e4a3d
+./run_example.sh examples/orders/list_orders.rs
+./run_example.sh examples/orders/list_portfolio_fills.rs
+./run_example.sh examples/orders/order_preview.rs
+
+# Payment Methods
+./run_example.sh examples/payment_methods/get_entity_payment_method_details.rs -- d0dcdf4e-15da-476f-96b9-7fe1e0581bfe
+./run_example.sh examples/payment_methods/list_entity_payment_methods.rs
+
+# Portfolios
+./run_example.sh examples/portfolios/get_portfolio.rs
+./run_example.sh examples/portfolios/list_portfolios.rs
+
+# Positions
+./run_example.sh examples/positions/list_aggregate_entity_positions.rs
+./run_example.sh examples/positions/list_entity_positions.rs
+
+# Products
+./run_example.sh examples/products/get_candles.rs -- BTC-USD
+./run_example.sh examples/products/list_portfolio_products.rs
+
+# Staking
+./run_example.sh examples/staking/get_staking_status.rs
+./run_example.sh examples/staking/get_unstaking_status.rs
+./run_example.sh examples/staking/list_transaction_validators.rs -- 4b199bee-3f38-417b-b7af-b50ddb2193c3
+./run_example.sh examples/staking/portfolio_staking_initiate.rs
+./run_example.sh examples/staking/portfolio_staking_unstake.rs
+./run_example.sh examples/staking/preview_unstake.rs
+./run_example.sh examples/staking/staking_claim_rewards.rs
+./run_example.sh examples/staking/wallet_staking_initiate.rs
+./run_example.sh examples/staking/wallet_staking_unstake.rs
+
+# Transactions
+./run_example.sh examples/transactions/create_conversion.rs -- 4b199bee-3f38-417b-b7af-b50ddb2193c3 1 USD USDC
+./run_example.sh examples/transactions/create_onchain_transaction.rs -- 0x123abc
+./run_example.sh examples/transactions/create_wallet_transfer.rs -- 4b199bee-3f38-417b-b7af-b50ddb2193c3 0.1 BTC
+./run_example.sh examples/transactions/create_wallet_withdrawal.rs -- 0.1 BTC bc1qwsstlssqtx0f45rel9q8ynmeuk3jxwuwxykgca
+./run_example.sh examples/transactions/get_transaction.rs -- 4b199bee-3f38-417b-b7af-b50ddb2193c3
+./run_example.sh examples/transactions/list_advanced_transfer_transactions.rs -- 4b199bee-3f38-417b-b7af-b50ddb2193c3
+./run_example.sh examples/transactions/list_portfolio_transactions.rs
+./run_example.sh examples/transactions/list_wallet_transactions.rs -- 4b199bee-3f38-417b-b7af-b50ddb2193c3
+
+# Travel Rule
+./run_example.sh examples/travel_rule/get_transaction_travel_rule_data.rs -- 4b199bee-3f38-417b-b7af-b50ddb2193c3
+./run_example.sh examples/travel_rule/submit_deposit_travel_rule_data.rs -- 4b199bee-3f38-417b-b7af-b50ddb2193c3
+
+# Users
+./run_example.sh examples/users/list_entity_users.rs
+./run_example.sh examples/users/list_portfolio_users.rs
+
+# Wallets
+./run_example.sh examples/wallets/create_wallet.rs
+./run_example.sh examples/wallets/create_wallet_deposit_address.rs
+./run_example.sh examples/wallets/get_wallet.rs
+./run_example.sh examples/wallets/get_wallet_deposit_instructions.rs
+./run_example.sh examples/wallets/list_wallet_addresses.rs
+./run_example.sh examples/wallets/list_wallets.rs
+
+# Webhooks
+./run_example.sh examples/webhooks/create_webhook_subscription.rs -- https://example.com/webhooks/prime
+./run_example.sh examples/webhooks/delete_webhook_subscription.rs -- abc123
+./run_example.sh examples/webhooks/get_webhook_delivery_attempts.rs -- abc123 def456
+./run_example.sh examples/webhooks/get_webhook_delivery_logs.rs -- abc123
+./run_example.sh examples/webhooks/get_webhook_event_types.rs
+./run_example.sh examples/webhooks/get_webhook_owner_stats.rs
+./run_example.sh examples/webhooks/get_webhook_subscription.rs -- abc123
+./run_example.sh examples/webhooks/get_webhook_subscription_stats.rs -- abc123
+./run_example.sh examples/webhooks/list_webhook_subscriptions.rs
+./run_example.sh examples/webhooks/replay_webhook_event.rs -- def456
+./run_example.sh examples/webhooks/rotate_webhook_hmac_secret.rs -- abc123
+./run_example.sh examples/webhooks/send_webhook_simulation.rs -- abc123
+./run_example.sh examples/webhooks/update_webhook_subscription.rs -- abc123
+
+# General / Client
+./run_example.sh examples/prime_client_example.rs

@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum RateType {
-    #[serde(rename = "RATE_TYPE_UNSET")]
-    RateTypeUnset,
     #[serde(rename = "BPS")]
     Bps,
     #[serde(rename = "APR_360")]
@@ -33,7 +31,6 @@ pub enum RateType {
 impl std::fmt::Display for RateType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::RateTypeUnset => write!(f, "RATE_TYPE_UNSET"),
             Self::Bps => write!(f, "BPS"),
             Self::Apr360 => write!(f, "APR_360"),
             Self::Apr365 => write!(f, "APR_365"),
@@ -43,6 +40,6 @@ impl std::fmt::Display for RateType {
 }
 impl Default for RateType {
     fn default() -> RateType {
-        Self::RateTypeUnset
+        Self::Bps
     }
 }

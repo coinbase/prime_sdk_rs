@@ -17,8 +17,8 @@
  */
 
 use serde::{Deserialize, Serialize};
-/// OrderType : - UNKNOWN_ORDER_TYPE: nil value  - MARKET: A [market order](https://en.wikipedia.org/wiki/Order_(exchange)#Market_order)  - LIMIT: A [limit order](https://en.wikipedia.org/wiki/Order_(exchange)#Limit_order)  - TWAP: A [time-weighted average price order](https://en.wikipedia.org/wiki/Time-weighted_average_price)  - BLOCK: A [block trade](https://en.wikipedia.org/wiki/Block_trade)  - VWAP: A [volume-weighted average price order](https://en.wikipedia.org/wiki/Volume-weighted_average_price)  - STOP_LIMIT: A [conditional order combined of stop order and limit order](https://en.wikipedia.org/wiki/Order_(exchange)#Stop-limit_order)  - RFQ: A [request for quote](https://en.wikipedia.org/wiki/Request_for_quote)  - PEG: A pegged order that dynamically adjust based on market conditions while maintaining execution discretion and avoiding adverse selection
-/// - UNKNOWN_ORDER_TYPE: nil value  - MARKET: A [market order](https://en.wikipedia.org/wiki/Order_(exchange)#Market_order)  - LIMIT: A [limit order](https://en.wikipedia.org/wiki/Order_(exchange)#Limit_order)  - TWAP: A [time-weighted average price order](https://en.wikipedia.org/wiki/Time-weighted_average_price)  - BLOCK: A [block trade](https://en.wikipedia.org/wiki/Block_trade)  - VWAP: A [volume-weighted average price order](https://en.wikipedia.org/wiki/Volume-weighted_average_price)  - STOP_LIMIT: A [conditional order combined of stop order and limit order](https://en.wikipedia.org/wiki/Order_(exchange)#Stop-limit_order)  - RFQ: A [request for quote](https://en.wikipedia.org/wiki/Request_for_quote)  - PEG: A pegged order that dynamically adjust based on market conditions while maintaining execution discretion and avoiding adverse selection
+/// OrderType : - UNKNOWN_ORDER_TYPE: nil value  - MARKET: A [market order](https://en.wikipedia.org/wiki/Order_(exchange)#Market_order)  - LIMIT: A [limit order](https://en.wikipedia.org/wiki/Order_(exchange)#Limit_order)  - TWAP: A [time-weighted average price order](https://en.wikipedia.org/wiki/Time-weighted_average_price)  - BLOCK: A [block trade](https://en.wikipedia.org/wiki/Block_trade)  - VWAP: A [volume-weighted average price order](https://en.wikipedia.org/wiki/Volume-weighted_average_price)  - STOP_LIMIT: A [conditional order combined of stop order and limit order](https://en.wikipedia.org/wiki/Order_(exchange)#Stop-limit_order)  - RFQ: A [request for quote](https://en.wikipedia.org/wiki/Request_for_quote)  - PEG: A pegged order that dynamically adjust based on market conditions while maintaining execution discretion and avoiding adverse selection  - SPREAD: A spread order that trades a futures contract against its spot underlying, or against another futures contract of the same underlying (calendar spread), to capture a target spread (futures price - spot price, or back month - front month)
+/// - UNKNOWN_ORDER_TYPE: nil value  - MARKET: A [market order](https://en.wikipedia.org/wiki/Order_(exchange)#Market_order)  - LIMIT: A [limit order](https://en.wikipedia.org/wiki/Order_(exchange)#Limit_order)  - TWAP: A [time-weighted average price order](https://en.wikipedia.org/wiki/Time-weighted_average_price)  - BLOCK: A [block trade](https://en.wikipedia.org/wiki/Block_trade)  - VWAP: A [volume-weighted average price order](https://en.wikipedia.org/wiki/Volume-weighted_average_price)  - STOP_LIMIT: A [conditional order combined of stop order and limit order](https://en.wikipedia.org/wiki/Order_(exchange)#Stop-limit_order)  - RFQ: A [request for quote](https://en.wikipedia.org/wiki/Request_for_quote)  - PEG: A pegged order that dynamically adjust based on market conditions while maintaining execution discretion and avoiding adverse selection  - SPREAD: A spread order that trades a futures contract against its spot underlying, or against another futures contract of the same underlying (calendar spread), to capture a target spread (futures price - spot price, or back month - front month)
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum OrderType {
     #[serde(rename = "MARKET")]
@@ -37,6 +37,8 @@ pub enum OrderType {
     Rfq,
     #[serde(rename = "PEG")]
     Peg,
+    #[serde(rename = "SPREAD")]
+    Spread,
 }
 impl std::fmt::Display for OrderType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -49,6 +51,7 @@ impl std::fmt::Display for OrderType {
             Self::StopLimit => write!(f, "STOP_LIMIT"),
             Self::Rfq => write!(f, "RFQ"),
             Self::Peg => write!(f, "PEG"),
+            Self::Spread => write!(f, "SPREAD"),
         }
     }
 }

@@ -27,7 +27,7 @@ Or add it manually to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-prime_sdk_rs = "0.3"
+prime_sdk_rs = "0.4"
 ```
 
 ## Setup
@@ -53,10 +53,16 @@ ENTITY_ID='ba65079e-xxxx-xxxx-xxxx-89041fa232b1'
 
 ### 3. Build the SDK
 
-To build the SDK, ensure you have [Rust](https://www.rust-lang.org/tools/install) installed (Rust 1.61+ recommended):
+To build the SDK, ensure you have [Rust](https://www.rust-lang.org/tools/install) installed (Rust 1.85+ required):
 
 ```sh
 cargo build
+```
+
+Development tasks (formatting, linting, tests, and OpenAPI type regeneration) are managed via [`cargo-make`](https://github.com/sagiegurari/cargo-make) in `Makefile.toml`:
+
+```sh
+cargo make ci
 ```
 
 ### 4. Run Examples

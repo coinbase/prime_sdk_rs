@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum LoanType {
-    #[serde(rename = "LOAN_TYPE_UNSET")]
-    LoanTypeUnset,
     #[serde(rename = "BILATERAL_LENDING")]
     BilateralLending,
     #[serde(rename = "TRADE_FINANCE")]
@@ -37,7 +35,6 @@ pub enum LoanType {
 impl std::fmt::Display for LoanType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::LoanTypeUnset => write!(f, "LOAN_TYPE_UNSET"),
             Self::BilateralLending => write!(f, "BILATERAL_LENDING"),
             Self::TradeFinance => write!(f, "TRADE_FINANCE"),
             Self::PortfolioMargin => write!(f, "PORTFOLIO_MARGIN"),
@@ -49,6 +46,6 @@ impl std::fmt::Display for LoanType {
 }
 impl Default for LoanType {
     fn default() -> LoanType {
-        Self::LoanTypeUnset
+        Self::BilateralLending
     }
 }

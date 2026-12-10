@@ -17,8 +17,8 @@
  */
 
 use serde::{Deserialize, Serialize};
-/// RewardSubtype : - REWARD_SUBTYPE_UNKNOWN: An unknown reward subtype, reward subtype may not be supported in the API response yet  - MEV_REWARD: A maximal extractable value reward i.e. sol mev rewards  - INFLATION_REWARD: An inflationary reward i.e. solana inflationary rewards  - BLOCK_REWARD: A block reward i.e. solana block rewards  - VALIDATOR_REWARD: A validator reward i.e. ethereum validator (consensus layer) rewards  - TRANSACTION_REWARD: A transaction reward i.e. ethereum transaction (execution layer) rewards  - STAKING_FEE_REBATE_REWARD: A staking fee rebate reward i.e. coinbase pays rebates for staking fees to eligible delegators  - BUIDL_DIVIDEND: A BUIDL dividend reward i.e. dividends from BUIDL fund holdings
-/// - REWARD_SUBTYPE_UNKNOWN: An unknown reward subtype, reward subtype may not be supported in the API response yet  - MEV_REWARD: A maximal extractable value reward i.e. sol mev rewards  - INFLATION_REWARD: An inflationary reward i.e. solana inflationary rewards  - BLOCK_REWARD: A block reward i.e. solana block rewards  - VALIDATOR_REWARD: A validator reward i.e. ethereum validator (consensus layer) rewards  - TRANSACTION_REWARD: A transaction reward i.e. ethereum transaction (execution layer) rewards  - STAKING_FEE_REBATE_REWARD: A staking fee rebate reward i.e. coinbase pays rebates for staking fees to eligible delegators  - BUIDL_DIVIDEND: A BUIDL dividend reward i.e. dividends from BUIDL fund holdings
+/// RewardSubtype : - REWARD_SUBTYPE_UNKNOWN: An unknown reward subtype, reward subtype may not be supported in the API response yet  - MEV_REWARD: A maximal extractable value reward i.e. sol mev rewards  - INFLATION_REWARD: An inflationary reward i.e. solana inflationary rewards  - BLOCK_REWARD: A block reward i.e. solana block rewards  - VALIDATOR_REWARD: A validator reward i.e. ethereum validator (consensus layer) rewards  - TRANSACTION_REWARD: A transaction reward i.e. ethereum transaction (execution layer) rewards  - STAKING_FEE_REBATE_REWARD: A staking fee rebate reward i.e. coinbase pays rebates for staking fees to eligible delegators  - BUIDL_DIVIDEND: A BUIDL dividend reward i.e. dividends from BUIDL fund holdings  - CUSTOM_STABLECOIN_REWARD: A custom stablecoin reward i.e. USDC reward payouts  - TRADING_FEE_REBATE_REWARD: A trading fee rebate reward i.e. USDC trading-fee rebates paid by Coinbase
+/// - REWARD_SUBTYPE_UNKNOWN: An unknown reward subtype, reward subtype may not be supported in the API response yet  - MEV_REWARD: A maximal extractable value reward i.e. sol mev rewards  - INFLATION_REWARD: An inflationary reward i.e. solana inflationary rewards  - BLOCK_REWARD: A block reward i.e. solana block rewards  - VALIDATOR_REWARD: A validator reward i.e. ethereum validator (consensus layer) rewards  - TRANSACTION_REWARD: A transaction reward i.e. ethereum transaction (execution layer) rewards  - STAKING_FEE_REBATE_REWARD: A staking fee rebate reward i.e. coinbase pays rebates for staking fees to eligible delegators  - BUIDL_DIVIDEND: A BUIDL dividend reward i.e. dividends from BUIDL fund holdings  - CUSTOM_STABLECOIN_REWARD: A custom stablecoin reward i.e. USDC reward payouts  - TRADING_FEE_REBATE_REWARD: A trading fee rebate reward i.e. USDC trading-fee rebates paid by Coinbase
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum RewardSubtype {
     #[serde(rename = "MEV_REWARD")]
@@ -35,6 +35,10 @@ pub enum RewardSubtype {
     StakingFeeRebateReward,
     #[serde(rename = "BUIDL_DIVIDEND")]
     BuidlDividend,
+    #[serde(rename = "CUSTOM_STABLECOIN_REWARD")]
+    CustomStablecoinReward,
+    #[serde(rename = "TRADING_FEE_REBATE_REWARD")]
+    TradingFeeRebateReward,
 }
 impl std::fmt::Display for RewardSubtype {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -46,6 +50,8 @@ impl std::fmt::Display for RewardSubtype {
             Self::TransactionReward => write!(f, "TRANSACTION_REWARD"),
             Self::StakingFeeRebateReward => write!(f, "STAKING_FEE_REBATE_REWARD"),
             Self::BuidlDividend => write!(f, "BUIDL_DIVIDEND"),
+            Self::CustomStablecoinReward => write!(f, "CUSTOM_STABLECOIN_REWARD"),
+            Self::TradingFeeRebateReward => write!(f, "TRADING_FEE_REBATE_REWARD"),
         }
     }
 }

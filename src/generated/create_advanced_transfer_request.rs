@@ -24,12 +24,16 @@ use crate::types::generated::generated::advanced_transfer::AdvancedTransfer;
 pub struct CreateAdvancedTransferRequest {
     #[serde(rename = "advanced_transfer")]
     pub advanced_transfer: Box<AdvancedTransfer>,
+    /// Optional client-generated idempotency key. When set, it must be a UUID. A request with the same key returns the stored transfer (id, legs, and state); the request body is not compared. Omit the field to create a new transfer.
+    #[serde(rename = "idempotency_key", skip_serializing_if = "Option::is_none")]
+    pub idempotency_key: Option<String>,
 }
 impl CreateAdvancedTransferRequest {
     /// CreateAdvancedTransferRequest is the request to create an advanced transfer.
     pub fn new(advanced_transfer: AdvancedTransfer) -> CreateAdvancedTransferRequest {
         CreateAdvancedTransferRequest {
             advanced_transfer: Box::new(advanced_transfer),
+            idempotency_key: None,
         }
     }
 }

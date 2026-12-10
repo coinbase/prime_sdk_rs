@@ -45,7 +45,7 @@ impl ListEntityAssetsResponse {
     pub fn get_by_symbol(&self, symbol: &str) -> Option<&Asset> {
         self.assets
             .iter()
-            .find(|asset| asset.symbol.as_ref().map_or(false, |s| s == symbol))
+            .find(|asset| asset.symbol.as_deref() == Some(symbol))
     }
 
     /// Get all assets that support trading
@@ -72,9 +72,9 @@ pub struct ListEntityAssetsRequest {
 
 impl ListEntityAssetsRequest {
     /// Create a new request to list assets for an entity
-    pub fn new(entity_id: &str) -> Self {
+    pub fn new(entity_id: impl Into<String>) -> Self {
         Self {
-            entity_id: entity_id.to_string(),
+            entity_id: entity_id.into(),
         }
     }
 }

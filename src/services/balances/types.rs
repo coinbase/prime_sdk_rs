@@ -19,8 +19,8 @@ use crate::types::generated::generated::{
     get_wallet_balance_response::GetWalletBalanceResponse as GeneratedGetWalletBalanceResponse,
     list_entity_balances_response::ListEntityBalancesResponse as GeneratedListEntityBalancesResponse,
     list_web3_wallet_balances_response::ListWeb3WalletBalancesResponse as GeneratedListWeb3WalletBalancesResponse,
-    paginated_response::PaginatedResponse, sort_direction::SortDirection,
-    web3_balance::Web3Balance,
+    paginated_response::PaginatedResponse, portfolio_balance_type::PortfolioBalanceType,
+    sort_direction::SortDirection, web3_balance::Web3Balance,
 };
 use crate::utils::PaginatedList;
 
@@ -81,7 +81,7 @@ impl PaginatedList<EntityBalance> for EntityBalanceListResponse {
 }
 
 /// Base struct for balance list requests with common pagination fields
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct BalanceListRequest {
     pub cursor: Option<String>,
     pub limit: Option<u32>,
@@ -124,6 +124,8 @@ impl BalanceListRequest {
 #[derive(Debug, Clone)]
 pub struct ListPortfolioBalancesRequest {
     pub portfolio_id: String,
+    pub symbols: Option<Vec<String>>,
+    pub balance_type: Option<PortfolioBalanceType>,
     pub pagination: BalanceListRequest,
 }
 
@@ -131,8 +133,20 @@ impl ListPortfolioBalancesRequest {
     pub fn new(portfolio_id: impl Into<String>) -> Self {
         Self {
             portfolio_id: portfolio_id.into(),
+            symbols: None,
+            balance_type: None,
             pagination: BalanceListRequest::new(),
         }
+    }
+
+    pub fn with_symbols(mut self, symbols: Vec<String>) -> Self {
+        self.symbols = Some(symbols);
+        self
+    }
+
+    pub fn with_balance_type(mut self, balance_type: PortfolioBalanceType) -> Self {
+        self.balance_type = Some(balance_type);
+        self
     }
 
     // Delegate pagination methods to the inner struct
@@ -159,6 +173,8 @@ impl ListPortfolioBalancesRequest {
 #[derive(Debug, Clone)]
 pub struct ListEntityBalancesRequest {
     pub entity_id: String,
+    pub symbols: Option<Vec<String>>,
+    pub aggregation_type: Option<PortfolioBalanceType>,
     pub pagination: BalanceListRequest,
 }
 
@@ -166,8 +182,20 @@ impl ListEntityBalancesRequest {
     pub fn new(entity_id: impl Into<String>) -> Self {
         Self {
             entity_id: entity_id.into(),
+            symbols: None,
+            aggregation_type: None,
             pagination: BalanceListRequest::new(),
         }
+    }
+
+    pub fn with_symbols(mut self, symbols: Vec<String>) -> Self {
+        self.symbols = Some(symbols);
+        self
+    }
+
+    pub fn with_aggregation_type(mut self, aggregation_type: PortfolioBalanceType) -> Self {
+        self.aggregation_type = Some(aggregation_type);
+        self
     }
 
     // Delegate pagination methods to the inner struct

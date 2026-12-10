@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum Benchmark {
-    #[serde(rename = "BENCHMARK_UNSET")]
-    BenchmarkUnset,
     #[serde(rename = "ZERO")]
     Zero,
     #[serde(rename = "SOFR_360")]
@@ -33,7 +31,6 @@ pub enum Benchmark {
 impl std::fmt::Display for Benchmark {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::BenchmarkUnset => write!(f, "BENCHMARK_UNSET"),
             Self::Zero => write!(f, "ZERO"),
             Self::Sofr360 => write!(f, "SOFR_360"),
             Self::Sofr365 => write!(f, "SOFR_365"),
@@ -43,6 +40,6 @@ impl std::fmt::Display for Benchmark {
 }
 impl Default for Benchmark {
     fn default() -> Benchmark {
-        Self::BenchmarkUnset
+        Self::Zero
     }
 }

@@ -17,6 +17,7 @@
  */
 
 use serde::{Deserialize, Serialize};
+use crate::types::generated::generated::wallet_staking_metadata::WalletStakingMetadata;
 use crate::types::generated::generated::wallet_unstake_inputs::WalletUnstakeInputs;
 
 /// StakingUnstakeRequest : StakingUnstakeRequest represents a request to initiate an unstaking operation.
@@ -27,6 +28,8 @@ pub struct StakingUnstakeRequest {
     pub idempotency_key: String,
     #[serde(rename = "inputs", skip_serializing_if = "Option::is_none")]
     pub inputs: Option<Box<WalletUnstakeInputs>>,
+    #[serde(rename = "metadata", skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<Box<WalletStakingMetadata>>,
 }
 impl StakingUnstakeRequest {
     /// StakingUnstakeRequest represents a request to initiate an unstaking operation.
@@ -34,6 +37,7 @@ impl StakingUnstakeRequest {
         StakingUnstakeRequest {
             idempotency_key,
             inputs: None,
+            metadata: None,
         }
     }
 }

@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// The margin health state of an FCM account.   - FCM_MARGIN_HEALTH_STATE_UNSPECIFIED: Unspecified margin health state.  - FCM_MARGIN_HEALTH_STATE_HEALTHY: Account margin is healthy.  - FCM_MARGIN_HEALTH_STATE_RESTRICTED: Account margin is restricted.  - FCM_MARGIN_HEALTH_STATE_PRE_LIQUIDATION: Account is approaching liquidation.  - FCM_MARGIN_HEALTH_STATE_LIQUIDATION: Account is in liquidation.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum FcmMarginHealthState {
-    #[serde(rename = "FCM_MARGIN_HEALTH_STATE_UNSPECIFIED")]
-    FcmMarginHealthStateUnspecified,
     #[serde(rename = "FCM_MARGIN_HEALTH_STATE_HEALTHY")]
     FcmMarginHealthStateHealthy,
     #[serde(rename = "FCM_MARGIN_HEALTH_STATE_RESTRICTED")]
@@ -35,7 +33,6 @@ pub enum FcmMarginHealthState {
 impl std::fmt::Display for FcmMarginHealthState {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::FcmMarginHealthStateUnspecified => write!(f, "FCM_MARGIN_HEALTH_STATE_UNSPECIFIED"),
             Self::FcmMarginHealthStateHealthy => write!(f, "FCM_MARGIN_HEALTH_STATE_HEALTHY"),
             Self::FcmMarginHealthStateRestricted => write!(f, "FCM_MARGIN_HEALTH_STATE_RESTRICTED"),
             Self::FcmMarginHealthStatePreLiquidation => write!(f, "FCM_MARGIN_HEALTH_STATE_PRE_LIQUIDATION"),
@@ -45,6 +42,6 @@ impl std::fmt::Display for FcmMarginHealthState {
 }
 impl Default for FcmMarginHealthState {
     fn default() -> FcmMarginHealthState {
-        Self::FcmMarginHealthStateUnspecified
+        Self::FcmMarginHealthStateHealthy
     }
 }

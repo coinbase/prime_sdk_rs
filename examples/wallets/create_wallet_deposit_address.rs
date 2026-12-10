@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_CreateWalletDepositAddress
 // #docs operationName: Create Wallet Deposit Address
+use anyhow::Context;
 use prime_sdk_rs::services::wallets::{CreateWalletDepositAddressRequest, WalletsService};
 use prime_sdk_rs::PrimeClient;
 use std::env;
@@ -25,19 +26,17 @@ use std::env;
  * ./run_example.sh examples/wallets/create_wallet_deposit_address -- <wallet_id> [network_id]  # Use wallet_id and optionally network_id from CLI
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     let mut args = env::args().skip(1);
     let wallet_id = args
         .next()
         .or_else(|| env::var("WALLET_ID").ok())
-        .ok_or("WALLET_ID not provided as CLI arg or in .env file.")?;
+        .context("WALLET_ID not provided as CLI arg or in .env file.")?;
     let network_id = args.next().unwrap_or_else(|| "base-mainnet".to_string());
     println!("🔑 Using wallet_id: {}", wallet_id);
     println!("🌐 Using network_id: {}", network_id);

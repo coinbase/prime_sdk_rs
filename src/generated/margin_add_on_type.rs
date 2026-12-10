@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum MarginAddOnType {
-    #[serde(rename = "MARGIN_ADD_ON_TYPE_UNSPECIFIED")]
-    MarginAddOnTypeUnspecified,
     #[serde(rename = "SINGLE_COIN_STRESS")]
     SingleCoinStress,
     #[serde(rename = "CONCENTRATION_STRESS")]
@@ -33,7 +31,6 @@ pub enum MarginAddOnType {
 impl std::fmt::Display for MarginAddOnType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::MarginAddOnTypeUnspecified => write!(f, "MARGIN_ADD_ON_TYPE_UNSPECIFIED"),
             Self::SingleCoinStress => write!(f, "SINGLE_COIN_STRESS"),
             Self::ConcentrationStress => write!(f, "CONCENTRATION_STRESS"),
             Self::MacroStress => write!(f, "MACRO_STRESS"),
@@ -43,6 +40,6 @@ impl std::fmt::Display for MarginAddOnType {
 }
 impl Default for MarginAddOnType {
     fn default() -> MarginAddOnType {
-        Self::MarginAddOnTypeUnspecified
+        Self::SingleCoinStress
     }
 }

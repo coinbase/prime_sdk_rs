@@ -17,8 +17,8 @@
  */
 
 use serde::{Deserialize, Serialize};
-/// PaymentMethodType : - UNKNOWN_PAYMENT_METHOD_TYPE: nil value  - METHOD_WIRE: Wire transfer  - METHOD_SEN: Silvergate exchange network  - METHOD_SWIFT: Swift
-/// - UNKNOWN_PAYMENT_METHOD_TYPE: nil value  - METHOD_WIRE: Wire transfer  - METHOD_SEN: Silvergate exchange network  - METHOD_SWIFT: Swift
+/// PaymentMethodType : - UNKNOWN_PAYMENT_METHOD_TYPE: nil value  - METHOD_WIRE: Wire transfer  - METHOD_SEN: DEPRECATED. Silvergate exchange network  - METHOD_SWIFT: Swift  - METHOD_SEPA: Single Euro Payments Area  - METHOD_CBIT: Customers Bank Instant Token  - METHOD_PIX: Brazilian instant payment system  - METHOD_JPM_KINEXYS: JPMorgan Kinexys
+/// - UNKNOWN_PAYMENT_METHOD_TYPE: nil value  - METHOD_WIRE: Wire transfer  - METHOD_SEN: DEPRECATED. Silvergate exchange network  - METHOD_SWIFT: Swift  - METHOD_SEPA: Single Euro Payments Area  - METHOD_CBIT: Customers Bank Instant Token  - METHOD_PIX: Brazilian instant payment system  - METHOD_JPM_KINEXYS: JPMorgan Kinexys
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum PaymentMethodType {
     #[serde(rename = "METHOD_WIRE")]
@@ -27,6 +27,14 @@ pub enum PaymentMethodType {
     MethodSen,
     #[serde(rename = "METHOD_SWIFT")]
     MethodSwift,
+    #[serde(rename = "METHOD_SEPA")]
+    MethodSepa,
+    #[serde(rename = "METHOD_CBIT")]
+    MethodCbit,
+    #[serde(rename = "METHOD_PIX")]
+    MethodPix,
+    #[serde(rename = "METHOD_JPM_KINEXYS")]
+    MethodJpmKinexys,
 }
 impl std::fmt::Display for PaymentMethodType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -34,6 +42,10 @@ impl std::fmt::Display for PaymentMethodType {
             Self::MethodWire => write!(f, "METHOD_WIRE"),
             Self::MethodSen => write!(f, "METHOD_SEN"),
             Self::MethodSwift => write!(f, "METHOD_SWIFT"),
+            Self::MethodSepa => write!(f, "METHOD_SEPA"),
+            Self::MethodCbit => write!(f, "METHOD_CBIT"),
+            Self::MethodPix => write!(f, "METHOD_PIX"),
+            Self::MethodJpmKinexys => write!(f, "METHOD_JPM_KINEXYS"),
         }
     }
 }

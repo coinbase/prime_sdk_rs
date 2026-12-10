@@ -17,8 +17,8 @@
  */
 
 use serde::{Deserialize, Serialize};
-/// WalletDepositInstructionType : - UNKNOWN_WALLET_DEPOSIT_TYPE: nil value  - CRYPTO: A cryptocurrency deposit  - WIRE: A wire deposit  - SEN: DEPRECATED. A Silvergate Exchange Network deposit  - SWIFT: A SWIFT deposit  - SEPA: A SEPA deposit (Single Euro Payments Area)
-/// - UNKNOWN_WALLET_DEPOSIT_TYPE: nil value  - CRYPTO: A cryptocurrency deposit  - WIRE: A wire deposit  - SEN: DEPRECATED. A Silvergate Exchange Network deposit  - SWIFT: A SWIFT deposit  - SEPA: A SEPA deposit (Single Euro Payments Area)
+/// WalletDepositInstructionType : - UNKNOWN_WALLET_DEPOSIT_TYPE: nil value  - CRYPTO: A cryptocurrency deposit  - WIRE: A wire deposit  - SEN: DEPRECATED. A Silvergate Exchange Network deposit  - SWIFT: A SWIFT deposit  - SEPA: A SEPA deposit (Single Euro Payments Area)  - KINEXYS: A JPM Kinexys deposit
+/// - UNKNOWN_WALLET_DEPOSIT_TYPE: nil value  - CRYPTO: A cryptocurrency deposit  - WIRE: A wire deposit  - SEN: DEPRECATED. A Silvergate Exchange Network deposit  - SWIFT: A SWIFT deposit  - SEPA: A SEPA deposit (Single Euro Payments Area)  - KINEXYS: A JPM Kinexys deposit
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum WalletDepositInstructionType {
     #[serde(rename = "CRYPTO")]
@@ -31,6 +31,8 @@ pub enum WalletDepositInstructionType {
     Swift,
     #[serde(rename = "SEPA")]
     Sepa,
+    #[serde(rename = "KINEXYS")]
+    Kinexys,
 }
 impl std::fmt::Display for WalletDepositInstructionType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -40,6 +42,7 @@ impl std::fmt::Display for WalletDepositInstructionType {
             Self::Sen => write!(f, "SEN"),
             Self::Swift => write!(f, "SWIFT"),
             Self::Sepa => write!(f, "SEPA"),
+            Self::Kinexys => write!(f, "KINEXYS"),
         }
     }
 }

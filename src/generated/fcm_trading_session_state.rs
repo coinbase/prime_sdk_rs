@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// - FCM_TRADING_SESSION_STATE_UNDEFINED: Undefined session state  - FCM_TRADING_SESSION_STATE_PRE_OPEN: Pre-open state, orders can be placed and cancelled  - FCM_TRADING_SESSION_STATE_PRE_OPEN_NO_CANCEL: Pre-open state, orders cannot be cancelled  - FCM_TRADING_SESSION_STATE_OPEN: Trading session is open  - FCM_TRADING_SESSION_STATE_CLOSE: Trading session is closed  - FCM_TRADING_SESSION_STATE_HALTED: Trading session is halted
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum FcmTradingSessionState {
-    #[serde(rename = "FCM_TRADING_SESSION_STATE_UNDEFINED")]
-    FcmTradingSessionStateUndefined,
     #[serde(rename = "FCM_TRADING_SESSION_STATE_PRE_OPEN")]
     FcmTradingSessionStatePreOpen,
     #[serde(rename = "FCM_TRADING_SESSION_STATE_PRE_OPEN_NO_CANCEL")]
@@ -37,7 +35,6 @@ pub enum FcmTradingSessionState {
 impl std::fmt::Display for FcmTradingSessionState {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::FcmTradingSessionStateUndefined => write!(f, "FCM_TRADING_SESSION_STATE_UNDEFINED"),
             Self::FcmTradingSessionStatePreOpen => write!(f, "FCM_TRADING_SESSION_STATE_PRE_OPEN"),
             Self::FcmTradingSessionStatePreOpenNoCancel => write!(f, "FCM_TRADING_SESSION_STATE_PRE_OPEN_NO_CANCEL"),
             Self::FcmTradingSessionStateOpen => write!(f, "FCM_TRADING_SESSION_STATE_OPEN"),
@@ -48,6 +45,6 @@ impl std::fmt::Display for FcmTradingSessionState {
 }
 impl Default for FcmTradingSessionState {
     fn default() -> FcmTradingSessionState {
-        Self::FcmTradingSessionStateUndefined
+        Self::FcmTradingSessionStatePreOpen
     }
 }

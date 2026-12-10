@@ -1,0 +1,113 @@
+[config]
+default_to_workspace = false
+skip_core_tasks = true
+
+[tasks.install-dev-tools]
+description = "Install dev tools required for type generation and local development (macOS/Homebrew)"
+script_runner = "@shell"
+script = '''
+command -v brew >/dev/null 2>&1 || {
+    echo "Error: Homebrew is required. Install it from https://brew.sh"
+    exit 1
+}
+echo "Installing OpenJDK and OpenAPI Generator..."
+brew install openjdk openapi-generator
+command -v cargo >/dev/null 2>&1 || {
+    echo ""
+    echo "Rust/Cargo not found. Install it from https://rustup.rs"
+    exit 1
+}
+if ! command -v cargo-make >/dev/null 2>&1; then
+    echo "Installing cargo-make..."
+    cargo install cargo-make
+fi
+command -v python3 >/dev/null 2>&1 || {
+    echo "Error: python3 is required for cargo make check-endpoints"
+    exit 1
+}
+echo "Installing Python dependencies for endpoint coverage check..."
+pip3 install -q -r scripts/requirements.txt
+echo ""
+echo "Dev tools installed successfully."
+echo ""
+echo "Add the following to your shell profile (~/.zshrc or ~/.bashrc):"
+echo '  export JAVA_HOME="$(brew --prefix openjdk)/libexec/openjdk.jdk/Contents/Home"'
+echo '  export PATH="$JAVA_HOME/bin:$(brew --prefix openapi-generator)/bin:$PATH"'
+'''
+
+[tasks.fetch-spec]
+description = "Fetch the latest Coinbase Prime public OpenAPI specification"
+command = "curl"
+args = [
+    "-fsSL",
+    "-o",
+    "api_spec/prime-public-api-spec.json",
+    "https://api.prime.coinbase.com/v1/openapi.yaml",
+]
+
+[tasks.generate-types]
+description = "Generate Rust types from OpenAPI specification"
+script_runner = "@shell"
+script = '''
+if command -v brew >/dev/null 2>&1; then
+    BREW_PREFIX="$(brew --prefix 2>/dev/null || true)"
+    export JAVA_HOME="${JAVA_HOME:-$BREW_PREFIX/opt/openjdk/libexec/openjdk.jdk/Contents/Home}"
+    export PATH="$JAVA_HOME/bin:$BREW_PREFIX/opt/openapi-generator/bin:$PATH"
+fi
+openapi-generator generate -i api_spec/prime-public-api-spec.json -g rust --global-property models -o api_spec/types
+cargo build
+'''
+
+[tasks.clean-types]
+description = "Clean generated OpenAPI types"
+script_runner = "@shell"
+script = '''
+rm -rf api_spec/types
+rm -rf src/generated
+'''
+
+[tasks.remove-docs]
+description = "Remove OpenAPI Generator markdown docs"
+script_runner = "@shell"
+script = '''
+rm -rf api_spec/types/docs
+'''
+
+[tasks.check-endpoints]
+description = "Compare OpenAPI spec endpoints to implemented SDK service routes"
+command = "python3"
+args = ["scripts/check_endpoint_coverage.py"]
+
+[tasks.all]
+description = "Regenerate types from OpenAPI spec and remove generated docs"
+dependencies = ["generate-types", "remove-docs"]
+
+[tasks.fmt]
+description = "Format Rust source files"
+command = "cargo"
+args = ["fmt", "--all"]
+
+[tasks.fmt-check]
+description = "Verify Rust formatting"
+command = "cargo"
+args = ["fmt", "--all", "--check"]
+
+[tasks.clippy]
+description = "Run clippy lints across all targets and features"
+command = "cargo"
+args = ["clippy", "--all-targets", "--all-features", "--locked", "--", "-D", "warnings"]
+
+[tasks.test]
+description = "Run unit and doc tests"
+command = "cargo"
+args = ["test", "--locked"]
+
+[tasks.check]
+description = "Run formatting check, clippy, and tests"
+dependencies = ["fmt-check", "clippy", "test"]
+
+[tasks.ci]
+description = "Run full CI verification suite"
+dependencies = ["fmt-check", "clippy", "test"]
+command = "cargo"
+args = ["publish", "--dry-run"]

@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetTransaction
 // #docs operationName: Get Transaction
+use anyhow::Context;
 use prime_sdk_rs::services::{GetTransactionRequest, TransactionsService};
 use prime_sdk_rs::PrimeClient;
 use std::env;
@@ -24,14 +25,14 @@ use std::env;
  * ./run_example.sh examples/transactions/get_transaction -- <transaction_id>
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let mut args = env::args().skip(1);
     let portfolio_id =
-        env::var("PORTFOLIO_ID").map_err(|_| "PORTFOLIO_ID required in environment")?;
-    let transaction_id = args.next().ok_or("transaction_id required as CLI arg")?;
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID required in environment")?;
+    let transaction_id = args.next().context("transaction_id required as CLI arg")?;
     println!("📁 Portfolio ID: {}", portfolio_id);
     println!("🔎 Transaction ID: {}", transaction_id);
 

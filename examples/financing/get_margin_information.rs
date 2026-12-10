@@ -29,9 +29,9 @@ use std::process;
  * Requires ENTITY_ID env var.
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let entity_id = env::var("ENTITY_ID").unwrap_or_else(|_| {
         eprintln!("ENTITY_ID env var required");

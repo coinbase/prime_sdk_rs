@@ -48,6 +48,8 @@ pub struct TravelRuleParty {
     /// Account identifier for travel rule compliance. If not provided, defaults to portfolio ID.
     #[serde(rename = "account_id", skip_serializing_if = "Option::is_none")]
     pub account_id: Option<String>,
+    #[serde(rename = "vasp_address", skip_serializing_if = "Option::is_none")]
+    pub vasp_address: Option<Box<DetailedAddress>>,
 }
 impl TravelRuleParty {
     /// Represents a party in a travel rule transfer (originator or beneficiary).
@@ -63,6 +65,7 @@ impl TravelRuleParty {
             date_of_birth: None,
             telephone_number: None,
             account_id: None,
+            vasp_address: None,
         }
     }
 }

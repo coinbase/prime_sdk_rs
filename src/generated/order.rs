@@ -19,11 +19,13 @@
 use serde::{Deserialize, Serialize};
 use crate::types::generated::generated::commission_detail_total::CommissionDetailTotal;
 use crate::types::generated::generated::limit_order_edit::LimitOrderEdit;
+use crate::types::generated::generated::limit_price_type::LimitPriceType;
 use crate::types::generated::generated::order_edit::OrderEdit;
 use crate::types::generated::generated::order_side::OrderSide;
 use crate::types::generated::generated::order_status::OrderStatus;
 use crate::types::generated::generated::order_type::OrderType;
 use crate::types::generated::generated::product_type::ProductType;
+use crate::types::generated::generated::spread_details::SpreadDetails;
 use crate::types::generated::generated::time_in_force_type::TimeInForceType;
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
@@ -47,13 +49,13 @@ pub struct Order {
     pub client_order_id: Option<String>,
     #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
     pub r#type: Option<OrderType>,
-    /// Order size in base asset units (either `base_quantity` or `quote_value` is required)
+    /// Order size in base asset units (either `base_quantity` or `quote_value` is required). For SPREAD orders, in the primary leg's units: a whole number of contracts when it is a futures product
     #[serde(rename = "base_quantity", skip_serializing_if = "Option::is_none")]
     pub base_quantity: Option<String>,
-    /// Order size in quote asset units, i.e. the amount the user wants to spend (when buying) or receive (when selling); the quantity in base units will be determined based on the market liquidity and indicated `quote_value`. Either `base_quantity` or `quote_value` is required
+    /// Order size in quote asset units, i.e. the amount the user wants to spend (when buying) or receive (when selling); the quantity in base units will be determined based on the market liquidity and indicated `quote_value`. Either `base_quantity` or `quote_value` is required. Not supported for SPREAD orders
     #[serde(rename = "quote_value", skip_serializing_if = "Option::is_none")]
     pub quote_value: Option<String>,
-    /// The limit price (required for TWAP, VWAP, LIMIT and STOP_LIMIT orders)
+    /// The limit price (required for TWAP, VWAP, LIMIT and STOP_LIMIT orders). Empty for SPREAD orders, which carry a spread limit in `spread_details` instead
     #[serde(rename = "limit_price", skip_serializing_if = "Option::is_none")]
     pub limit_price: Option<String>,
     /// The start time of the order in UTC (only applies to TWAP, VWAP orders.)
@@ -69,19 +71,19 @@ pub struct Order {
     /// The order creation time as a UTC timestamp
     #[serde(rename = "created_at", skip_serializing_if = "Option::is_none")]
     pub created_at: Option<chrono::DateTime<chrono::FixedOffset>>,
-    /// Size filled (in base asset units)
+    /// Size filled (in base asset units). Empty for SPREAD orders, whose legs fill in different units; see `spread_details` for each leg's value
     #[serde(rename = "filled_quantity", skip_serializing_if = "Option::is_none")]
     pub filled_quantity: Option<String>,
-    /// Market value filled (in quote asset units)
+    /// Market value filled (in quote asset units). For SPREAD orders, the sum of both legs' filled values
     #[serde(rename = "filled_value", skip_serializing_if = "Option::is_none")]
     pub filled_value: Option<String>,
-    /// Indicates the average `filled_price`
+    /// Indicates the average `filled_price`. Empty for SPREAD orders; see `spread_details` for each leg's value
     #[serde(rename = "average_filled_price", skip_serializing_if = "Option::is_none")]
     pub average_filled_price: Option<String>,
-    /// Total commission paid on this order (in quote asset units) -- only applicable for partially- or fully-filled orders
+    /// Total commission paid on this order (in quote asset units) -- only applicable for partially- or fully-filled orders. For SPREAD orders, the sum of both legs' commissions; `commission_detail_total` is empty and each leg's breakdown is in `spread_details`
     #[serde(rename = "commission", skip_serializing_if = "Option::is_none")]
     pub commission: Option<String>,
-    /// Fee charged by the exchange for Cost Plus commission configurations. Exchange fee will be 0 for All In commission configurations.
+    /// Fee charged by the exchange for Cost Plus commission configurations. Exchange fee will be 0 for All In commission configurations. For SPREAD orders, the sum of both legs' exchange fees (`spread_details.primary_leg.exchange_fee` and `spread_details.secondary_leg.exchange_fee`).
     #[serde(rename = "exchange_fee", skip_serializing_if = "Option::is_none")]
     pub exchange_fee: Option<String>,
     /// historical pov for the order
@@ -90,7 +92,7 @@ pub struct Order {
     /// Specifies the stop price at which the order activates. The order is activated if the last trade price on Coinbase Exchange crosses the stop price specified on the order
     #[serde(rename = "stop_price", skip_serializing_if = "Option::is_none")]
     pub stop_price: Option<String>,
-    /// Indicates the average `filled_price` net of commissions and fees
+    /// Indicates the average `filled_price` net of commissions and fees. Empty for SPREAD orders; see `spread_details` for each leg's value
     #[serde(rename = "net_average_filled_price", skip_serializing_if = "Option::is_none")]
     pub net_average_filled_price: Option<String>,
     /// Indicates a user friendly message for regarding various aspects of the order such as cancellation or rejection reasons
@@ -133,6 +135,13 @@ pub struct Order {
     pub product_type: Option<ProductType>,
     #[serde(rename = "commission_detail_total", skip_serializing_if = "Option::is_none")]
     pub commission_detail_total: Option<Box<CommissionDetailTotal>>,
+    /// Indicates if this was a buy exact order (fees charged on top of quote size for BUY orders sized in quote)
+    #[serde(rename = "is_buy_exact", skip_serializing_if = "Option::is_none")]
+    pub is_buy_exact: Option<bool>,
+    #[serde(rename = "limit_price_type", skip_serializing_if = "Option::is_none")]
+    pub limit_price_type: Option<LimitPriceType>,
+    #[serde(rename = "spread_details", skip_serializing_if = "Option::is_none")]
+    pub spread_details: Option<Box<SpreadDetails>>,
 }
 impl Order {
     pub fn new() -> Order {
@@ -174,6 +183,9 @@ impl Order {
             wig_level: None,
             product_type: None,
             commission_detail_total: None,
+            is_buy_exact: None,
+            limit_price_type: None,
+            spread_details: None,
         }
     }
 }

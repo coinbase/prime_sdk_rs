@@ -31,7 +31,7 @@ use crate::types::generated::generated::{
     list_advanced_transfer_transactions_response::ListAdvancedTransferTransactionsResponse as GeneratedListAdvancedTransferTransactionsResponse,
     paginated_response::PaginatedResponse, payment_method_destination::PaymentMethodDestination,
     rpc_config::RpcConfig, sort_direction::SortDirection, transaction::Transaction,
-    transaction_type::TransactionType,
+    transaction_type::TransactionType, travel_rule_status::TravelRuleStatus,
 };
 
 #[derive(Debug, Clone)]
@@ -44,6 +44,8 @@ pub struct ListPortfolioTransactionsRequest {
     pub cursor: Option<String>,
     pub limit: Option<u32>,
     pub sort_direction: Option<SortDirection>,
+    pub get_network_unified_transactions: Option<bool>,
+    pub travel_rule_status: Option<Vec<TravelRuleStatus>>,
 }
 
 impl ListPortfolioTransactionsRequest {
@@ -57,6 +59,8 @@ impl ListPortfolioTransactionsRequest {
             cursor: None,
             limit: None,
             sort_direction: None,
+            get_network_unified_transactions: None,
+            travel_rule_status: None,
         }
     }
     pub fn with_symbols(mut self, symbols: Vec<String>) -> Self {
@@ -88,6 +92,14 @@ impl ListPortfolioTransactionsRequest {
     }
     pub fn with_sort_direction(mut self, sort_direction: SortDirection) -> Self {
         self.sort_direction = Some(sort_direction);
+        self
+    }
+    pub fn with_get_network_unified_transactions(mut self, enabled: bool) -> Self {
+        self.get_network_unified_transactions = Some(enabled);
+        self
+    }
+    pub fn with_travel_rule_status(mut self, travel_rule_status: Vec<TravelRuleStatus>) -> Self {
+        self.travel_rule_status = Some(travel_rule_status);
         self
     }
 }

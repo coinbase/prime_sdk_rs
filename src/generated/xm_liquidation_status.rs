@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// - XM_LIQUIDATION_STATUS_PRE_LIQUIDATION: Liquidation is in the pre-liquidation phase  - XM_LIQUIDATION_STATUS_LIQUIDATING: Liquidation is actively in progress  - XM_LIQUIDATION_STATUS_LIQUIDATED: Liquidation has completed successfully  - XM_LIQUIDATION_STATUS_CANCELED: Liquidation was canceled  - XM_LIQUIDATION_STATUS_FAILED: Liquidation failed
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum XmLiquidationStatus {
-    #[serde(rename = "XM_LIQUIDATION_STATUS_UNSET")]
-    XmLiquidationStatusUnset,
     #[serde(rename = "XM_LIQUIDATION_STATUS_PRE_LIQUIDATION")]
     XmLiquidationStatusPreLiquidation,
     #[serde(rename = "XM_LIQUIDATION_STATUS_LIQUIDATING")]
@@ -37,7 +35,6 @@ pub enum XmLiquidationStatus {
 impl std::fmt::Display for XmLiquidationStatus {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::XmLiquidationStatusUnset => write!(f, "XM_LIQUIDATION_STATUS_UNSET"),
             Self::XmLiquidationStatusPreLiquidation => write!(f, "XM_LIQUIDATION_STATUS_PRE_LIQUIDATION"),
             Self::XmLiquidationStatusLiquidating => write!(f, "XM_LIQUIDATION_STATUS_LIQUIDATING"),
             Self::XmLiquidationStatusLiquidated => write!(f, "XM_LIQUIDATION_STATUS_LIQUIDATED"),
@@ -48,6 +45,6 @@ impl std::fmt::Display for XmLiquidationStatus {
 }
 impl Default for XmLiquidationStatus {
     fn default() -> XmLiquidationStatus {
-        Self::XmLiquidationStatusUnset
+        Self::XmLiquidationStatusPreLiquidation
     }
 }

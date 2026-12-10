@@ -17,37 +17,34 @@
  */
 
 use serde::{Deserialize, Serialize};
-/// XmMarginLevel :  - HEALTHY_THRESHOLD: Margin level is healthy.  - WARNING_THRESHOLD: Margin level is breaching the warning threshold (WT) which will result in the issuance of a Margin Call if this is still the case by the scheduled next Margin Call (as defined in the margin methodology). WT is differentiated from DT in that it means margin health is approaching the UMCT.  - URGENT_MARGIN_CALL_THRESHOLD: Urgent margin call threshold (UMCT): breaching UMCT per margin methodology.  - LIQUIDATION_THRESHOLD: Liquidation threshold (LT): breaching LT; SESSION_LOCKED may apply and liquidation may commence per margin methodology.  - DEFICIT_THRESHOLD: Margin level is breaching the deficit threshold (DT) which will result in the issuance of a Margin Call if this is still the case by the scheduled next Margin Call time (as defined in the margin methodology).
-///  - HEALTHY_THRESHOLD: Margin level is healthy.  - WARNING_THRESHOLD: Margin level is breaching the warning threshold (WT) which will result in the issuance of a Margin Call if this is still the case by the scheduled next Margin Call (as defined in the margin methodology). WT is differentiated from DT in that it means margin health is approaching the UMCT.  - URGENT_MARGIN_CALL_THRESHOLD: Urgent margin call threshold (UMCT): breaching UMCT per margin methodology.  - LIQUIDATION_THRESHOLD: Liquidation threshold (LT): breaching LT; SESSION_LOCKED may apply and liquidation may commence per margin methodology.  - DEFICIT_THRESHOLD: Margin level is breaching the deficit threshold (DT) which will result in the issuance of a Margin Call if this is still the case by the scheduled next Margin Call time (as defined in the margin methodology).
+/// XmMarginLevel : - HEALTHY_THRESHOLD: Margin level is healthy  - DEFICIT_THRESHOLD: Margin level is breaching the deficit threshold (DT) which will result in the issuance of a Margin Call if this is still the case by the scheduled next Margin Call time (as defined in the margin methodology)  - WARNING_THRESHOLD: Margin level is breaching the warning threshold (WT) which will result in the issuance of a Margin Call if this is still the case by the scheduled next Margin Call (as defined in the margin methodology). WT is differentiated from DT in that it means margin health is approaching the UMCT  - URGENT_MARGIN_CALL_THRESHOLD: Margin level is breaching the UMCT and, as defined in the margin methodology, this will trigger an urgent margin call  - LIQUIDATION_THRESHOLD: Margin level is breaching the liquidation threshold (LT) and, as defined in the margin methodology, this will trigger the SESSION_LOCKED control status and liquidation may commence.
+/// - HEALTHY_THRESHOLD: Margin level is healthy  - DEFICIT_THRESHOLD: Margin level is breaching the deficit threshold (DT) which will result in the issuance of a Margin Call if this is still the case by the scheduled next Margin Call time (as defined in the margin methodology)  - WARNING_THRESHOLD: Margin level is breaching the warning threshold (WT) which will result in the issuance of a Margin Call if this is still the case by the scheduled next Margin Call (as defined in the margin methodology). WT is differentiated from DT in that it means margin health is approaching the UMCT  - URGENT_MARGIN_CALL_THRESHOLD: Margin level is breaching the UMCT and, as defined in the margin methodology, this will trigger an urgent margin call  - LIQUIDATION_THRESHOLD: Margin level is breaching the liquidation threshold (LT) and, as defined in the margin methodology, this will trigger the SESSION_LOCKED control status and liquidation may commence.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum XmMarginLevel {
-    #[serde(rename = "XM_MARGIN_LEVEL_UNSPECIFIED")]
-    XmMarginLevelUnspecified,
     #[serde(rename = "HEALTHY_THRESHOLD")]
     HealthyThreshold,
+    #[serde(rename = "DEFICIT_THRESHOLD")]
+    DeficitThreshold,
     #[serde(rename = "WARNING_THRESHOLD")]
     WarningThreshold,
     #[serde(rename = "URGENT_MARGIN_CALL_THRESHOLD")]
     UrgentMarginCallThreshold,
     #[serde(rename = "LIQUIDATION_THRESHOLD")]
     LiquidationThreshold,
-    #[serde(rename = "DEFICIT_THRESHOLD")]
-    DeficitThreshold,
 }
 impl std::fmt::Display for XmMarginLevel {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::XmMarginLevelUnspecified => write!(f, "XM_MARGIN_LEVEL_UNSPECIFIED"),
             Self::HealthyThreshold => write!(f, "HEALTHY_THRESHOLD"),
+            Self::DeficitThreshold => write!(f, "DEFICIT_THRESHOLD"),
             Self::WarningThreshold => write!(f, "WARNING_THRESHOLD"),
             Self::UrgentMarginCallThreshold => write!(f, "URGENT_MARGIN_CALL_THRESHOLD"),
             Self::LiquidationThreshold => write!(f, "LIQUIDATION_THRESHOLD"),
-            Self::DeficitThreshold => write!(f, "DEFICIT_THRESHOLD"),
         }
     }
 }
 impl Default for XmMarginLevel {
     fn default() -> XmMarginLevel {
-        Self::XmMarginLevelUnspecified
+        Self::HealthyThreshold
     }
 }

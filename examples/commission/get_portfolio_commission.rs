@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetPortfolioCommission
 // #docs operationName: Get Portfolio Commission
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::commission::{CommissionService, GetPortfolioCommissionRequest},
@@ -27,15 +28,13 @@ use std::env;
  * ./run_example.sh commission/get_portfolio_commission -- <product_id>  # Use CLI argument for product_id
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     // Get product ID from command line argument or environment variable (optional)
     let product_id = if let Some(arg) = env::args().nth(1) {

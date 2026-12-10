@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// - TRAVEL_RULE_WALLET_TYPE_UNSPECIFIED: Default unspecified wallet type  - TRAVEL_RULE_WALLET_TYPE_VASP: Centralized exchange wallet  - TRAVEL_RULE_WALLET_TYPE_SELF_CUSTODIED: Self-hosted/custodial wallet
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum TravelRuleWalletType {
-    #[serde(rename = "TRAVEL_RULE_WALLET_TYPE_UNSPECIFIED")]
-    TravelRuleWalletTypeUnspecified,
     #[serde(rename = "TRAVEL_RULE_WALLET_TYPE_VASP")]
     TravelRuleWalletTypeVasp,
     #[serde(rename = "TRAVEL_RULE_WALLET_TYPE_SELF_CUSTODIED")]
@@ -31,7 +29,6 @@ pub enum TravelRuleWalletType {
 impl std::fmt::Display for TravelRuleWalletType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::TravelRuleWalletTypeUnspecified => write!(f, "TRAVEL_RULE_WALLET_TYPE_UNSPECIFIED"),
             Self::TravelRuleWalletTypeVasp => write!(f, "TRAVEL_RULE_WALLET_TYPE_VASP"),
             Self::TravelRuleWalletTypeSelfCustodied => write!(f, "TRAVEL_RULE_WALLET_TYPE_SELF_CUSTODIED"),
         }
@@ -39,6 +36,6 @@ impl std::fmt::Display for TravelRuleWalletType {
 }
 impl Default for TravelRuleWalletType {
     fn default() -> TravelRuleWalletType {
-        Self::TravelRuleWalletTypeUnspecified
+        Self::TravelRuleWalletTypeVasp
     }
 }

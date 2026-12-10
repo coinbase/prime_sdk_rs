@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum ValidatorStatus {
-    #[serde(rename = "VALIDATOR_STATUS_UNSPECIFIED")]
-    ValidatorStatusUnspecified,
     #[serde(rename = "VALIDATOR_STATUS_PENDING")]
     ValidatorStatusPending,
     #[serde(rename = "VALIDATOR_STATUS_ACTIVE")]
@@ -35,7 +33,6 @@ pub enum ValidatorStatus {
 impl std::fmt::Display for ValidatorStatus {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::ValidatorStatusUnspecified => write!(f, "VALIDATOR_STATUS_UNSPECIFIED"),
             Self::ValidatorStatusPending => write!(f, "VALIDATOR_STATUS_PENDING"),
             Self::ValidatorStatusActive => write!(f, "VALIDATOR_STATUS_ACTIVE"),
             Self::ValidatorStatusExiting => write!(f, "VALIDATOR_STATUS_EXITING"),
@@ -46,6 +43,6 @@ impl std::fmt::Display for ValidatorStatus {
 }
 impl Default for ValidatorStatus {
     fn default() -> ValidatorStatus {
-        Self::ValidatorStatusUnspecified
+        Self::ValidatorStatusPending
     }
 }

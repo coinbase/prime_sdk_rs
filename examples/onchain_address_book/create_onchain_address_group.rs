@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_CreateOnchainAddressGroup
 // #docs operationName: Create Onchain Address Group
+use anyhow::Context;
 use prime_sdk_rs::client::PrimeClient;
 use prime_sdk_rs::services::onchain_address_groups::{
     types::CreateOnchainAddressGroupRequest, OnchainAddressGroupsService,
@@ -31,15 +32,13 @@ use std::env;
  */
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging and load env
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID environment variable is required. Please set it in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID environment variable is required. Please set it in your .env file.")?;
 
     // Accept group_name, network_type, and addresses as CLI args or env vars
     let args: Vec<String> = std::env::args().collect();
@@ -47,13 +46,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         args[1].clone()
     } else {
         env::var("GROUP_NAME")
-            .map_err(|_| "GROUP_NAME env var or CLI arg required (1st argument)")?
+            .context("GROUP_NAME env var or CLI arg required (1st argument)")?
     };
     let network_type_str = if args.len() > 2 {
         args[2].clone()
     } else {
         env::var("NETWORK_TYPE")
-            .map_err(|_| "NETWORK_TYPE env var or CLI arg required (2nd argument)")?
+            .context("NETWORK_TYPE env var or CLI arg required (2nd argument)")?
     };
     let addresses_str = if args.len() > 3 {
         args[3].clone()

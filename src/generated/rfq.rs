@@ -40,6 +40,9 @@ pub struct Rfq {
     /// Optional quote timeout in milliseconds. Defaults to 3000 ms (3 seconds) if not specified. Maximum allowed value is 30000 ms (30 seconds); requests with a larger value are rejected. Mirrors FIX tag 8090 (QuoteRequestGoodForMs).
     #[serde(rename = "quote_duration_ms", skip_serializing_if = "Option::is_none")]
     pub quote_duration_ms: Option<String>,
+    /// Buy Exact order flag. When true, fees for a BUY RFQ sized in quote_value are charged on top of the requested quote_value instead of being carved out of it. Only valid for BUY RFQs sized in quote_value on SPOT products.
+    #[serde(rename = "is_buy_exact", skip_serializing_if = "Option::is_none")]
+    pub is_buy_exact: Option<bool>,
 }
 impl Rfq {
     /// based off PostOrderPreviewRequest
@@ -53,6 +56,7 @@ impl Rfq {
             limit_price,
             settl_currency: None,
             quote_duration_ms: None,
+            is_buy_exact: None,
         }
     }
 }

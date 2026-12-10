@@ -28,12 +28,12 @@ use std::env;
  * ./run_example.sh products/list_portfolio_products              # Use default pagination
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
 
     // Load environment variables from .env file
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
 

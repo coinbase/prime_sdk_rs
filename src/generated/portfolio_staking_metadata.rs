@@ -19,7 +19,7 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PortfolioStakingMetadata {
-    /// An optional custom identifier (up to 255 characters) to attach to the transaction.  This is not a searchable transaction field.
+    /// An optional custom identifier (up to 255 bytes) to attach to the transaction. This is not a searchable transaction field.
     #[serde(rename = "external_id", skip_serializing_if = "Option::is_none")]
     pub external_id: Option<String>,
 }

@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetPortfolioActivities
 // #docs operationName: List Portfolio Activities
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::activities::{ActivitiesService, ListPortfolioActivitiesRequest},
@@ -29,12 +30,12 @@ use std::env;
  * ./run_example.sh activities/list_portfolio_activities              # Use default pagination
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
 
     // Load environment variables from .env file
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
 
@@ -46,9 +47,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let activities_service = ActivitiesService::new(prime_client);
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID environment variable is required. Please set it in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID environment variable is required. Please set it in your .env file.")?;
 
     // Get optional cursor from command line argument
     let cursor_arg = env::args().nth(1);

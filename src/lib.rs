@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright 2025-present Coinbase Global, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,6 +13,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+//! Async Rust SDK for the Coinbase Prime REST API.
+//!
+//! # Examples
+//!
+//! ```rust,no_run
+//! use prime_sdk_rs::{PrimeClient, services::portfolios::PortfoliosService};
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<(), anyhow::Error> {
+//!     let client = PrimeClient::new()?;
+//!     let portfolios = PortfoliosService::new(client);
+//!     let response = portfolios.list_portfolios().await?;
+//!     println!("{response:#?}");
+//!     Ok(())
+//! }
+//! ```
+
 pub mod client;
 pub mod constants;
 pub mod credentials;
@@ -23,6 +41,7 @@ pub mod types;
 pub mod utils;
 
 pub use client::PrimeClient;
+pub use error::{ApiErrorCode, ApiErrorResponse, PrimeError, PrimeResult};
 pub use services::*;
 
 // Re-export commonly used core_rs types for convenience

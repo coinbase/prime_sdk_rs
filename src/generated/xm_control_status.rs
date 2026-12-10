@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// - TRADES_AND_WITHDRAWALS: Allowed to trade and withdraw. See XM Margin Methodology for full description of when trading and withdrawals are enabled or disabled.  - TRADES_ONLY: Allowed to trade but not withdraw. See XM Margin Methodology for full description of when trading and withdrawals are enabled or disabled.  - SESSION_LOCKED: Not allowed to trade or withdraw. See XM Margin Methodology for full description of when trading and withdrawals are enabled or disabled.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum XmControlStatus {
-    #[serde(rename = "XM_CONTROL_STATUS_UNSPECIFIED")]
-    XmControlStatusUnspecified,
     #[serde(rename = "TRADES_AND_WITHDRAWALS")]
     TradesAndWithdrawals,
     #[serde(rename = "TRADES_ONLY")]
@@ -33,7 +31,6 @@ pub enum XmControlStatus {
 impl std::fmt::Display for XmControlStatus {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::XmControlStatusUnspecified => write!(f, "XM_CONTROL_STATUS_UNSPECIFIED"),
             Self::TradesAndWithdrawals => write!(f, "TRADES_AND_WITHDRAWALS"),
             Self::TradesOnly => write!(f, "TRADES_ONLY"),
             Self::SessionLocked => write!(f, "SESSION_LOCKED"),
@@ -42,6 +39,6 @@ impl std::fmt::Display for XmControlStatus {
 }
 impl Default for XmControlStatus {
     fn default() -> XmControlStatus {
-        Self::XmControlStatusUnspecified
+        Self::TradesAndWithdrawals
     }
 }

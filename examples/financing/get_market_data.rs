@@ -24,9 +24,9 @@ use std::env;
  * ./run_example.sh financing/get_market_data
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

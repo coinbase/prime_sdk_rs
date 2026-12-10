@@ -20,40 +20,40 @@ use serde::{Deserialize, Serialize};
 use crate::types::generated::generated::cross_margin_prime_derivatives_equity_breakdown::CrossMarginPrimeDerivativesEquityBreakdown;
 use crate::types::generated::generated::cross_margin_prime_risk_netting_info::CrossMarginPrimeRiskNettingInfo;
 use crate::types::generated::generated::cross_margin_prime_spot_equity_breakdown::CrossMarginPrimeSpotEquityBreakdown;
-use crate::types::generated::generated::xm_health_status::XmHealthStatus;
-use crate::types::generated::generated::xm_margin_call_thresholds::XmMarginCallThresholds;
-use crate::types::generated::generated::xm_margin_requirement_type::XmMarginRequirementType;
+use crate::types::generated::generated::prime_xm_health_status::PrimeXmHealthStatus;
+use crate::types::generated::generated::prime_xm_margin_call_thresholds::PrimeXmMarginCallThresholds;
+use crate::types::generated::generated::prime_xm_margin_requirement_type::PrimeXmMarginRequirementType;
 
 /// CrossMarginPrimeMarginSummary : Cross-margin account summary and nested breakdowns.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CrossMarginPrimeMarginSummary {
-    /// Cross Margin Margin Requirement (XMMR) notional
+    /// Cross Margin Margin Requirement (XMMR) notional.
     #[serde(rename = "margin_requirement", skip_serializing_if = "Option::is_none")]
     pub margin_requirement: Option<String>,
     #[serde(rename = "margin_requirement_type", skip_serializing_if = "Option::is_none")]
-    pub margin_requirement_type: Option<XmMarginRequirementType>,
-    /// Equity notional
+    pub margin_requirement_type: Option<PrimeXmMarginRequirementType>,
+    /// Equity notional.
     #[serde(rename = "account_equity", skip_serializing_if = "Option::is_none")]
     pub account_equity: Option<String>,
-    /// Equity - XMMR (margin excess is > 0)
+    /// Equity - XMMR (margin excess is > 0).
     #[serde(rename = "margin_excess_shortfall", skip_serializing_if = "Option::is_none")]
     pub margin_excess_shortfall: Option<String>,
-    /// Credit consumed from Cross Margin Credit Limit (XMCL)
+    /// Credit consumed from Cross Margin Credit Limit (XMCL).
     #[serde(rename = "consumed_credit", skip_serializing_if = "Option::is_none")]
     pub consumed_credit: Option<String>,
-    /// XM Credit Limit (XMCL) is the maximum notional USD of total fiat and digital asset loans
+    /// XM Credit Limit (XMCL) is the maximum notional USD of total fiat and digital asset loans.
     #[serde(rename = "xm_credit_limit", skip_serializing_if = "Option::is_none")]
     pub xm_credit_limit: Option<String>,
-    /// XM Margin Limit (XMML) is the maximum notional USD deficit
+    /// XM Margin Limit (XMML) is the maximum notional USD deficit.
     #[serde(rename = "xm_margin_limit", skip_serializing_if = "Option::is_none")]
     pub xm_margin_limit: Option<String>,
     /// Amount of the XM margin limit consumed by excess deficit.
     #[serde(rename = "consumed_margin_limit", skip_serializing_if = "Option::is_none")]
     pub consumed_margin_limit: Option<String>,
-    /// Equity attributed by spot
+    /// Equity attributed by spot.
     #[serde(rename = "spot_equity", skip_serializing_if = "Option::is_none")]
     pub spot_equity: Option<String>,
-    /// Equity attributed by futures
+    /// Equity attributed by futures.
     #[serde(rename = "futures_equity", skip_serializing_if = "Option::is_none")]
     pub futures_equity: Option<String>,
     /// Gross market value.
@@ -75,7 +75,7 @@ pub struct CrossMarginPrimeMarginSummary {
     #[serde(rename = "risk_netting_info", skip_serializing_if = "Option::is_none")]
     pub risk_netting_info: Option<Box<CrossMarginPrimeRiskNettingInfo>>,
     #[serde(rename = "health_status", skip_serializing_if = "Option::is_none")]
-    pub health_status: Option<XmHealthStatus>,
+    pub health_status: Option<PrimeXmHealthStatus>,
     /// Equity ratio.
     #[serde(rename = "equity_ratio", skip_serializing_if = "Option::is_none")]
     pub equity_ratio: Option<String>,
@@ -83,10 +83,16 @@ pub struct CrossMarginPrimeMarginSummary {
     #[serde(rename = "deficit_ratio", skip_serializing_if = "Option::is_none")]
     pub deficit_ratio: Option<String>,
     #[serde(rename = "margin_thresholds", skip_serializing_if = "Option::is_none")]
-    pub margin_thresholds: Option<Box<XmMarginCallThresholds>>,
+    pub margin_thresholds: Option<Box<PrimeXmMarginCallThresholds>>,
     /// FCM excess available to return.
     #[serde(rename = "fcm_excess_available_to_return", skip_serializing_if = "Option::is_none")]
     pub fcm_excess_available_to_return: Option<String>,
+    /// Total account equity in USD after pending withdrawals, before collateral caps and cash-equivalent haircuts.
+    #[serde(rename = "raw_account_equity", skip_serializing_if = "Option::is_none")]
+    pub raw_account_equity: Option<String>,
+    /// Total account equity in USD after pending withdrawals and collateral caps, before cash-equivalent haircuts.
+    #[serde(rename = "pre_haircut_account_equity", skip_serializing_if = "Option::is_none")]
+    pub pre_haircut_account_equity: Option<String>,
 }
 impl CrossMarginPrimeMarginSummary {
     /// Cross-margin account summary and nested breakdowns.
@@ -114,6 +120,8 @@ impl CrossMarginPrimeMarginSummary {
             deficit_ratio: None,
             margin_thresholds: None,
             fcm_excess_available_to_return: None,
+            raw_account_equity: None,
+            pre_haircut_account_equity: None,
         }
     }
 }

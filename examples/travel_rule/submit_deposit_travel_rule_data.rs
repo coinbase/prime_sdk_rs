@@ -27,9 +27,9 @@ use std::env;
  * ./run_example.sh travel_rule/submit_deposit_travel_rule_data -- <transaction_id>
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

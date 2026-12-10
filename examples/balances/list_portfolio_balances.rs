@@ -15,9 +15,11 @@
  */
 // #docs operationId: PrimeRESTAPI_GetPortfolioBalances
 // #docs operationName: List Portfolio Balances
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::balances::{BalancesService, ListPortfolioBalancesRequest},
+    utils::PaginatedList,
 };
 use std::env;
 
@@ -27,10 +29,10 @@ use std::env;
  * ./run_example.sh balances/list_portfolio_balances                    # Use PORTFOLIO_ID from .env
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get portfolio ID from command line argument or environment variable (required)
     let portfolio_id = if let Some(arg) = env::args().nth(1) {
@@ -38,11 +40,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("PORTFOLIO_ID").map_err(|_| {
-            "PORTFOLIO_ID not provided as command line argument or found in .env file. \
+        env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh balances/list_portfolio_balances -- <portfolio_id> \
-            or set PORTFOLIO_ID in your .env file."
-        })?
+            or set PORTFOLIO_ID in your .env file.")?
     };
 
     println!("🚀 Creating PrimeClient...");
@@ -61,9 +61,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
             for balance in response.items() {
                 println!(
-                    "  - Symbol: {}, Available: {}",
+                    "  - Symbol: {}, Amount: {}, Holds: {}",
                     balance.symbol.as_deref().unwrap_or("N/A"),
-                    balance.available_balance.as_deref().unwrap_or("N/A")
+                    balance.amount.as_deref().unwrap_or("N/A"),
+                    balance.holds.as_deref().unwrap_or("N/A"),
                 );
             }
 

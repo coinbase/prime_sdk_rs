@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum AddressBookType {
-    #[serde(rename = "ADDRESS_BOOK_TYPE_UNSPECIFIED")]
-    AddressBookTypeUnspecified,
     #[serde(rename = "ADDRESS_BOOK_TYPE_ADDRESS")]
     AddressBookTypeAddress,
     #[serde(rename = "ADDRESS_BOOK_TYPE_COUNTERPARTY_ID")]
@@ -29,7 +27,6 @@ pub enum AddressBookType {
 impl std::fmt::Display for AddressBookType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::AddressBookTypeUnspecified => write!(f, "ADDRESS_BOOK_TYPE_UNSPECIFIED"),
             Self::AddressBookTypeAddress => write!(f, "ADDRESS_BOOK_TYPE_ADDRESS"),
             Self::AddressBookTypeCounterpartyId => write!(f, "ADDRESS_BOOK_TYPE_COUNTERPARTY_ID"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for AddressBookType {
 }
 impl Default for AddressBookType {
     fn default() -> AddressBookType {
-        Self::AddressBookTypeUnspecified
+        Self::AddressBookTypeAddress
     }
 }

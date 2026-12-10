@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_CreateWallet
 // #docs operationName: Create Wallet
+use anyhow::Context;
 use prime_sdk_rs::services::{CreateWalletRequest, WalletsService};
 use prime_sdk_rs::types::generated::generated::wallet_type::WalletType;
 use prime_sdk_rs::PrimeClient;
@@ -27,13 +28,11 @@ use uuid::Uuid;
  * ./run_example.sh examples/wallets/create_wallet -- ETH  # Use ETH as symbol
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     // Accept symbol as a command-line argument, default to ETH
     let symbol = env::args().nth(1).unwrap_or_else(|| "ETH".to_string());

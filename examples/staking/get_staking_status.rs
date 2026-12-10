@@ -24,9 +24,9 @@ use std::env;
  * ./run_example.sh staking/get_staking_status
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let prime_client = PrimeClient::new()?;
     let service = StakingService::new(prime_client);

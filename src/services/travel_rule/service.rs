@@ -13,12 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-use crate::client::PrimeClient;
-use crate::error::HttpResult;
-use crate::types::generated::generated::{
-    get_transaction_travel_rule_data_response::GetTransactionTravelRuleDataResponse as GeneratedGetTransactionTravelRuleDataResponse,
-    submit_deposit_travel_rule_data_response::SubmitDepositTravelRuleDataResponse as GeneratedSubmitDepositTravelRuleDataResponse,
-};
+use std::sync::Arc;
+
 use core_rs::http_client::HttpClient;
 use core_rs::http_method::HttpMethod;
 use core_rs::http_request::HttpRequest;
@@ -27,45 +23,56 @@ use super::types::{
     GetTransactionTravelRuleDataRequest, GetTransactionTravelRuleDataResponse,
     SubmitDepositTravelRuleDataRequest, SubmitDepositTravelRuleDataResponse,
 };
+use crate::client::PrimeClient;
+use crate::error::{HttpError, PrimeResult};
+use crate::types::generated::generated::{
+    get_transaction_travel_rule_data_response::GetTransactionTravelRuleDataResponse as GeneratedGetTransactionTravelRuleDataResponse,
+    submit_deposit_travel_rule_data_response::SubmitDepositTravelRuleDataResponse as GeneratedSubmitDepositTravelRuleDataResponse,
+};
 
+/// Service for interacting with travel rule compliance endpoints.
+#[derive(Clone)]
 pub struct TravelRuleService {
-    client: Box<dyn HttpClient>,
+    client: Arc<dyn HttpClient>,
 }
 
 impl TravelRuleService {
+    /// Creates a new [`TravelRuleService`] with the given [`PrimeClient`].
     pub fn new(prime_client: PrimeClient) -> Self {
         Self {
             client: prime_client.into_http_client(),
         }
     }
 
+    /// Retrieves travel rule data for a transaction.
     pub async fn get_transaction_travel_rule_data(
         &self,
         request: GetTransactionTravelRuleDataRequest,
-    ) -> HttpResult<GetTransactionTravelRuleDataResponse> {
+    ) -> PrimeResult<GetTransactionTravelRuleDataResponse> {
         let path = format!(
             "portfolios/{}/transactions/{}/travel_rule",
             request.portfolio_id, request.transaction_id
         );
         let req = HttpRequest::new(HttpMethod::Get, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+            .map_err(|e| HttpError::Custom(e.to_string()))?;
         let resp = self.client.execute(req).await?;
         let response: GeneratedGetTransactionTravelRuleDataResponse = resp.json().await?;
         Ok(response)
     }
 
+    /// Submits travel rule data for a deposit transaction.
     pub async fn submit_deposit_travel_rule_data(
         &self,
         request: SubmitDepositTravelRuleDataRequest,
-    ) -> HttpResult<SubmitDepositTravelRuleDataResponse> {
+    ) -> PrimeResult<SubmitDepositTravelRuleDataResponse> {
         let path = format!(
             "portfolios/{}/transactions/{}/travel_rule/deposit",
             request.portfolio_id, request.transaction_id
         );
-        let json_body = serde_json::to_value(&request.body)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?;
+        let json_body =
+            serde_json::to_value(&request.body).map_err(|e| HttpError::Custom(e.to_string()))?;
         let req = HttpRequest::new(HttpMethod::Post, &path)
-            .map_err(|e| crate::error::HttpError::Custom(e.to_string()))?
+            .map_err(|e| HttpError::Custom(e.to_string()))?
             .with_json_body(json_body);
         let resp = self.client.execute(req).await?;
         let response: GeneratedSubmitDepositTravelRuleDataResponse = resp.json().await?;

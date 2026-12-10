@@ -14,11 +14,13 @@
  * limitations under the License.
  */
 use crate::types::generated::generated::{
-    candles_granularity::CandlesGranularity,
+    candles_granularity::CandlesGranularity, contract_expiry_type::ContractExpiryType,
+    expiring_contract_status::ExpiringContractStatus,
     get_candles_response::GetCandlesResponse as GeneratedGetCandlesResponse,
     get_portfolio_products_response::GetPortfolioProductsResponse,
     paginated_response::PaginatedResponse, product::Product,
-    product_permissions::ProductPermissions, sort_direction::SortDirection,
+    product_permissions::ProductPermissions, product_type::ProductType,
+    sort_direction::SortDirection,
 };
 use crate::utils::PaginationParams;
 
@@ -59,7 +61,7 @@ impl ListPortfolioProductsResponse {
     pub fn get_by_id(&self, product_id: &str) -> Option<&Product> {
         self.products
             .iter()
-            .find(|product| product.id.as_ref().map_or(false, |id| id == product_id))
+            .find(|product| product.id.as_deref() == Some(product_id))
     }
 
     /// Get products that have RFQ details
@@ -75,9 +77,10 @@ impl ListPortfolioProductsResponse {
         self.products
             .iter()
             .filter(|product| {
-                product.permissions.as_ref().map_or(false, |permissions| {
-                    permissions.iter().any(|p| p == &permission)
-                })
+                product
+                    .permissions
+                    .as_ref()
+                    .is_some_and(|permissions| permissions.contains(&permission))
             })
             .collect()
     }
@@ -116,19 +119,25 @@ impl ListPortfolioProductsResponse {
 pub struct ListPortfolioProductsRequest {
     pub portfolio_id: String,
     pub pagination: PaginationParams,
+    pub product_type: Option<ProductType>,
+    pub contract_expiry_type: Option<ContractExpiryType>,
+    pub expiring_contract_status: Option<ExpiringContractStatus>,
 }
 
 impl ListPortfolioProductsRequest {
     /// Create a new request to list products for a portfolio
-    pub fn new(portfolio_id: &str) -> Self {
+    pub fn new(portfolio_id: impl Into<String>) -> Self {
         Self {
-            portfolio_id: portfolio_id.to_string(),
+            portfolio_id: portfolio_id.into(),
             pagination: PaginationParams::new(),
+            product_type: None,
+            contract_expiry_type: None,
+            expiring_contract_status: None,
         }
     }
 
     /// Set the cursor for pagination
-    pub fn with_cursor(mut self, cursor: &str) -> Self {
+    pub fn with_cursor(mut self, cursor: impl Into<String>) -> Self {
         self.pagination = self.pagination.with_cursor(cursor);
         self
     }
@@ -145,6 +154,27 @@ impl ListPortfolioProductsRequest {
             SortDirection::Desc => "DESC",
             SortDirection::Asc => "ASC",
         });
+        self
+    }
+
+    /// Filter by product type (SPOT, FUTURE, OPTION, BASIS)
+    pub fn with_product_type(mut self, product_type: ProductType) -> Self {
+        self.product_type = Some(product_type);
+        self
+    }
+
+    /// Filter by contract expiry type
+    pub fn with_contract_expiry_type(mut self, contract_expiry_type: ContractExpiryType) -> Self {
+        self.contract_expiry_type = Some(contract_expiry_type);
+        self
+    }
+
+    /// Filter by expiring contract status
+    pub fn with_expiring_contract_status(
+        mut self,
+        expiring_contract_status: ExpiringContractStatus,
+    ) -> Self {
+        self.expiring_contract_status = Some(expiring_contract_status);
         self
     }
 }

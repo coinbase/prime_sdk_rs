@@ -26,9 +26,9 @@ use std::env;
  * ./run_example.sh transactions/list_advanced_transfer_transactions -- <advanced_transfer_id>
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

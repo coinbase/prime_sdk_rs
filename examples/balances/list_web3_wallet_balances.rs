@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_ListWeb3WalletBalances
 // #docs operationName: List Web3 Wallet Balances
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::balances::{BalancesService, ListWeb3WalletBalancesRequest},
@@ -27,15 +28,13 @@ use std::env;
  * ./run_example.sh balances/list_web3_wallet_balances                  # Use WEB3_WALLET_ID from .env
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     // Get wallet ID from command line argument or environment variable (required)
     let wallet_id = if let Some(arg) = env::args().nth(1) {
@@ -43,11 +42,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("WEB3_WALLET_ID").map_err(|_| {
-            "WEB3_WALLET_ID not provided as command line argument or found in .env file. \
+        env::var("WEB3_WALLET_ID").context("WEB3_WALLET_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh balances/list_web3_wallet_balances -- <wallet_id> \
-            or set WEB3_WALLET_ID in your .env file."
-        })?
+            or set WEB3_WALLET_ID in your .env file.")?
     };
 
     println!("🚀 Creating PrimeClient...");
@@ -67,7 +64,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("✅ Successfully retrieved web3 wallet balances");
             println!("Total web3 balances: {}", response.count());
 
-            for balance in response.items() {
+            for balance in response.balances() {
                 println!("Balance: {:#?}", balance);
             }
 

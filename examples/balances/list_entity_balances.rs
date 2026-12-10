@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_ListEntityBalances
 // #docs operationName: List Entity Balances
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::balances::{BalancesService, ListEntityBalancesRequest},
@@ -28,10 +29,10 @@ use std::env;
  * ./run_example.sh balances/list_entity_balances                  # Use ENTITY_ID from .env
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get entity ID from command line argument or environment variable (required)
     let entity_id = if let Some(arg) = env::args().nth(1) {
@@ -39,11 +40,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         arg
     } else {
         // Fall back to environment variable
-        env::var("ENTITY_ID").map_err(|_| {
-            "ENTITY_ID not provided as command line argument or found in .env file. \
+        env::var("ENTITY_ID").context("ENTITY_ID not provided as command line argument or found in .env file. \
             Usage: ./run_example.sh balances/list_entity_balances -- <entity_id> \
-            or set ENTITY_ID in your .env file."
-        })?
+            or set ENTITY_ID in your .env file.")?
     };
 
     println!("🚀 Creating PrimeClient...");
@@ -62,9 +61,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
             for balance in response.items() {
                 println!(
-                    "  - Symbol: {}, Available: {}",
+                    "  - Symbol: {}, Long: {}, Short: {}",
                     balance.symbol.as_deref().unwrap_or("N/A"),
-                    balance.available_balance.as_deref().unwrap_or("N/A")
+                    balance.long_amount.as_deref().unwrap_or("N/A"),
+                    balance.short_amount.as_deref().unwrap_or("N/A"),
                 );
             }
 

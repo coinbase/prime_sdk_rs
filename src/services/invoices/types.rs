@@ -28,7 +28,10 @@ use crate::utils::PaginatedList;
 pub struct ListInvoicesRequest {
     pub entity_id: String,
     pub state: Option<InvoiceState>,
+    pub states: Option<Vec<InvoiceState>>,
     pub year: Option<i32>,
+    pub billing_year: Option<i32>,
+    pub billing_month: Option<i32>,
     pub limit: Option<i32>,
     pub cursor: Option<String>,
 }
@@ -39,21 +42,42 @@ impl ListInvoicesRequest {
         Self {
             entity_id: entity_id.into(),
             state: None,
+            states: None,
             year: None,
+            billing_year: None,
+            billing_month: None,
             limit: None,
             cursor: None,
         }
     }
 
-    /// Filter by invoice state
+    /// Filter by a single invoice state
     pub fn with_state(mut self, state: InvoiceState) -> Self {
         self.state = Some(state);
         self
     }
 
-    /// Filter by year
+    /// Filter by multiple invoice states
+    pub fn with_states(mut self, states: Vec<InvoiceState>) -> Self {
+        self.states = Some(states);
+        self
+    }
+
+    /// Filter by billing year
     pub fn with_year(mut self, year: i32) -> Self {
         self.year = Some(year);
+        self
+    }
+
+    /// Filter by billing year
+    pub fn with_billing_year(mut self, billing_year: i32) -> Self {
+        self.billing_year = Some(billing_year);
+        self
+    }
+
+    /// Filter by billing month (1-12)
+    pub fn with_billing_month(mut self, billing_month: i32) -> Self {
+        self.billing_month = Some(billing_month);
         self
     }
 

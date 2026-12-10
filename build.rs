@@ -13,13 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-use convert_case::Casing;
-use regex::Regex;
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
-// Configuration constants
+use convert_case::Casing;
+use regex::Regex;
+
 const MODELS_DIR: &str = "api_spec/types/src/models";
 const GENERATED_DIR: &str = "src/generated";
 
@@ -66,6 +67,32 @@ const TYPE_OVERRIDES: &[(&str, &str)] = &[
     ("ActivityType", "PrimeActivityType"),
 ];
 
+static TYPE_DEF_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"pub (struct|enum|union) ([A-Za-z0-9_]+)").expect("valid regex"));
+static IDENTIFIER_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\b([A-Z][A-Za-z0-9_]*)\b").expect("valid regex"));
+static ENUM_VARIANT_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"Self::([A-Z][A-Za-z0-9_]*)").expect("valid regex"));
+static DOC_COMMENT_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"///.*\n|/\*.*?\*/").expect("valid regex"));
+static FIELD_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"pub\s+(?:r#)?[a-zA-Z_][a-zA-Z0-9_]*\s*:\s*([A-Z][A-Za-z0-9_]*)")
+        .expect("valid regex")
+});
+static GENERIC_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"<([A-Z][A-Za-z0-9_]*)>").expect("valid regex"));
+static RETURN_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"->\s*([A-Z][A-Za-z0-9_]*)").expect("valid regex"));
+static VAR_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"let\s+[a-zA-Z_][a-zA-Z0-9_]*\s*:\s*([A-Z][A-Za-z0-9_]*)").expect("valid regex")
+});
+static PARAM_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\(\s*[a-zA-Z_][a-zA-Z0-9_]*\s*:\s*([A-Z][A-Za-z0-9_]*)").expect("valid regex")
+});
+static PARAM_LIST_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r",\s*[a-zA-Z_][a-zA-Z0-9_]*\s*:\s*([A-Z][A-Za-z0-9_]*)").expect("valid regex")
+});
+
 fn main() {
     println!("cargo:rerun-if-changed=api_spec/prime-public-api-spec.json");
     println!("cargo:rerun-if-changed=api_spec/types/src/models");
@@ -75,7 +102,7 @@ fn main() {
     if Path::new(MODELS_DIR).exists() {
         if let Err(e) = process_generated_types() {
             panic!(
-                "Error processing generated types: {e}. Run 'make generate-types' to refresh OpenAPI output."
+                "Error processing generated types: {e}. Run 'cargo make generate-types' to refresh OpenAPI output."
             );
         }
         return;
@@ -83,18 +110,18 @@ fn main() {
 
     if has_committed_generated_types() {
         println!(
-            "cargo:warning=Using committed types in {GENERATED_DIR} (run 'make generate-types' to regenerate from OpenAPI)"
+            "cargo:warning=Using committed types in {GENERATED_DIR} (run 'cargo make generate-types' to regenerate from OpenAPI)"
         );
         return;
     }
 
     panic!(
         "OpenAPI model output not found at {MODELS_DIR} and no committed types in {GENERATED_DIR}. \
-         Run 'make generate-types' before building."
+         Run 'cargo make generate-types' before building."
     );
 }
 
-/// True when src/generated/mod.rs lists a full module tree (e.g. crates.io publish without api_spec/types).
+/// True when `src/generated/mod.rs` lists a full module tree (e.g., crates.io publish without `api_spec/types`).
 fn has_committed_generated_types() -> bool {
     let mod_rs_path = Path::new(GENERATED_DIR).join("mod.rs");
     let generated_types_path = Path::new("src/generated_types.rs");
@@ -106,7 +133,7 @@ fn has_committed_generated_types() -> bool {
     let Ok(mod_rs) = fs::read_to_string(&mod_rs_path) else {
         return false;
     };
-    let Ok(generated_types) = fs::read_to_string(&generated_types_path) else {
+    let Ok(generated_types) = fs::read_to_string(generated_types_path) else {
         return false;
     };
 
@@ -132,20 +159,25 @@ fn process_generated_types() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let type_overrides = build_type_overrides();
-    let type_to_module = build_type_mapping(&type_overrides)?;
+    let override_regexes = build_override_regexes(&type_overrides)?;
+    let model_paths = collect_model_paths(Path::new(MODELS_DIR))?;
+    let type_to_module = build_type_mapping(&model_paths, &type_overrides)?;
     let mut written_modules = HashSet::new();
     let mut mod_rs_content = create_mod_rs_header();
 
-    process_model_files(
-        &type_overrides,
-        &type_to_module,
-        &mut written_modules,
-        &mut mod_rs_content,
-    )?;
+    for path in &model_paths {
+        process_single_model_file(
+            path,
+            &type_overrides,
+            &override_regexes,
+            &type_to_module,
+            &mut written_modules,
+            &mut mod_rs_content,
+        )?;
+    }
 
+    prune_stale_generated_files(generated_dir, &written_modules)?;
     write_output_files(&mod_rs_content)?;
-
-    // Fix PrimeActivityType references in custody-related files
     fix_custody_activity_type_references()?;
 
     println!("cargo:rerun-if-changed=src/generated_types.rs");
@@ -153,31 +185,79 @@ fn process_generated_types() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+fn prune_stale_generated_files(
+    generated_dir: &Path,
+    written_modules: &HashSet<String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    for entry in fs::read_dir(generated_dir)? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        if stem != "mod" && !written_modules.contains(stem) {
+            fs::remove_file(&path)?;
+        }
+    }
+    Ok(())
+}
+
 fn build_type_overrides() -> HashMap<&'static str, &'static str> {
-    TYPE_OVERRIDES.iter().cloned().collect()
+    TYPE_OVERRIDES.iter().copied().collect()
+}
+
+fn build_override_regexes(
+    type_overrides: &HashMap<&'static str, &'static str>,
+) -> Result<Vec<(&'static str, &'static str, Regex)>, regex::Error> {
+    type_overrides
+        .iter()
+        .map(|(&original, &override_name)| {
+            let pattern = format!(r"\b{}\b", regex::escape(original));
+            Ok((original, override_name, Regex::new(&pattern)?))
+        })
+        .collect()
 }
 
 fn should_skip_model(filename: &str) -> bool {
-    filename == "google_protobuf_any" || filename == "google_rpc_status"
+    // Error response payloads all share the same shape handled by `crate::error::ApiErrorResponse`.
+    filename == "google_protobuf_any"
+        || filename == "google_rpc_status"
+        || filename.ends_with("_error_response")
+        || filename.ends_with("_subcode")
+        || filename.ends_with("_error_code")
+}
+
+fn collect_model_paths(models_dir: &Path) -> Result<Vec<PathBuf>, Box<dyn std::error::Error>> {
+    let mut paths = Vec::new();
+    for entry in fs::read_dir(models_dir)? {
+        let path = entry?.path();
+        let Some(extension) = path.extension() else {
+            continue;
+        };
+        if extension != "rs" {
+            continue;
+        }
+        let Some(filename) = path.file_stem().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        if !should_skip_model(filename) {
+            paths.push(path);
+        }
+    }
+    paths.sort();
+    Ok(paths)
 }
 
 fn build_type_mapping(
+    model_paths: &[PathBuf],
     type_overrides: &HashMap<&str, &str>,
 ) -> Result<HashMap<String, String>, Box<dyn std::error::Error>> {
     let mut type_to_module = HashMap::new();
-    let models_dir = Path::new(MODELS_DIR);
 
-    for entry in fs::read_dir(models_dir)? {
-        let entry = entry?;
-        if let Some(extension) = entry.path().extension() {
-            if extension == "rs" {
-                let path = entry.path();
-                let filename = path.file_stem().unwrap().to_str().unwrap();
-                if !should_skip_model(filename) {
-                    process_type_mapping_file(&path, type_overrides, &mut type_to_module)?;
-                }
-            }
-        }
+    for path in model_paths {
+        process_type_mapping_file(path, type_overrides, &mut type_to_module)?;
     }
 
     Ok(type_to_module)
@@ -188,24 +268,22 @@ fn process_type_mapping_file(
     type_overrides: &HashMap<&str, &str>,
     type_to_module: &mut HashMap<String, String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let original_filename = path.file_stem().unwrap().to_str().unwrap();
+    let original_filename = path
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .ok_or("model file missing valid UTF-8 stem")?;
     let simplified_name = simplify_filename(original_filename);
     let content = fs::read_to_string(path)?;
 
-    let re = Regex::new(r"pub (struct|enum|union) ([A-Za-z0-9_]+)")?;
-    for cap in re.captures_iter(&content) {
-        let original_type_name = cap[2].to_string();
-        let simplified_type_name = apply_type_override(&original_type_name, type_overrides);
-        let module_name = if type_overrides.contains_key(original_type_name.as_str()) {
+    for cap in TYPE_DEF_RE.captures_iter(&content) {
+        let original_type_name = &cap[2];
+        let simplified_type_name = apply_type_override(original_type_name, type_overrides);
+        let module_name = if type_overrides.contains_key(original_type_name) {
             simplified_type_name.to_case(convert_case::Case::Snake)
         } else {
             simplified_name.clone()
         };
 
-        println!(
-            "Mapping type {} -> {} (module: {})",
-            original_type_name, simplified_type_name, module_name
-        );
         type_to_module.insert(simplified_type_name, module_name);
     }
 
@@ -237,8 +315,7 @@ fn strip_type_prefixes(type_name: &str) -> String {
 }
 
 fn strip_type_prefixes_from_identifiers(content: &str) -> String {
-    let identifier_re = Regex::new(r"\b([A-Z][A-Za-z0-9_]*)\b").unwrap();
-    identifier_re
+    IDENTIFIER_RE
         .replace_all(content, |caps: &regex::Captures| {
             let stripped = strip_type_prefixes(&caps[1]);
             if stripped.is_empty() {
@@ -253,7 +330,7 @@ fn strip_type_prefixes_from_identifiers(content: &str) -> String {
 fn apply_type_override(type_name: &str, type_overrides: &HashMap<&str, &str>) -> String {
     type_overrides
         .get(type_name)
-        .map(|s| s.to_string())
+        .map(|s| (*s).to_string())
         .unwrap_or_else(|| strip_type_prefixes(type_name))
 }
 
@@ -261,7 +338,7 @@ fn create_mod_rs_header() -> String {
     let mut content = String::new();
     content.push_str("/* Auto-generated types from OpenAPI specification\n");
     content.push_str("* DO NOT EDIT - This file is generated automatically\n");
-    content.push_str("* Run 'make generate-types' to regenerate this file\n\n");
+    content.push_str("* Run 'cargo make generate-types' to regenerate this file\n\n");
     content.push_str(" * Copyright 2025-present Coinbase Global, Inc.\n");
     content.push_str(" *\n");
     content.push_str(" * This file is generated by Openapi Generator https://github.com/openapitools/openapi-generator\n");
@@ -284,49 +361,23 @@ fn create_mod_rs_header() -> String {
     content
 }
 
-fn process_model_files(
-    type_overrides: &HashMap<&str, &str>,
-    type_to_module: &HashMap<String, String>,
-    written_modules: &mut HashSet<String>,
-    mod_rs_content: &mut String,
-) -> Result<(), Box<dyn std::error::Error>> {
-    let models_dir = Path::new(MODELS_DIR);
-
-    for entry in fs::read_dir(models_dir)? {
-        let entry = entry?;
-        if let Some(extension) = entry.path().extension() {
-            if extension == "rs" {
-                let path = entry.path();
-                let filename = path.file_stem().unwrap().to_str().unwrap();
-                if !should_skip_model(filename) {
-                    process_single_model_file(
-                        &path,
-                        type_overrides,
-                        type_to_module,
-                        written_modules,
-                        mod_rs_content,
-                    )?;
-                }
-            }
-        }
-    }
-
-    Ok(())
-}
-
 fn process_single_model_file(
     path: &Path,
     type_overrides: &HashMap<&str, &str>,
+    override_regexes: &[(&str, &str, Regex)],
     type_to_module: &HashMap<String, String>,
     written_modules: &mut HashSet<String>,
     mod_rs_content: &mut String,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let original_filename = path.file_stem().unwrap().to_str().unwrap();
+    let original_filename = path
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .ok_or("model file missing valid UTF-8 stem")?;
     let simplified_name = simplify_filename(original_filename);
     let content = fs::read_to_string(path)?;
 
     let override_defined = find_override_definition(&content, type_overrides);
-    let processed_content = process_file_content(&content, type_overrides, original_filename);
+    let processed_content = process_file_content(&content, override_regexes, original_filename);
     let processed_content_final = replace_qualified_paths(&processed_content, type_to_module);
 
     let defined_types = find_defined_types(&processed_content_final);
@@ -340,17 +391,18 @@ fn process_single_model_file(
 
     let final_output = build_final_output(&use_statements, &processed_content_final);
     let final_module_name = determine_module_name(
-        &override_defined,
+        override_defined.as_deref(),
         &processed_content_final,
         &simplified_name,
         type_overrides,
     );
 
     if override_defined.is_some() || !written_modules.contains(&final_module_name) {
-        let output_file = Path::new(GENERATED_DIR).join(format!("{}.rs", final_module_name));
+        let output_file = Path::new(GENERATED_DIR).join(format!("{final_module_name}.rs"));
         fs::write(&output_file, final_output)?;
-        mod_rs_content.push_str(&format!("pub mod {};\n", final_module_name));
-        written_modules.insert(final_module_name);
+        if written_modules.insert(final_module_name.clone()) {
+            mod_rs_content.push_str(&format!("pub mod {final_module_name};\n"));
+        }
     }
 
     Ok(())
@@ -358,9 +410,9 @@ fn process_single_model_file(
 
 fn find_override_definition(content: &str, type_overrides: &HashMap<&str, &str>) -> Option<String> {
     for (original, override_name) in type_overrides {
-        if content.contains(&format!("pub struct {}", original))
-            || content.contains(&format!("pub enum {}", original))
-            || content.contains(&format!("pub union {}", original))
+        if content.contains(&format!("pub struct {original}"))
+            || content.contains(&format!("pub enum {original}"))
+            || content.contains(&format!("pub union {original}"))
         {
             return Some(override_name.to_case(convert_case::Case::Snake));
         }
@@ -370,44 +422,37 @@ fn find_override_definition(content: &str, type_overrides: &HashMap<&str, &str>)
 
 fn process_file_content(
     content: &str,
-    type_overrides: &HashMap<&str, &str>,
+    override_regexes: &[(&str, &str, Regex)],
     filename: &str,
 ) -> String {
     let mut processed_content = String::new();
     let mut skip_openapi_header = false;
 
     for line in content.lines() {
-        // Check if we're entering the OpenAPI Generator header comment block
         if line.trim() == "/*" {
             skip_openapi_header = true;
             continue;
         }
 
-        // Check if we're exiting the OpenAPI Generator header comment block
         if skip_openapi_header && line.trim() == "*/" {
             skip_openapi_header = false;
             continue;
         }
 
-        // Skip all lines while we're inside the OpenAPI Generator header comment block
-        if skip_openapi_header {
-            continue;
-        }
-
-        if should_skip_line(line) {
+        if skip_openapi_header || should_skip_line(line) {
             continue;
         }
 
         let mut processed_line = apply_line_transformations(line);
-        processed_line = apply_type_overrides_to_line(&processed_line, type_overrides);
+        processed_line = apply_type_overrides_to_line(&processed_line, override_regexes);
 
         if !processed_line.trim().is_empty() {
             processed_content.push_str(&processed_line);
-            processed_content.push_str("\n");
+            processed_content.push('\n');
         }
     }
 
-    // Special case: custody activity type uses CustodyActivityType instead of PrimeActivityType
+    // Custody activity type uses CustodyActivityType instead of PrimeActivityType
     if (filename == "coinbase_period_custody_period_api_period_activity_type"
         || filename == "coinbase_custody_api_activity_type")
         && processed_content.contains("pub enum PrimeActivityType")
@@ -425,7 +470,7 @@ fn process_file_content(
         processed_content =
             processed_content.replace("-> PrimeActivityType", "-> CustodyActivityType");
     }
-    // For all custody files, replace references to PrimeActivityType with CustodyActivityType
+
     if is_custody_model(filename) {
         processed_content = processed_content.replace("PrimeActivityType", "CustodyActivityType");
     }
@@ -434,11 +479,12 @@ fn process_file_content(
 }
 
 fn should_skip_line(line: &str) -> bool {
-    line.trim().starts_with("pub mod")
-        || line.trim().starts_with("use ")
-        || line.trim().starts_with("extern crate")
-        || line.trim().is_empty()
-        || line.trim() == "///"
+    let trimmed = line.trim();
+    trimmed.starts_with("pub mod")
+        || trimmed.starts_with("use ")
+        || trimmed.starts_with("extern crate")
+        || trimmed.is_empty()
+        || trimmed == "///"
 }
 
 fn apply_line_transformations(line: &str) -> String {
@@ -451,35 +497,28 @@ fn is_custody_model(filename: &str) -> bool {
         || filename.starts_with("coinbase_custody_api_")
 }
 
-fn apply_type_overrides_to_line(line: &str, type_overrides: &HashMap<&str, &str>) -> String {
+fn apply_type_overrides_to_line(line: &str, override_regexes: &[(&str, &str, Regex)]) -> String {
     let mut processed_line = line.to_string();
 
-    for (original, override_name) in type_overrides {
+    for (original, override_name, re) in override_regexes {
         if processed_line.contains(original) {
-            println!(
-                "Replacing {} with {} in line: {}",
-                original,
-                override_name,
-                line.trim()
-            );
+            processed_line = re.replace_all(&processed_line, *override_name).into_owned();
         }
-        let pattern = format!(r"\b{}\b", regex::escape(original));
-        let re = Regex::new(&pattern).unwrap();
-        processed_line = re.replace_all(&processed_line, *override_name).to_string();
     }
 
     processed_line
 }
 
 fn replace_qualified_paths(content: &str, type_to_module: &HashMap<String, String>) -> String {
+    if !content.contains("crate::types::generated::generated::") {
+        return content.to_string();
+    }
+
     let mut processed_content = content.to_string();
 
     for (type_name, module) in type_to_module {
-        let fq_path_module = format!(
-            "crate::types::generated::generated::{}::{}",
-            module, type_name
-        );
-        let fq_path_direct = format!("crate::types::generated::generated::{}", type_name);
+        let fq_path_module = format!("crate::types::generated::generated::{module}::{type_name}");
+        let fq_path_direct = format!("crate::types::generated::generated::{type_name}");
 
         if processed_content.contains(&fq_path_module) {
             processed_content = processed_content.replace(&fq_path_module, type_name);
@@ -493,14 +532,27 @@ fn replace_qualified_paths(content: &str, type_to_module: &HashMap<String, Strin
 }
 
 fn find_defined_types(content: &str) -> HashSet<String> {
-    let mut defined_types = HashSet::new();
-    let def_re = Regex::new(r"pub (struct|enum|union) ([A-Za-z0-9_]+)").unwrap();
+    TYPE_DEF_RE
+        .captures_iter(content)
+        .map(|cap| cap[2].to_string())
+        .collect()
+}
 
-    for cap in def_re.captures_iter(content) {
-        defined_types.insert(cap[2].to_string());
+struct TypeRefContext<'a> {
+    known_types: HashSet<&'a str>,
+    type_to_module: &'a HashMap<String, String>,
+    simplified_name: &'a str,
+    defined_types: &'a HashSet<String>,
+    enum_variants: HashSet<String>,
+}
+
+impl TypeRefContext<'_> {
+    fn should_add(&self, type_name: &str) -> bool {
+        self.known_types.contains(type_name)
+            && self.type_to_module[type_name] != self.simplified_name
+            && !self.defined_types.contains(type_name)
+            && !self.enum_variants.contains(type_name)
     }
-
-    defined_types
 }
 
 fn find_referenced_types(
@@ -510,304 +562,53 @@ fn find_referenced_types(
     defined_types: &HashSet<String>,
 ) -> HashSet<String> {
     let mut referenced_types = HashSet::new();
-    let known_types: HashSet<_> = type_to_module.keys().collect();
+    let ctx = TypeRefContext {
+        known_types: type_to_module.keys().map(String::as_str).collect(),
+        type_to_module,
+        simplified_name,
+        defined_types,
+        enum_variants: collect_enum_variants(content),
+    };
 
-    // Collect enum variant names to exclude them
-    let enum_variants = collect_enum_variants(content);
+    let content_without_docs = DOC_COMMENT_RE.replace_all(content, "");
 
-    // Remove documentation comments to prevent false positives
-    let content_without_docs = remove_documentation_comments(content);
+    for re in [
+        &*FIELD_RE,
+        &*GENERIC_RE,
+        &*RETURN_RE,
+        &*VAR_RE,
+        &*PARAM_RE,
+        &*PARAM_LIST_RE,
+    ] {
+        for cap in re.captures_iter(&content_without_docs) {
+            let type_name = &cap[1];
+            if ctx.should_add(type_name) {
+                referenced_types.insert(type_name.to_string());
+            }
+        }
+    }
 
-    // Apply various regex patterns to find actual type references
-    find_type_references_in_fields(
-        &content_without_docs,
-        &known_types,
-        type_to_module,
-        simplified_name,
-        defined_types,
-        &enum_variants,
-        &mut referenced_types,
-    );
-    find_type_references_in_generics(
-        &content_without_docs,
-        &known_types,
-        type_to_module,
-        simplified_name,
-        defined_types,
-        &enum_variants,
-        &mut referenced_types,
-    );
-    find_type_references_in_returns(
-        &content_without_docs,
-        &known_types,
-        type_to_module,
-        simplified_name,
-        defined_types,
-        &enum_variants,
-        &mut referenced_types,
-    );
-    find_type_references_in_variables(
-        &content_without_docs,
-        &known_types,
-        type_to_module,
-        simplified_name,
-        defined_types,
-        &enum_variants,
-        &mut referenced_types,
-    );
-    find_type_references_in_parameters(
-        &content_without_docs,
-        &known_types,
-        type_to_module,
-        simplified_name,
-        defined_types,
-        &enum_variants,
-        &mut referenced_types,
-    );
-    find_type_references_in_parameter_lists(
-        &content_without_docs,
-        &known_types,
-        type_to_module,
-        simplified_name,
-        defined_types,
-        &enum_variants,
-        &mut referenced_types,
-    );
-    find_type_references_direct(
-        &content_without_docs,
-        &known_types,
-        type_to_module,
-        simplified_name,
-        defined_types,
-        &enum_variants,
-        &mut referenced_types,
-    );
+    for cap in IDENTIFIER_RE.captures_iter(&content_without_docs) {
+        let type_name = &cap[1];
+        if ctx.should_add(type_name) && !referenced_types.contains(type_name) {
+            let escaped = regex::escape(type_name);
+            if let Ok(context_re) = Regex::new(&format!(
+                r":\s*{escaped}\b|<\s*{escaped}\s*>|->\s*{escaped}\b"
+            )) && context_re.is_match(&content_without_docs)
+            {
+                referenced_types.insert(type_name.to_string());
+            }
+        }
+    }
 
     referenced_types
 }
 
 fn collect_enum_variants(content: &str) -> HashSet<String> {
-    let mut enum_variants = HashSet::new();
-    let enum_variant_re = Regex::new(r"Self::([A-Z][A-Za-z0-9_]*)").unwrap();
-
-    for cap in enum_variant_re.captures_iter(content) {
-        enum_variants.insert(cap[1].to_string());
-    }
-
-    enum_variants
-}
-
-fn remove_documentation_comments(content: &str) -> String {
-    let doc_comment_re = Regex::new(r"///.*\n|/\*.*?\*/").unwrap();
-    doc_comment_re.replace_all(content, "").to_string()
-}
-
-fn find_type_references_in_fields(
-    content: &str,
-    known_types: &HashSet<&String>,
-    type_to_module: &HashMap<String, String>,
-    simplified_name: &str,
-    defined_types: &HashSet<String>,
-    enum_variants: &HashSet<String>,
-    referenced_types: &mut HashSet<String>,
-) {
-    let field_re =
-        Regex::new(r"pub\s+(?:r#)?[a-zA-Z_][a-zA-Z0-9_]*\s*:\s*([A-Z][A-Za-z0-9_]*)").unwrap();
-
-    for cap in field_re.captures_iter(content) {
-        let type_name = cap[1].to_string();
-        if should_add_type_reference(
-            &type_name,
-            known_types,
-            type_to_module,
-            simplified_name,
-            defined_types,
-            enum_variants,
-        ) {
-            referenced_types.insert(type_name);
-        }
-    }
-}
-
-fn find_type_references_in_generics(
-    content: &str,
-    known_types: &HashSet<&String>,
-    type_to_module: &HashMap<String, String>,
-    simplified_name: &str,
-    defined_types: &HashSet<String>,
-    enum_variants: &HashSet<String>,
-    referenced_types: &mut HashSet<String>,
-) {
-    let generic_re = Regex::new(r"<([A-Z][A-Za-z0-9_]*)>").unwrap();
-
-    for cap in generic_re.captures_iter(content) {
-        let type_name = cap[1].to_string();
-        if should_add_type_reference(
-            &type_name,
-            known_types,
-            type_to_module,
-            simplified_name,
-            defined_types,
-            enum_variants,
-        ) {
-            referenced_types.insert(type_name);
-        }
-    }
-}
-
-fn find_type_references_in_returns(
-    content: &str,
-    known_types: &HashSet<&String>,
-    type_to_module: &HashMap<String, String>,
-    simplified_name: &str,
-    defined_types: &HashSet<String>,
-    enum_variants: &HashSet<String>,
-    referenced_types: &mut HashSet<String>,
-) {
-    let return_re = Regex::new(r"->\s*([A-Z][A-Za-z0-9_]*)").unwrap();
-
-    for cap in return_re.captures_iter(content) {
-        let type_name = cap[1].to_string();
-        if should_add_type_reference(
-            &type_name,
-            known_types,
-            type_to_module,
-            simplified_name,
-            defined_types,
-            enum_variants,
-        ) {
-            referenced_types.insert(type_name);
-        }
-    }
-}
-
-fn find_type_references_in_variables(
-    content: &str,
-    known_types: &HashSet<&String>,
-    type_to_module: &HashMap<String, String>,
-    simplified_name: &str,
-    defined_types: &HashSet<String>,
-    enum_variants: &HashSet<String>,
-    referenced_types: &mut HashSet<String>,
-) {
-    let var_re = Regex::new(r"let\s+[a-zA-Z_][a-zA-Z0-9_]*\s*:\s*([A-Z][A-Za-z0-9_]*)").unwrap();
-
-    for cap in var_re.captures_iter(content) {
-        let type_name = cap[1].to_string();
-        if should_add_type_reference(
-            &type_name,
-            known_types,
-            type_to_module,
-            simplified_name,
-            defined_types,
-            enum_variants,
-        ) {
-            referenced_types.insert(type_name);
-        }
-    }
-}
-
-fn find_type_references_in_parameters(
-    content: &str,
-    known_types: &HashSet<&String>,
-    type_to_module: &HashMap<String, String>,
-    simplified_name: &str,
-    defined_types: &HashSet<String>,
-    enum_variants: &HashSet<String>,
-    referenced_types: &mut HashSet<String>,
-) {
-    let param_re = Regex::new(r"\(\s*[a-zA-Z_][a-zA-Z0-9_]*\s*:\s*([A-Z][A-Za-z0-9_]*)").unwrap();
-
-    for cap in param_re.captures_iter(content) {
-        let type_name = cap[1].to_string();
-        if should_add_type_reference(
-            &type_name,
-            known_types,
-            type_to_module,
-            simplified_name,
-            defined_types,
-            enum_variants,
-        ) {
-            referenced_types.insert(type_name);
-        }
-    }
-}
-
-fn find_type_references_in_parameter_lists(
-    content: &str,
-    known_types: &HashSet<&String>,
-    type_to_module: &HashMap<String, String>,
-    simplified_name: &str,
-    defined_types: &HashSet<String>,
-    enum_variants: &HashSet<String>,
-    referenced_types: &mut HashSet<String>,
-) {
-    let param_list_re =
-        Regex::new(r",\s*[a-zA-Z_][a-zA-Z0-9_]*\s*:\s*([A-Z][A-Za-z0-9_]*)").unwrap();
-
-    for cap in param_list_re.captures_iter(content) {
-        let type_name = cap[1].to_string();
-        if should_add_type_reference(
-            &type_name,
-            known_types,
-            type_to_module,
-            simplified_name,
-            defined_types,
-            enum_variants,
-        ) {
-            referenced_types.insert(type_name);
-        }
-    }
-}
-
-fn find_type_references_direct(
-    content: &str,
-    known_types: &HashSet<&String>,
-    type_to_module: &HashMap<String, String>,
-    simplified_name: &str,
-    defined_types: &HashSet<String>,
-    enum_variants: &HashSet<String>,
-    referenced_types: &mut HashSet<String>,
-) {
-    let direct_re = Regex::new(r"\b([A-Z][A-Za-z0-9_]*)\b").unwrap();
-
-    for cap in direct_re.captures_iter(content) {
-        let type_name = cap[1].to_string();
-        if should_add_type_reference(
-            &type_name,
-            known_types,
-            type_to_module,
-            simplified_name,
-            defined_types,
-            enum_variants,
-        ) && !referenced_types.contains(&type_name)
-        {
-            let context_re = Regex::new(&format!(
-                r":\s*{}\b|<\s*{}\s*>|->\s*{}\b",
-                regex::escape(&type_name),
-                regex::escape(&type_name),
-                regex::escape(&type_name)
-            ))
-            .unwrap();
-            if context_re.is_match(content) {
-                referenced_types.insert(type_name);
-            }
-        }
-    }
-}
-
-fn should_add_type_reference(
-    type_name: &str,
-    known_types: &HashSet<&String>,
-    type_to_module: &HashMap<String, String>,
-    simplified_name: &str,
-    defined_types: &HashSet<String>,
-    enum_variants: &HashSet<String>,
-) -> bool {
-    known_types.contains(&type_name.to_string())
-        && type_to_module[type_name] != simplified_name
-        && !defined_types.contains(type_name)
-        && !enum_variants.contains(type_name)
+    ENUM_VARIANT_RE
+        .captures_iter(content)
+        .map(|cap| cap[1].to_string())
+        .collect()
 }
 
 fn build_use_statements(
@@ -815,18 +616,15 @@ fn build_use_statements(
     type_to_module: &HashMap<String, String>,
     defined_types: &HashSet<String>,
 ) -> String {
-    let mut use_lines = Vec::new();
-
-    for type_name in referenced_types {
-        if !defined_types.contains(type_name) {
-            if let Some(module) = type_to_module.get(type_name) {
-                use_lines.push(format!(
-                    "use crate::types::generated::generated::{}::{};\n",
-                    module, type_name
-                ));
-            }
-        }
-    }
+    let mut use_lines: Vec<String> = referenced_types
+        .iter()
+        .filter(|type_name| !defined_types.contains(*type_name))
+        .filter_map(|type_name| {
+            type_to_module.get(type_name).map(|module| {
+                format!("use crate::types::generated::generated::{module}::{type_name};\n")
+            })
+        })
+        .collect();
 
     use_lines.sort();
     use_lines.concat()
@@ -858,10 +656,13 @@ fn build_final_output(use_statements: &str, processed_content: &str) -> String {
     final_output.push_str(" * limitations under the License.\n");
     final_output.push_str(" */\n\n");
     final_output.push_str("use serde::{Deserialize, Serialize};\n");
+    if processed_content.contains("#[serde_as") {
+        final_output.push_str("use serde_with::serde_as;\n");
+    }
 
     if !use_statements.is_empty() {
         final_output.push_str(use_statements);
-        final_output.push_str("\n");
+        final_output.push('\n');
     }
 
     final_output.push_str(processed_content);
@@ -869,41 +670,32 @@ fn build_final_output(use_statements: &str, processed_content: &str) -> String {
 }
 
 fn determine_module_name(
-    override_defined: &Option<String>,
+    override_defined: Option<&str>,
     processed_content: &str,
     simplified_name: &str,
     type_overrides: &HashMap<&str, &str>,
 ) -> String {
-    override_defined.clone().unwrap_or_else(|| {
-        let contains_override_definition = type_overrides.values().any(|override_name| {
-            processed_content.contains(&format!("pub struct {}", override_name))
-                || processed_content.contains(&format!("pub enum {}", override_name))
-        });
+    if let Some(name) = override_defined {
+        return name.to_string();
+    }
 
-        if contains_override_definition {
-            if let Some(override_name) = type_overrides.values().find(|override_name| {
-                processed_content.contains(&format!("pub struct {}", override_name))
-                    || processed_content.contains(&format!("pub enum {}", override_name))
-            }) {
-                override_name.to_case(convert_case::Case::Snake)
-            } else {
-                simplified_name.to_string()
-            }
-        } else {
-            simplified_name.to_string()
-        }
-    })
+    if let Some(override_name) = type_overrides.values().find(|override_name| {
+        processed_content.contains(&format!("pub struct {override_name}"))
+            || processed_content.contains(&format!("pub enum {override_name}"))
+    }) {
+        override_name.to_case(convert_case::Case::Snake)
+    } else {
+        simplified_name.to_string()
+    }
 }
 
 fn write_output_files(mod_rs_content: &str) -> Result<(), Box<dyn std::error::Error>> {
-    // Write mod.rs file
     let mod_rs_file = Path::new(GENERATED_DIR).join("mod.rs");
     fs::write(&mod_rs_file, mod_rs_content)?;
 
-    // Create generated_types.rs that re-exports the generated module
     let generated_types_content = "/* Auto-generated types from OpenAPI specification\n\
                                   * DO NOT EDIT - This file is generated automatically\n\
-                                  * Run 'make generate-types' to regenerate this file\n\
+                                  * Run 'cargo make generate-types' to regenerate this file\n\
                                   */\n\n\
                                   pub mod generated;\n";
 
@@ -921,28 +713,26 @@ fn fix_custody_activity_type_references() -> Result<(), Box<dyn std::error::Erro
     }
 
     for entry in fs::read_dir(generated_dir)? {
-        let entry = entry?;
-        let path = entry.path();
-        if let Some(extension) = path.extension() {
-            if extension == "rs" {
-                let filename = path.file_stem().unwrap().to_str().unwrap();
-                // Only process custody-related files that might reference PrimeActivityType
-                if filename.contains("address_book") {
-                    let content = fs::read_to_string(&path)?;
-                    // Simple string replacement to fix the type reference
-                    let fixed_content = content.replace(
-                        "prime_activity_type::PrimeActivityType",
-                        "custody_activity_type::CustodyActivityType",
-                    );
-                    let fixed_content = fixed_content.replace(
-                        "activity_type: PrimeActivityType",
-                        "activity_type: CustodyActivityType",
-                    );
-                    if content != fixed_content {
-                        fs::write(&path, fixed_content)?;
-                        println!("Fixed PrimeActivityType references in {}", filename);
-                    }
-                }
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let Some(filename) = path.file_stem().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        if filename.contains("address_book") {
+            let content = fs::read_to_string(&path)?;
+            let fixed_content = content
+                .replace(
+                    "prime_activity_type::PrimeActivityType",
+                    "custody_activity_type::CustodyActivityType",
+                )
+                .replace(
+                    "activity_type: PrimeActivityType",
+                    "activity_type: CustodyActivityType",
+                );
+            if content != fixed_content {
+                fs::write(&path, fixed_content)?;
             }
         }
     }

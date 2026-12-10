@@ -60,6 +60,12 @@ pub struct AddressBookListRequest {
     pub sort_direction: Option<SortDirection>,
 }
 
+impl Default for AddressBookListRequest {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl AddressBookListRequest {
     pub fn new() -> Self {
         Self {
@@ -96,6 +102,8 @@ impl AddressBookListRequest {
 #[derive(Debug, Clone)]
 pub struct ListAddressBookRequest {
     pub portfolio_id: String,
+    pub currency_symbol: Option<String>,
+    pub search: Option<String>,
     pub pagination: AddressBookListRequest,
 }
 
@@ -103,8 +111,20 @@ impl ListAddressBookRequest {
     pub fn new(portfolio_id: impl Into<String>) -> Self {
         Self {
             portfolio_id: portfolio_id.into(),
+            currency_symbol: None,
+            search: None,
             pagination: AddressBookListRequest::new(),
         }
+    }
+
+    pub fn with_currency_symbol(mut self, currency_symbol: impl Into<String>) -> Self {
+        self.currency_symbol = Some(currency_symbol.into());
+        self
+    }
+
+    pub fn with_search(mut self, search: impl Into<String>) -> Self {
+        self.search = Some(search.into());
+        self
     }
 
     // Delegate pagination methods to the inner struct
@@ -229,7 +249,7 @@ impl CreateAddressBookEntryResponse {
         self.num_approvals_remaining
     }
 
-    pub fn activity_id(&self) -> &String {
+    pub fn activity_id(&self) -> &str {
         &self.activity_id
     }
 }

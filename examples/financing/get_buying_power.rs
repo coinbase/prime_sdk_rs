@@ -29,9 +29,9 @@ use std::process;
  * Requires PORTFOLIO_ID env var. Optionally takes base and quote currency as CLI args, otherwise uses BASE_CURRENCY and QUOTE_CURRENCY env vars. Defaults: BTC/ETH.
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let args: Vec<String> = env::args().collect();
     let portfolio_id = env::var("PORTFOLIO_ID").unwrap_or_else(|_| {

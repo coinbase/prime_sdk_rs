@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetPortfolioUsers
 // #docs operationName: List Portfolio Users
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::users::{ListPortfolioUsersRequest, UsersService},
@@ -28,15 +29,13 @@ use std::env;
  * ./run_example.sh examples/users/list_portfolio_users  # Use PORTFOLIO_ID from .env
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

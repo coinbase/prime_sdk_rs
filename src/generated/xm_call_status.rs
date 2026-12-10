@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// - CALL_STATUS_OPEN: Margin call is open and not expired  - CALL_STATUS_AGED: Margin call is open and it is expired  - CALL_STATUS_SETTLED: Margin call is fully settled  - CALL_STATUS_CANCELED: Margin call was canceled by Credit Risk
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum XmCallStatus {
-    #[serde(rename = "XM_CALL_STATUS_UNSPECIFIED")]
-    XmCallStatusUnspecified,
     #[serde(rename = "CALL_STATUS_OPEN")]
     CallStatusOpen,
     #[serde(rename = "CALL_STATUS_AGED")]
@@ -35,7 +33,6 @@ pub enum XmCallStatus {
 impl std::fmt::Display for XmCallStatus {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::XmCallStatusUnspecified => write!(f, "XM_CALL_STATUS_UNSPECIFIED"),
             Self::CallStatusOpen => write!(f, "CALL_STATUS_OPEN"),
             Self::CallStatusAged => write!(f, "CALL_STATUS_AGED"),
             Self::CallStatusSettled => write!(f, "CALL_STATUS_SETTLED"),
@@ -45,6 +42,6 @@ impl std::fmt::Display for XmCallStatus {
 }
 impl Default for XmCallStatus {
     fn default() -> XmCallStatus {
-        Self::XmCallStatusUnspecified
+        Self::CallStatusOpen
     }
 }

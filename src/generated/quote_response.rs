@@ -32,6 +32,9 @@ pub struct QuoteResponse {
     /// Echo of the quote_duration_ms supplied in the request. 0 if the client did not supply a value, in which case the server applies the default of 3000 ms (3 seconds).
     #[serde(rename = "quote_duration_ms", skip_serializing_if = "Option::is_none")]
     pub quote_duration_ms: Option<String>,
+    /// Buy Exact order flag
+    #[serde(rename = "is_buy_exact", skip_serializing_if = "Option::is_none")]
+    pub is_buy_exact: Option<bool>,
 }
 impl QuoteResponse {
     pub fn new() -> QuoteResponse {
@@ -42,6 +45,7 @@ impl QuoteResponse {
             order_total: None,
             price_inclusive_of_fees: None,
             quote_duration_ms: None,
+            is_buy_exact: None,
         }
     }
 }

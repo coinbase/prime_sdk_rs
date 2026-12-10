@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum EstimateType {
-    #[serde(rename = "UNSPECIFIED")]
-    Unspecified,
     #[serde(rename = "LIVE")]
     Live,
     #[serde(rename = "INTERIM")]
@@ -29,7 +27,6 @@ pub enum EstimateType {
 impl std::fmt::Display for EstimateType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::Unspecified => write!(f, "UNSPECIFIED"),
             Self::Live => write!(f, "LIVE"),
             Self::Interim => write!(f, "INTERIM"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for EstimateType {
 }
 impl Default for EstimateType {
     fn default() -> EstimateType {
-        Self::Unspecified
+        Self::Live
     }
 }

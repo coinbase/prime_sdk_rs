@@ -15,10 +15,10 @@
  */
 // #docs operationId: PrimeRESTAPI_GetEntityAssets
 // #docs operationName: List Entity Assets
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::assets::{AssetsService, ListEntityAssetsRequest},
-    utils::PaginatedList,
 };
 use std::env;
 
@@ -27,12 +27,12 @@ use std::env;
  * ./run_example.sh assets/list_entity_assets
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
 
     // Load environment variables from .env file
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
 
@@ -44,9 +44,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let assets_service = AssetsService::new(prime_client);
 
     // Get entity ID from environment variable (required)
-    let entity_id = env::var("ENTITY_ID").map_err(|_| {
-        "ENTITY_ID environment variable is required. Please set it in your .env file."
-    })?;
+    let entity_id = env::var("ENTITY_ID").context("ENTITY_ID environment variable is required. Please set it in your .env file.")?;
 
     println!("📋 Fetching assets for entity: {}", entity_id);
 
@@ -57,8 +55,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Ok(response) => {
             println!("✅ Successfully retrieved {} assets", response.count());
 
-            // Display first few assets using PaginatedList trait
-            for (i, asset) in response.items().iter().enumerate() {
+            // Display first few assets
+            for (i, asset) in response.assets().iter().enumerate() {
                 println!("\n📋 Asset {}: {:#?}", i + 1, asset);
             }
 

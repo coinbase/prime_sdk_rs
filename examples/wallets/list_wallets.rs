@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetWallets
 // #docs operationName: List Portfolio Wallets
+use anyhow::Context;
 use prime_sdk_rs::services::{ListWalletsRequest, WalletsService};
 use prime_sdk_rs::PrimeClient;
 use std::env;
@@ -25,13 +26,11 @@ use std::env;
  * ./run_example.sh examples/wallets/list_wallets -- <cursor>  # Use cursor for pagination
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID not found in .env file. Please set PORTFOLIO_ID in your .env file.")?;
 
     // Accept optional cursor as a command-line argument
     let cursor = env::args().nth(1);

@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum FcmMarginCallState {
-    #[serde(rename = "FCM_MARGIN_CALL_STATE_UNSPECIFIED")]
-    FcmMarginCallStateUnspecified,
     #[serde(rename = "FCM_MARGIN_CALL_STATE_CLOSED")]
     FcmMarginCallStateClosed,
     #[serde(rename = "FCM_MARGIN_CALL_STATE_ROLLED_OVER")]
@@ -33,7 +31,6 @@ pub enum FcmMarginCallState {
 impl std::fmt::Display for FcmMarginCallState {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::FcmMarginCallStateUnspecified => write!(f, "FCM_MARGIN_CALL_STATE_UNSPECIFIED"),
             Self::FcmMarginCallStateClosed => write!(f, "FCM_MARGIN_CALL_STATE_CLOSED"),
             Self::FcmMarginCallStateRolledOver => write!(f, "FCM_MARGIN_CALL_STATE_ROLLED_OVER"),
             Self::FcmMarginCallStateDefault => write!(f, "FCM_MARGIN_CALL_STATE_DEFAULT"),
@@ -43,6 +40,6 @@ impl std::fmt::Display for FcmMarginCallState {
 }
 impl Default for FcmMarginCallState {
     fn default() -> FcmMarginCallState {
-        Self::FcmMarginCallStateUnspecified
+        Self::FcmMarginCallStateClosed
     }
 }

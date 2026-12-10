@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum FcmMarginCallType {
-    #[serde(rename = "FCM_MARGIN_CALL_TYPE_UNSPECIFIED")]
-    FcmMarginCallTypeUnspecified,
     #[serde(rename = "FCM_MARGIN_CALL_TYPE_URGENT")]
     FcmMarginCallTypeUrgent,
     #[serde(rename = "FCM_MARGIN_CALL_TYPE_REGULAR")]
@@ -29,7 +27,6 @@ pub enum FcmMarginCallType {
 impl std::fmt::Display for FcmMarginCallType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::FcmMarginCallTypeUnspecified => write!(f, "FCM_MARGIN_CALL_TYPE_UNSPECIFIED"),
             Self::FcmMarginCallTypeUrgent => write!(f, "FCM_MARGIN_CALL_TYPE_URGENT"),
             Self::FcmMarginCallTypeRegular => write!(f, "FCM_MARGIN_CALL_TYPE_REGULAR"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for FcmMarginCallType {
 }
 impl Default for FcmMarginCallType {
     fn default() -> FcmMarginCallType {
-        Self::FcmMarginCallTypeUnspecified
+        Self::FcmMarginCallTypeUrgent
     }
 }

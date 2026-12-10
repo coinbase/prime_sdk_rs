@@ -19,7 +19,7 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateATransferBetweenTwoWallets {
-    /// The amount in whole units to send
+    /// The amount in whole units to transfer. For example, \"1.50\" represents 1.5 of the wallet's asset.  Examples:  - \"100\"  - \"1.123456\" (precision varies by asset; USDC, for example, supports up to 6 decimal places)  - \"0.50\"
     #[serde(rename = "amount")]
     pub amount: String,
     /// The UUID of the destination wallet

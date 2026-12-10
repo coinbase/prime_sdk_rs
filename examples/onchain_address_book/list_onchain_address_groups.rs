@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_ListOnchainAddressGroups
 // #docs operationName: List Onchain Address Groups
+use anyhow::Context;
 use prime_sdk_rs::client::PrimeClient;
 use prime_sdk_rs::services::onchain_address_groups::{
     types::ListOnchainAddressGroupsRequest, OnchainAddressGroupsService,
@@ -26,17 +27,15 @@ use std::env;
  * ./run_example.sh examples/onchain_address_book/list_onchain_address_groups
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
 
     // Load environment variables from .env file
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get portfolio ID from environment variable (required)
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID environment variable is required. Please set it in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID environment variable is required. Please set it in your .env file.")?;
 
     println!("🚀 Creating PrimeClient...");
     let client = PrimeClient::new()?;

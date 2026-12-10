@@ -15,6 +15,7 @@
  */
 // #docs operationId: PrimeRESTAPI_GetOrderFills
 // #docs operationName: List Order Fills
+use anyhow::Context;
 use prime_sdk_rs::{
     client::PrimeClient,
     services::orders::{ListOrderFillsRequest, OrdersService},
@@ -28,18 +29,16 @@ use std::env;
  * ./run_example.sh orders/list_order_fills -- <order_id> [cursor]
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;
     println!("✅ PrimeClient created successfully!");
 
     let orders_service = OrdersService::new(prime_client);
-    let portfolio_id = env::var("PORTFOLIO_ID").map_err(|_| {
-        "PORTFOLIO_ID environment variable is required. Please set it in your .env file."
-    })?;
+    let portfolio_id = env::var("PORTFOLIO_ID").context("PORTFOLIO_ID environment variable is required. Please set it in your .env file.")?;
     let mut args = env::args().skip(1);
     let order_id = args.next().expect("order_id argument required");
     let cursor_arg = args.next();

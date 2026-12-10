@@ -19,8 +19,6 @@
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum NetworkType {
-    #[serde(rename = "NETWORK_TYPE_UNSPECIFIED")]
-    NetworkTypeUnspecified,
     #[serde(rename = "NETWORK_TYPE_EVM")]
     NetworkTypeEvm,
     #[serde(rename = "NETWORK_TYPE_SOLANA")]
@@ -29,7 +27,6 @@ pub enum NetworkType {
 impl std::fmt::Display for NetworkType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::NetworkTypeUnspecified => write!(f, "NETWORK_TYPE_UNSPECIFIED"),
             Self::NetworkTypeEvm => write!(f, "NETWORK_TYPE_EVM"),
             Self::NetworkTypeSolana => write!(f, "NETWORK_TYPE_SOLANA"),
         }
@@ -37,6 +34,6 @@ impl std::fmt::Display for NetworkType {
 }
 impl Default for NetworkType {
     fn default() -> NetworkType {
-        Self::NetworkTypeUnspecified
+        Self::NetworkTypeEvm
     }
 }

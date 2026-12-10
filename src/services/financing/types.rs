@@ -18,18 +18,23 @@ use crate::types::generated::generated::{
     create_new_locates_request::CreateNewLocatesRequest as GeneratedCreateNewLocatesRequest,
     create_new_locates_response::CreateNewLocatesResponse as GeneratedCreateNewLocatesResponse,
     existing_locate::ExistingLocate,
+    get_conversion_fees_response::GetConversionFeesResponse as GeneratedGetConversionFeesResponse,
     get_cross_margin_overview_response::GetCrossMarginOverviewResponse as GeneratedGetCrossMarginOverviewResponse,
     get_cross_margin_prime_overview_response::GetCrossMarginPrimeOverviewResponse as GeneratedGetCrossMarginPrimeOverviewResponse,
     get_cross_margin_risk_parameters_response::GetCrossMarginRiskParametersResponse as GeneratedGetCrossMarginRiskParametersResponse,
     get_market_data_response::GetMarketDataResponse as GeneratedGetMarketDataResponse,
+    get_rewards_rate_response::GetRewardsRateResponse as GeneratedGetRewardsRateResponse,
+    get_xm_liquidation_response::GetXmLiquidationResponse as GeneratedGetXmLiquidationResponse,
     list_financing_eligible_assets_response::ListFinancingEligibleAssetsResponse as GeneratedListFinancingEligibleAssetsResponse,
     list_tf_obligations_response::ListTfObligationsResponse as GeneratedListTfObligationsResponse,
+    list_xm_liquidations_response::ListXmLiquidationsResponse as GeneratedListXmLiquidationsResponse,
     locate::Locate, margin_information::MarginInformation,
     margin_summary_historical::MarginSummaryHistorical,
-    post_trade_credit_information::PostTradeCreditInformation,
-    set_funding_settings_request::SetFundingSettingsRequest as GeneratedSetFundingSettingsRequest,
-    set_funding_settings_response::SetFundingSettingsResponse as GeneratedSetFundingSettingsResponse,
-    tiered_pricing_fee::TieredPricingFee, withdrawal_power::WithdrawalPower,
+    post_trade_credit_information::PostTradeCreditInformation, sort_direction::SortDirection,
+    tiered_pricing_fee::TieredPricingFee,
+    update_funding_settings_request::UpdateFundingSettingsRequest as GeneratedUpdateFundingSettingsRequest,
+    update_funding_settings_response::UpdateFundingSettingsResponse as GeneratedUpdateFundingSettingsResponse,
+    withdrawal_power::WithdrawalPower, xm_liquidation_status::XmLiquidationStatus,
 };
 
 // ============================================================================
@@ -499,7 +504,7 @@ impl GetCrossMarginPrimeOverviewRequest {
 }
 pub type GetCrossMarginPrimeOverviewResponse = GeneratedGetCrossMarginPrimeOverviewResponse;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct ListFinancingEligibleAssetsRequest;
 impl ListFinancingEligibleAssetsRequest {
     pub fn new() -> Self {
@@ -524,27 +529,205 @@ pub type ListTfObligationsResponse = GeneratedListTfObligationsResponse;
 #[derive(Debug, Clone)]
 pub struct GetMarketDataRequest {
     pub entity_id: String,
+    pub cursor: Option<String>,
+    pub limit: Option<u32>,
+    pub sort_direction: Option<SortDirection>,
 }
 impl GetMarketDataRequest {
     pub fn new(entity_id: impl Into<String>) -> Self {
         Self {
             entity_id: entity_id.into(),
+            cursor: None,
+            limit: None,
+            sort_direction: None,
         }
+    }
+
+    pub fn with_cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+
+    pub fn with_limit(mut self, limit: u32) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+
+    pub fn with_sort_direction(mut self, sort_direction: SortDirection) -> Self {
+        self.sort_direction = Some(sort_direction);
+        self
     }
 }
 pub type GetMarketDataResponse = GeneratedGetMarketDataResponse;
 
 #[derive(Debug, Clone)]
-pub struct SetFundingSettingsRequest {
+pub struct UpdateFundingSettingsRequest {
     pub entity_id: String,
-    pub body: GeneratedSetFundingSettingsRequest,
+    pub body: GeneratedUpdateFundingSettingsRequest,
 }
-impl SetFundingSettingsRequest {
-    pub fn new(entity_id: impl Into<String>, body: GeneratedSetFundingSettingsRequest) -> Self {
+impl UpdateFundingSettingsRequest {
+    pub fn new(entity_id: impl Into<String>, body: GeneratedUpdateFundingSettingsRequest) -> Self {
         Self {
             entity_id: entity_id.into(),
             body,
         }
     }
 }
-pub type SetFundingSettingsResponse = GeneratedSetFundingSettingsResponse;
+pub type UpdateFundingSettingsResponse = GeneratedUpdateFundingSettingsResponse;
+
+#[deprecated(
+    since = "0.4.0",
+    note = "renamed upstream to `UpdateFundingSettingsRequest`"
+)]
+pub type SetFundingSettingsRequest = UpdateFundingSettingsRequest;
+
+#[deprecated(
+    since = "0.4.0",
+    note = "renamed upstream to `UpdateFundingSettingsResponse`"
+)]
+pub type SetFundingSettingsResponse = UpdateFundingSettingsResponse;
+
+#[derive(Debug, Clone, Default)]
+pub struct GetConversionFeesRequest;
+impl GetConversionFeesRequest {
+    pub fn new() -> Self {
+        Self
+    }
+}
+pub type GetConversionFeesResponse = GeneratedGetConversionFeesResponse;
+
+#[derive(Debug, Clone)]
+pub struct GetXmLiquidationRequest {
+    pub entity_id: String,
+    pub liquidation_id: Option<String>,
+}
+impl GetXmLiquidationRequest {
+    pub fn new(entity_id: impl Into<String>) -> Self {
+        Self {
+            entity_id: entity_id.into(),
+            liquidation_id: None,
+        }
+    }
+
+    pub fn with_liquidation_id(mut self, liquidation_id: impl Into<String>) -> Self {
+        self.liquidation_id = Some(liquidation_id.into());
+        self
+    }
+}
+pub type GetXmLiquidationResponse = GeneratedGetXmLiquidationResponse;
+
+#[derive(Debug, Clone)]
+pub struct ListXmLiquidationsRequest {
+    pub entity_id: String,
+    pub cursor: Option<String>,
+    pub limit: Option<u32>,
+    pub sort_direction: Option<SortDirection>,
+    pub status: Option<XmLiquidationStatus>,
+    pub start_time: Option<String>,
+    pub end_time: Option<String>,
+}
+impl ListXmLiquidationsRequest {
+    pub fn new(entity_id: impl Into<String>) -> Self {
+        Self {
+            entity_id: entity_id.into(),
+            cursor: None,
+            limit: None,
+            sort_direction: None,
+            status: None,
+            start_time: None,
+            end_time: None,
+        }
+    }
+
+    pub fn with_cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+
+    pub fn with_limit(mut self, limit: u32) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+
+    pub fn with_sort_direction(mut self, sort_direction: SortDirection) -> Self {
+        self.sort_direction = Some(sort_direction);
+        self
+    }
+
+    pub fn with_status(mut self, status: XmLiquidationStatus) -> Self {
+        self.status = Some(status);
+        self
+    }
+
+    pub fn with_start_time(mut self, start_time: impl Into<String>) -> Self {
+        self.start_time = Some(start_time.into());
+        self
+    }
+
+    pub fn with_end_time(mut self, end_time: impl Into<String>) -> Self {
+        self.end_time = Some(end_time.into());
+        self
+    }
+}
+pub type ListXmLiquidationsResponse = GeneratedListXmLiquidationsResponse;
+
+#[derive(Debug, Clone)]
+pub struct GetEntityRewardsRateRequest {
+    pub entity_id: String,
+}
+impl GetEntityRewardsRateRequest {
+    pub fn new(entity_id: impl Into<String>) -> Self {
+        Self {
+            entity_id: entity_id.into(),
+        }
+    }
+}
+pub type GetEntityRewardsRateResponse = GeneratedGetRewardsRateResponse;
+
+#[derive(Debug, Clone)]
+pub struct GetPortfolioRewardsRateRequest {
+    pub portfolio_id: String,
+}
+impl GetPortfolioRewardsRateRequest {
+    pub fn new(portfolio_id: impl Into<String>) -> Self {
+        Self {
+            portfolio_id: portfolio_id.into(),
+        }
+    }
+}
+pub type GetPortfolioRewardsRateResponse = GeneratedGetRewardsRateResponse;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn get_market_data_request_builders_set_pagination_fields() {
+        let req = GetMarketDataRequest::new("entity-1")
+            .with_cursor("next")
+            .with_limit(50)
+            .with_sort_direction(SortDirection::Asc);
+
+        assert_eq!(req.entity_id, "entity-1");
+        assert_eq!(req.cursor.as_deref(), Some("next"));
+        assert_eq!(req.limit, Some(50));
+        assert_eq!(req.sort_direction, Some(SortDirection::Asc));
+    }
+
+    #[test]
+    fn list_xm_liquidations_request_builders_set_filter_fields() {
+        let req = ListXmLiquidationsRequest::new("entity-1")
+            .with_status(XmLiquidationStatus::XmLiquidationStatusLiquidating)
+            .with_start_time("2026-01-01T00:00:00Z")
+            .with_end_time("2026-01-02T00:00:00Z")
+            .with_limit(25);
+
+        assert_eq!(
+            req.status,
+            Some(XmLiquidationStatus::XmLiquidationStatusLiquidating)
+        );
+        assert_eq!(req.start_time.as_deref(), Some("2026-01-01T00:00:00Z"));
+        assert_eq!(req.end_time.as_deref(), Some("2026-01-02T00:00:00Z"));
+        assert_eq!(req.limit, Some(25));
+    }
+}

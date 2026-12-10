@@ -17,8 +17,8 @@
  */
 
 use serde::{Deserialize, Serialize};
-/// AdvancedTransferState : AdvancedTransferState represents the lifecycle state of an advanced transfer.
-/// AdvancedTransferState represents the lifecycle state of an advanced transfer.
+/// AdvancedTransferState : AdvancedTransferState represents the lifecycle state of an advanced transfer.   - ADVANCED_TRANSFER_STATE_MATCHED: The counterparties have matched. Settlement has not started. Happy path is CREATED, MATCHED, PROCESSING, DONE.
+/// AdvancedTransferState represents the lifecycle state of an advanced transfer.   - ADVANCED_TRANSFER_STATE_MATCHED: The counterparties have matched. Settlement has not started. Happy path is CREATED, MATCHED, PROCESSING, DONE.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum AdvancedTransferState {
     #[serde(rename = "ADVANCED_TRANSFER_STATE_CREATED")]
@@ -33,6 +33,10 @@ pub enum AdvancedTransferState {
     AdvancedTransferStateFailed,
     #[serde(rename = "ADVANCED_TRANSFER_STATE_EXPIRED")]
     AdvancedTransferStateExpired,
+    #[serde(rename = "ADVANCED_TRANSFER_STATE_REJECTED")]
+    AdvancedTransferStateRejected,
+    #[serde(rename = "ADVANCED_TRANSFER_STATE_MATCHED")]
+    AdvancedTransferStateMatched,
 }
 impl std::fmt::Display for AdvancedTransferState {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -43,6 +47,8 @@ impl std::fmt::Display for AdvancedTransferState {
             Self::AdvancedTransferStateCancelled => write!(f, "ADVANCED_TRANSFER_STATE_CANCELLED"),
             Self::AdvancedTransferStateFailed => write!(f, "ADVANCED_TRANSFER_STATE_FAILED"),
             Self::AdvancedTransferStateExpired => write!(f, "ADVANCED_TRANSFER_STATE_EXPIRED"),
+            Self::AdvancedTransferStateRejected => write!(f, "ADVANCED_TRANSFER_STATE_REJECTED"),
+            Self::AdvancedTransferStateMatched => write!(f, "ADVANCED_TRANSFER_STATE_MATCHED"),
         }
     }
 }

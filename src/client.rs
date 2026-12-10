@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright 2025-present Coinbase Global, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,63 +13,57 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-use crate::constants::*;
-use crate::credentials::AuthInterceptor;
-use crate::debug::DebugInterceptor;
-use core_rs::http_client::{HttpClient, ReqwestClient};
-use core_rs::http_headers::HttpHeaders;
+
+//! Configured HTTP client wrapper for Coinbase Prime API requests.
+
+use std::ops::Deref;
 use std::sync::Arc;
 
-/// A configured HTTP client for interacting with the Coinbase Prime API
+use core_rs::http_client::{HttpClient, ReqwestClient};
+use core_rs::http_headers::HttpHeaders;
+
+use crate::constants::{API_BASE_PATH, USER_AGENT};
+use crate::credentials::AuthInterceptor;
+use crate::debug::DebugInterceptor;
+use crate::error::PrimeError;
+
+/// A configured, cheaply cloneable HTTP client for interacting with the Coinbase Prime API.
 ///
-/// This struct encapsulates the HTTP client configuration including:
-/// - Authentication credentials
-/// - Base URL and headers
-/// - Debug logging
-/// - Request interceptors
+/// This struct wraps an `Arc<dyn HttpClient>` configured with:
+/// - Authentication credentials and HMAC signing interceptor
+/// - Base URL and default `User-Agent` header
+/// - Optional debug request logging
 ///
-/// # Example
+/// # Examples
 ///
-/// ```rust
+/// ```rust,no_run
 /// use prime_sdk_rs::client::PrimeClient;
 ///
 /// #[tokio::main]
-/// async fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// async fn main() -> Result<(), anyhow::Error> {
 ///     let client = PrimeClient::new()?;
-///     // Use the client...
+///     let _shared = client.clone();
 ///     Ok(())
 /// }
 /// ```
+#[derive(Clone)]
 pub struct PrimeClient {
-    client: Box<dyn HttpClient>,
+    client: Arc<dyn HttpClient>,
 }
 
 impl PrimeClient {
-    /// Create a new PrimeClient with default configuration
+    /// Creates a new [`PrimeClient`] with default configuration.
     ///
-    /// This method:
-    /// - Loads credentials from environment variables
-    /// - Sets up default headers including User-Agent
-    /// - Configures authentication and debug interceptors
-    /// - Uses the default API base URL
-    ///
-    /// # Returns
-    ///
-    /// Returns a `Result` containing either:
-    /// - `Ok(PrimeClient)` - A configured client
-    /// - `Err(Box<dyn std::error::Error>)` - An error if setup fails
+    /// Loads credentials from `PRIME_CREDENTIALS` (reading `.env` if present), sets the
+    /// default API base URL and `User-Agent` header, and attaches debug and authentication
+    /// interceptors.
     ///
     /// # Errors
     ///
-    /// This method will return an error if:
-    /// - Required environment variables are missing
-    /// - Credentials cannot be loaded
-    /// - Client configuration fails
-    pub fn new() -> Result<Self, Box<dyn std::error::Error>> {
-        // Load credentials from .env file
+    /// Returns [`PrimeError`] if required environment variables are missing or invalid.
+    pub fn new() -> Result<Self, PrimeError> {
         let auth_interceptor = AuthInterceptor::from_env()?;
 
-        // Set up the client with base URL and default headers
         let mut headers = HttpHeaders::new();
         headers.insert("User-Agent", USER_AGENT);
 
@@ -80,35 +74,22 @@ impl PrimeClient {
             .with_pre_interceptor(Arc::new(auth_interceptor));
 
         Ok(Self {
-            client: Box::new(client),
+            client: Arc::new(client),
         })
     }
 
-    /// Create a new PrimeClient with custom configuration
+    /// Creates a new [`PrimeClient`] with custom base URL, `User-Agent`, and debug logging flag.
     ///
-    /// This method allows for more fine-grained control over client setup
-    /// compared to the basic `new()` method.
+    /// # Errors
     ///
-    /// # Arguments
-    ///
-    /// * `base_url` - The base URL for the API
-    /// * `user_agent` - Custom User-Agent string
-    /// * `enable_debug` - Whether to enable debug logging
-    ///
-    /// # Returns
-    ///
-    /// Returns a `Result` containing either:
-    /// - `Ok(PrimeClient)` - A configured client
-    /// - `Err(Box<dyn std::error::Error>)` - An error if setup fails
+    /// Returns [`PrimeError`] if required environment variables are missing or invalid.
     pub fn with_config(
         base_url: &str,
         user_agent: &str,
         enable_debug: bool,
-    ) -> Result<Self, Box<dyn std::error::Error>> {
-        // Load credentials from .env file
+    ) -> Result<Self, PrimeError> {
         let auth_interceptor = AuthInterceptor::from_env()?;
 
-        // Set up the client with custom base URL and headers
         let mut headers = HttpHeaders::new();
         headers.insert("User-Agent", user_agent);
 
@@ -117,40 +98,37 @@ impl PrimeClient {
             .with_default_headers(headers)
             .with_pre_interceptor(Arc::new(auth_interceptor));
 
-        // Conditionally add debug interceptor
         if enable_debug {
             client = client.with_pre_interceptor(Arc::new(DebugInterceptor));
         }
 
         Ok(Self {
-            client: Box::new(client),
+            client: Arc::new(client),
         })
     }
 
-    /// Get a reference to the underlying HTTP client
-    ///
-    /// This allows access to the raw HttpClient trait object for advanced use cases.
+    /// Creates a [`PrimeClient`] from an existing [`HttpClient`] implementation.
+    pub fn from_http_client(client: Arc<dyn HttpClient>) -> Self {
+        Self { client }
+    }
+
+    /// Returns a shared reference to the underlying [`HttpClient`] trait object.
     pub fn http_client(&self) -> &dyn HttpClient {
         self.client.as_ref()
     }
 
-    /// Get a mutable reference to the underlying HTTP client
-    ///
-    /// This allows modification of the raw HttpClient trait object for advanced use cases.
-    pub fn http_client_mut(&mut self) -> &mut dyn HttpClient {
-        self.client.as_mut()
+    /// Returns a cloned [`Arc`] handle to the underlying [`HttpClient`].
+    pub fn http_client_arc(&self) -> Arc<dyn HttpClient> {
+        Arc::clone(&self.client)
     }
 
-    /// Consume the PrimeClient and return the underlying HTTP client
-    ///
-    /// This is useful when you need to take ownership of the HTTP client.
-    pub fn into_http_client(self) -> Box<dyn HttpClient> {
+    /// Consumes the [`PrimeClient`] and returns the underlying [`Arc<dyn HttpClient>`].
+    pub fn into_http_client(self) -> Arc<dyn HttpClient> {
         self.client
     }
 }
 
-// Implement Deref and DerefMut for convenient access to HttpClient methods
-impl std::ops::Deref for PrimeClient {
+impl Deref for PrimeClient {
     type Target = dyn HttpClient;
 
     fn deref(&self) -> &Self::Target {
@@ -158,8 +136,32 @@ impl std::ops::Deref for PrimeClient {
     }
 }
 
-impl std::ops::DerefMut for PrimeClient {
-    fn deref_mut(&mut self) -> &mut Self::Target {
-        self.client.as_mut()
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use async_trait::async_trait;
+    use core_rs::error::{HttpError, HttpResult};
+    use core_rs::http_request::HttpRequest;
+    use core_rs::http_response::HttpResponse;
+
+    struct DummyHttpClient;
+
+    #[async_trait]
+    impl HttpClient for DummyHttpClient {
+        async fn execute(&self, _request: HttpRequest) -> HttpResult<HttpResponse> {
+            Err(HttpError::Custom("dummy client".to_string()))
+        }
+    }
+
+    #[test]
+    fn clone_shares_underlying_http_client_arc() {
+        let raw: Arc<dyn HttpClient> = Arc::new(DummyHttpClient);
+        let client = PrimeClient::from_http_client(Arc::clone(&raw));
+        let cloned = client.clone();
+
+        assert!(Arc::ptr_eq(
+            &client.http_client_arc(),
+            &cloned.into_http_client()
+        ));
     }
 }

@@ -26,9 +26,9 @@ use std::env;
  * ./run_example.sh products/get_candles -- BTC-USD 2026-01-01T00:00:00Z 2026-01-02T00:00:00Z
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("🚀 Creating PrimeClient...");
     let prime_client = PrimeClient::new()?;

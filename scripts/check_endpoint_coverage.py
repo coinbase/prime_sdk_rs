@@ -21,6 +21,7 @@ SPEC_PATH = ROOT / "api_spec" / "prime-public-api-spec.json"
 SERVICES_DIR = ROOT / "src" / "services"
 
 TAG_TO_MODULE: dict[str, str] = {
+    "API Key Management": "api_keys",
     "Activities": "activities",
     "Address Book": "address_book",
     "Advanced Transfer": "advanced_transfers",
@@ -42,6 +43,7 @@ TAG_TO_MODULE: dict[str, str] = {
     "Travel Rule": "travel_rule",
     "Users": "users",
     "Wallets": "wallets",
+    "Webhooks": "webhooks",
 }
 
 HTTP_METHODS = frozenset({"get", "post", "put", "delete", "patch"})

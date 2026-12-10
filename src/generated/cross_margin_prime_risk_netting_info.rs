@@ -18,8 +18,8 @@
 
 use serde::{Deserialize, Serialize};
 use crate::types::generated::generated::cross_margin_prime_xm_position::CrossMarginPrimeXmPosition;
-use crate::types::generated::generated::xm_margin_requirement_breakdown::XmMarginRequirementBreakdown;
-use crate::types::generated::generated::xm_offset_credit_breakdown::XmOffsetCreditBreakdown;
+use crate::types::generated::generated::prime_xm_margin_requirement_breakdown::PrimeXmMarginRequirementBreakdown;
+use crate::types::generated::generated::prime_xm_offset_credit_breakdown::PrimeXmOffsetCreditBreakdown;
 
 /// CrossMarginPrimeRiskNettingInfo : Groups XM margin requirement components, offset credits, and per-asset rows.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
@@ -37,13 +37,13 @@ pub struct CrossMarginPrimeRiskNettingInfo {
     #[serde(rename = "ineligible_futures_margin_requirement", skip_serializing_if = "Option::is_none")]
     pub ineligible_futures_margin_requirement: Option<String>,
     #[serde(rename = "pmr_breakdown", skip_serializing_if = "Option::is_none")]
-    pub pmr_breakdown: Option<Box<XmMarginRequirementBreakdown>>,
+    pub pmr_breakdown: Option<Box<PrimeXmMarginRequirementBreakdown>>,
     #[serde(rename = "ipmr_breakdown", skip_serializing_if = "Option::is_none")]
-    pub ipmr_breakdown: Option<Box<XmMarginRequirementBreakdown>>,
+    pub ipmr_breakdown: Option<Box<PrimeXmMarginRequirementBreakdown>>,
     #[serde(rename = "portfolio_margin_offset_credit_breakdown", skip_serializing_if = "Option::is_none")]
-    pub portfolio_margin_offset_credit_breakdown: Option<Box<XmOffsetCreditBreakdown>>,
+    pub portfolio_margin_offset_credit_breakdown: Option<Box<PrimeXmOffsetCreditBreakdown>>,
     #[serde(rename = "integrated_portfolio_margin_offset_credit_breakdown", skip_serializing_if = "Option::is_none")]
-    pub integrated_portfolio_margin_offset_credit_breakdown: Option<Box<XmOffsetCreditBreakdown>>,
+    pub integrated_portfolio_margin_offset_credit_breakdown: Option<Box<PrimeXmOffsetCreditBreakdown>>,
     /// Netted positions used in the model calculation.
     #[serde(rename = "xm_positions", skip_serializing_if = "Option::is_none")]
     pub xm_positions: Option<Vec<CrossMarginPrimeXmPosition>>,

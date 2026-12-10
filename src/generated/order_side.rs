@@ -17,20 +17,23 @@
  */
 
 use serde::{Deserialize, Serialize};
-/// OrderSide : - UNKNOWN_ORDER_SIDE: nil value  - BUY: Buy order  - SELL: Sell order
-/// - UNKNOWN_ORDER_SIDE: nil value  - BUY: Buy order  - SELL: Sell order
+/// OrderSide : - UNKNOWN_ORDER_SIDE: nil value  - BUY: Buy order  - SELL: Sell order  - MULTIPLE: Response only: a SPREAD order, whose legs carry their own sides (see `spread_details`); not accepted in requests
+/// - UNKNOWN_ORDER_SIDE: nil value  - BUY: Buy order  - SELL: Sell order  - MULTIPLE: Response only: a SPREAD order, whose legs carry their own sides (see `spread_details`); not accepted in requests
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum OrderSide {
     #[serde(rename = "BUY")]
     Buy,
     #[serde(rename = "SELL")]
     Sell,
+    #[serde(rename = "MULTIPLE")]
+    Multiple,
 }
 impl std::fmt::Display for OrderSide {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             Self::Buy => write!(f, "BUY"),
             Self::Sell => write!(f, "SELL"),
+            Self::Multiple => write!(f, "MULTIPLE"),
         }
     }
 }

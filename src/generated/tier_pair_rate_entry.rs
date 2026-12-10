@@ -20,13 +20,13 @@ use serde::{Deserialize, Serialize};
 /// TierPairRateEntry : TierPairRateEntry represents a single (tier_a, tier_b) -> rate entry in an offset credit matrix.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TierPairRateEntry {
-    /// First tier in the pair
+    /// First tier in the pair.
     #[serde(rename = "tier_a", skip_serializing_if = "Option::is_none")]
     pub tier_a: Option<String>,
-    /// Second tier in the pair
+    /// Second tier in the pair.
     #[serde(rename = "tier_b", skip_serializing_if = "Option::is_none")]
     pub tier_b: Option<String>,
-    /// Credit rate for this tier pair
+    /// Credit rate for this tier pair.
     #[serde(rename = "rate", skip_serializing_if = "Option::is_none")]
     pub rate: Option<String>,
 }

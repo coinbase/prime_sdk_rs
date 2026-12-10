@@ -26,6 +26,9 @@ pub struct WalletStakeInputs {
     /// Optional validator address, defaults to Coinbase validator. For SOL, must be the vote account address. Ignored for ETH.
     #[serde(rename = "validator_address", skip_serializing_if = "Option::is_none")]
     pub validator_address: Option<String>,
+    /// Optional delegation end date in ISO date format (e.g. 2026-07-15). Required for AVAX; minimum 14-day delegation period applies.
+    #[serde(rename = "end_date", skip_serializing_if = "Option::is_none")]
+    pub end_date: Option<String>,
 }
 impl WalletStakeInputs {
     /// WalletStakeInputs contains the custom inputs for staking operations on a wallet. Requirements and supported fields vary by asset type.
@@ -33,6 +36,7 @@ impl WalletStakeInputs {
         WalletStakeInputs {
             amount: None,
             validator_address: None,
+            end_date: None,
         }
     }
 }

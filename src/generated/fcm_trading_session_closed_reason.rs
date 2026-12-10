@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// - FCM_TRADING_SESSION_CLOSED_REASON_UNDEFINED: Undefined closed reason  - FCM_TRADING_SESSION_CLOSED_REASON_REGULAR_MARKET_CLOSE: Regular market close  - FCM_TRADING_SESSION_CLOSED_REASON_EXCHANGE_MAINTENANCE: Exchange maintenance  - FCM_TRADING_SESSION_CLOSED_REASON_VENDOR_MAINTENANCE: Vendor maintenance
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum FcmTradingSessionClosedReason {
-    #[serde(rename = "FCM_TRADING_SESSION_CLOSED_REASON_UNDEFINED")]
-    FcmTradingSessionClosedReasonUndefined,
     #[serde(rename = "FCM_TRADING_SESSION_CLOSED_REASON_REGULAR_MARKET_CLOSE")]
     FcmTradingSessionClosedReasonRegularMarketClose,
     #[serde(rename = "FCM_TRADING_SESSION_CLOSED_REASON_EXCHANGE_MAINTENANCE")]
@@ -33,7 +31,6 @@ pub enum FcmTradingSessionClosedReason {
 impl std::fmt::Display for FcmTradingSessionClosedReason {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::FcmTradingSessionClosedReasonUndefined => write!(f, "FCM_TRADING_SESSION_CLOSED_REASON_UNDEFINED"),
             Self::FcmTradingSessionClosedReasonRegularMarketClose => write!(f, "FCM_TRADING_SESSION_CLOSED_REASON_REGULAR_MARKET_CLOSE"),
             Self::FcmTradingSessionClosedReasonExchangeMaintenance => write!(f, "FCM_TRADING_SESSION_CLOSED_REASON_EXCHANGE_MAINTENANCE"),
             Self::FcmTradingSessionClosedReasonVendorMaintenance => write!(f, "FCM_TRADING_SESSION_CLOSED_REASON_VENDOR_MAINTENANCE"),
@@ -42,6 +39,6 @@ impl std::fmt::Display for FcmTradingSessionClosedReason {
 }
 impl Default for FcmTradingSessionClosedReason {
     fn default() -> FcmTradingSessionClosedReason {
-        Self::FcmTradingSessionClosedReasonUndefined
+        Self::FcmTradingSessionClosedReasonRegularMarketClose
     }
 }

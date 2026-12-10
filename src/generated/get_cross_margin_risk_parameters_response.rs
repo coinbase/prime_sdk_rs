@@ -22,19 +22,19 @@ use crate::types::generated::generated::tier_pair_rate_entry::TierPairRateEntry;
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetCrossMarginRiskParametersResponse {
-    /// Current XM tier risk parameters for the entity's client tier
+    /// Current XM tier risk parameters for the entity's client tier.
     #[serde(rename = "risk_parameters", skip_serializing_if = "Option::is_none")]
     pub risk_parameters: Option<Vec<CrossMarginRiskParameters>>,
-    /// Offset credit rate matrix for long/short tier pairs
+    /// Offset credit rate matrix for long/short tier pairs.
     #[serde(rename = "offset_credit_matrix_long_short", skip_serializing_if = "Option::is_none")]
     pub offset_credit_matrix_long_short: Option<Vec<TierPairRateEntry>>,
-    /// Offset credit rate matrix for long/long tier pairs
+    /// Offset credit rate matrix for long/long tier pairs.
     #[serde(rename = "offset_credit_matrix_long_long", skip_serializing_if = "Option::is_none")]
     pub offset_credit_matrix_long_long: Option<Vec<TierPairRateEntry>>,
-    /// Offset credit rate matrix for short/short tier pairs
+    /// Offset credit rate matrix for short/short tier pairs.
     #[serde(rename = "offset_credit_matrix_short_short", skip_serializing_if = "Option::is_none")]
     pub offset_credit_matrix_short_short: Option<Vec<TierPairRateEntry>>,
-    /// Margin period of risk (number of days)
+    /// Margin period of risk (number of days).
     #[serde(rename = "margin_period_of_risk", skip_serializing_if = "Option::is_none")]
     pub margin_period_of_risk: Option<f64>,
 }

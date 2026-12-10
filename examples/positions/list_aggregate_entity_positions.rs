@@ -26,10 +26,10 @@ use std::env;
  * ./run_example.sh positions/list_aggregate_entity_positions  # Use ENTITY_ID from .env
  */
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), anyhow::Error> {
     // Initialize logging
     env_logger::init();
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Get entity ID from environment variable
     let entity_id = env::var("ENTITY_ID").expect("ENTITY_ID environment variable must be set");

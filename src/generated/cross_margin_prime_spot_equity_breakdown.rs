@@ -35,6 +35,12 @@ pub struct CrossMarginPrimeSpotEquityBreakdown {
     /// Pending transfers affecting spot equity.
     #[serde(rename = "pending_transfers", skip_serializing_if = "Option::is_none")]
     pub pending_transfers: Option<String>,
+    /// Equity contribution from FX positions.
+    #[serde(rename = "fx_balance", skip_serializing_if = "Option::is_none")]
+    pub fx_balance: Option<String>,
+    /// Equity contribution from non-USDC stablecoins. USDC is included in cash_balance.
+    #[serde(rename = "stablecoin_balance", skip_serializing_if = "Option::is_none")]
+    pub stablecoin_balance: Option<String>,
 }
 impl CrossMarginPrimeSpotEquityBreakdown {
     /// Breakdown of the components of spot equity.
@@ -45,6 +51,8 @@ impl CrossMarginPrimeSpotEquityBreakdown {
             short_market_value: None,
             short_collateral: None,
             pending_transfers: None,
+            fx_balance: None,
+            stablecoin_balance: None,
         }
     }
 }

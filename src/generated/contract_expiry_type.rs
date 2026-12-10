@@ -21,8 +21,6 @@ use serde::{Deserialize, Serialize};
 /// - CONTRACT_EXPIRY_TYPE_UNSPECIFIED: Unspecified contract expiry type  - CONTRACT_EXPIRY_TYPE_EXPIRING: Expiring futures contract  - CONTRACT_EXPIRY_TYPE_PERPETUAL: Perpetual futures contract (no expiry)
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum ContractExpiryType {
-    #[serde(rename = "CONTRACT_EXPIRY_TYPE_UNSPECIFIED")]
-    ContractExpiryTypeUnspecified,
     #[serde(rename = "CONTRACT_EXPIRY_TYPE_EXPIRING")]
     ContractExpiryTypeExpiring,
     #[serde(rename = "CONTRACT_EXPIRY_TYPE_PERPETUAL")]
@@ -31,7 +29,6 @@ pub enum ContractExpiryType {
 impl std::fmt::Display for ContractExpiryType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::ContractExpiryTypeUnspecified => write!(f, "CONTRACT_EXPIRY_TYPE_UNSPECIFIED"),
             Self::ContractExpiryTypeExpiring => write!(f, "CONTRACT_EXPIRY_TYPE_EXPIRING"),
             Self::ContractExpiryTypePerpetual => write!(f, "CONTRACT_EXPIRY_TYPE_PERPETUAL"),
         }
@@ -39,6 +36,6 @@ impl std::fmt::Display for ContractExpiryType {
 }
 impl Default for ContractExpiryType {
     fn default() -> ContractExpiryType {
-        Self::ContractExpiryTypeUnspecified
+        Self::ContractExpiryTypeExpiring
     }
 }

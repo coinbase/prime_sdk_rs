@@ -44,6 +44,9 @@ pub struct FcmPosition {
     /// Expiration time of position
     #[serde(rename = "expiration_time", skip_serializing_if = "Option::is_none")]
     pub expiration_time: Option<chrono::DateTime<chrono::FixedOffset>>,
+    /// Funding PNL, populated only for perpetual futures positions
+    #[serde(rename = "funding_pnl", skip_serializing_if = "Option::is_none")]
+    pub funding_pnl: Option<String>,
 }
 impl FcmPosition {
     pub fn new() -> FcmPosition {
@@ -56,6 +59,7 @@ impl FcmPosition {
             current_price: None,
             avg_entry_price: None,
             expiration_time: None,
+            funding_pnl: None,
         }
     }
 }
